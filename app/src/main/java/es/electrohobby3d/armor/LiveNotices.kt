@@ -89,14 +89,23 @@ class LiveChannel(
     private fun connect() {
         if (stopped) return
         val address = LiveNotices.url(origin) ?: return
+        // the same rules as the rest of the requests: the scheme the server was reached with and the paired certificate
+        if (runCatching { TrustPins.checkScheme(origin) }.isFailure) { opened(false); return }
         val builder = Request.Builder().url(address)
         cookie()?.let { (name, value) -> builder.header("Cookie", "$name=$value") }
-        socket = client.newWebSocket(builder.build(), object : WebSocketListener() {
+        socket = pinned().newWebSocket(builder.build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) { failures = 0; opened(true) }
             override fun onMessage(webSocket: WebSocket, text: String) { LiveNotices.parse(text)?.let { notice -> if (!stopped) onNotice(notice) } }
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = lost(webSocket)
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = lost(webSocket)
         })
+    }
+
+    private fun pinned(): OkHttpClient {
+        val builder = client.newBuilder().followRedirects(false).followSslRedirects(false)
+        val host = runCatching { java.net.URI(origin).host }.getOrNull()
+        if (origin.startsWith("https://") && host != null) TrustPins.socketTrust(host)?.let { (factory, trust) -> builder.sslSocketFactory(factory, trust) }
+        return builder.build()
     }
 
     private fun lost(webSocket: WebSocket) {

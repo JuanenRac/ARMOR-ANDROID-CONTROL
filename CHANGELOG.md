@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.
+
 - **Today's widest cell gap says where it came from:** under a battery, the time, module and cell of both ends of the widest gap of the day, and the readings the server left out of it (the last five) with the reason, as in Studio. Read only: the day is started again in Studio. In the eight languages. Not tried on a phone.
 
 - **A discreet battery notice no longer counts as a waiting alarm:** what the server marks as `quiet` (a new battery notice, one already told or a silenced battery) makes no alarm banner and is not in the number of the Alarms tab or of the start screen; its card says which of the three it is, without the colour of its severity, and the Solar card of the start screen carries a mark while one waits. The same as in Studio. In the eight languages. Not tried on a phone.
