@@ -27,8 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,7 +79,7 @@ private fun VpnCard(setup: RemoteSetup, config: PeerConfig?, busy: Boolean, acti
     var name by remember { mutableStateOf("") }
     var full by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<VpnPeer?>(null) }
-    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     Card(tr("VPN (WireGuard)"), null) {
         when {
@@ -113,8 +112,9 @@ private fun VpnCard(setup: RemoteSetup, config: PeerConfig?, busy: Boolean, acti
                     Text(tr("Configuración de este dispositivo") + ": " + shown.name, fontWeight = FontWeight.Bold, color = ArmorColors.Amber)
                     Text(tr("Contiene la clave privada del dispositivo. Escanea el código con la app WireGuard (o importa el texto), cierra esta ventana y no se lo des a nadie más."), fontSize = 13.sp)
                     SelectionContainer { Text(shown.config, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+                    Text(tr("Lo copiado se borra del portapapeles a los 60 segundos."), fontSize = 13.sp, color = ArmorColors.Muted)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(shown.config)); copied = true }) { Text(if (copied) tr("Copiado") else tr("Copiar")) }
+                        OutlinedButton(onClick = { SecretClip.copy(context, shown.config); copied = true }) { Text(if (copied) tr("Copiado") else tr("Copiar")) }
                         Button(onClick = { copied = false; actions.onCloseConfig() }) { Text(tr("Cerrar")) }
                     }
                 }

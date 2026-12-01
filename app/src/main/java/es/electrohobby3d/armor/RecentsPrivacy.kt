@@ -1,0 +1,20 @@
+// ARMOR-ANDROID-CONTROL - what the system shows of the app in the list of recent apps.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+package es.electrohobby3d.armor
+
+import android.app.Activity
+import android.os.Build
+import android.view.WindowManager
+
+/** Cameras, the state of the alarm and the VPN configuration must not stay in the miniature of a locked app. */
+object RecentsPrivacy {
+    /** Hidden only while opening the app asks for the lock of the phone. */
+    fun hidden(openRequired: Boolean): Boolean = openRequired
+
+    /** Android 13 can hide the miniature alone; before it, the only way also refuses screenshots of the app. */
+    fun apply(activity: Activity, hidden: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(!hidden)
+        else if (hidden) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+}

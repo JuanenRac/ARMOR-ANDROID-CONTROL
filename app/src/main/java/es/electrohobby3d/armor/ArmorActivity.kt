@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -39,6 +40,7 @@ import es.electrohobby3d.armor.model.EnrolmentCode
 import es.electrohobby3d.armor.network.EnrolmentReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import es.electrohobby3d.armor.model.Alarm
 import es.electrohobby3d.armor.update.AppUpdateState
 import es.electrohobby3d.armor.update.AppUpdateViewModel
 import kotlinx.coroutines.awaitCancellation
@@ -170,6 +172,9 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     LaunchedEffect(state.authenticated, currentOrigin) {
         if (state.authenticated && currentOrigin.isNotBlank() && Push.available) Push.token(context.applicationContext) { token -> val sentTo = currentOrigin; viewModel.registerPush(sentTo, token) { WatchPace.markRegistered(context.applicationContext, sentTo) } }
     }
+    // With the lock to open the app, its content is not left in the miniature of the recent apps either.
+    val activity = LocalContext.current as? android.app.Activity
+    LaunchedEffect(lockStatus) { activity?.let { RecentsPrivacy.apply(it, RecentsPrivacy.hidden(lockPolicy.openRequired())) } }
     // What the server asks of the lock is kept, so it also holds when the app opens before the sign-in.
     LaunchedEffect(state.deviceLock, state.authenticated) {
         if (state.authenticated) { lockSettings.server = ServerLock.parse(state.deviceLock); lockStatus = lockPolicy.status() }
@@ -503,6 +508,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                 state.alarms, state.closedAlarms, state.devices, state.cameras.associate { it.id to it.name },
                                 onAcknowledge = { viewModel.acknowledge(currentOrigin, it) }, onAcknowledgeAll = { viewModel.acknowledgeAll(currentOrigin) }, enabled = validOrigin && !state.loading && state.can(CapabilityAction.ACKNOWLEDGE),
                                 solarNames = state.solar?.let { s -> s.devices.associate { "${it.nodeId}/${it.device}" to it.name } + s.waiting.associate { "${it.nodeId}/${it.device}" to it.name } }.orEmpty(),
+                                onFalseAlarm = if (validOrigin && !state.loading && state.can(CapabilityAction.OPERATE)) { alarm: Alarm -> viewModel.toggleFalseAlarm(currentOrigin, alarm) } else null,
                             )
                             Section.Devices -> DevicesScreen(state.devices, onCommand = { device, command -> if (es.electrohobby3d.armor.model.DeviceText.confirmQuestion(device, command) == null) viewModel.command(currentOrigin, device, command) else confirmCommand = device to command }, enabled = validOrigin && !state.loading && !state.readOnly)
                             Section.Cameras -> CamerasScreen(

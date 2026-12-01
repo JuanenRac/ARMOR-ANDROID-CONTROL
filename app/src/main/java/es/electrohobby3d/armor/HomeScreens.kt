@@ -247,13 +247,13 @@ private fun NodeRow(node: FieldNode) {
 private fun severityColor(severity: String) = when (severity) { "critical" -> ArmorColors.Alert; "high" -> ArmorColors.Amber; else -> ArmorColors.Cyan }
 
 @Composable
-fun AlarmsScreen(active: List<Alarm>, closed: List<Alarm>, devices: List<SiteDevice>, cameraNames: Map<String, String>, onAcknowledge: (Alarm) -> Unit, onAcknowledgeAll: () -> Unit, enabled: Boolean, solarNames: Map<String, String> = emptyMap()) {
+fun AlarmsScreen(active: List<Alarm>, closed: List<Alarm>, devices: List<SiteDevice>, cameraNames: Map<String, String>, onAcknowledge: (Alarm) -> Unit, onAcknowledgeAll: () -> Unit, enabled: Boolean, solarNames: Map<String, String> = emptyMap(), onFalseAlarm: ((Alarm) -> Unit)? = null) {
     val pending = active.count { !it.acknowledged }
     var showClosed by rememberSaveable { mutableStateOf(false) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     val detailOf = (active + closed).firstOrNull { it.id == detailId }
     detailOf?.let { open ->
-        AlarmDetailDialog(open, alarmSourceName(open, devices, cameraNames, solarNames), canConfirm = enabled, onConfirm = onAcknowledge, onDismiss = { detailId = null })
+        AlarmDetailDialog(open, alarmSourceName(open, devices, cameraNames, solarNames), canConfirm = enabled, onConfirm = onAcknowledge, onDismiss = { detailId = null }, onFalseAlarm = onFalseAlarm)
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {

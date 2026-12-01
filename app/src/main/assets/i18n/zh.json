@@ -1765,5 +1765,11 @@
  "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "此服务器曾通过 https 使用：不会再对它使用未加密的 http。请改回 https，或在设置中忘记该服务器。",
  "El servidor contestó algo que la app no entiende.": "服务器返回了应用无法理解的内容。",
  "error de red": "网络错误",
- "error desconocido": "未知错误"
+ "error desconocido": "未知错误",
+ "Marcar como falsa alarma": "标记为误报",
+ "No fue falsa alarma": "不是误报",
+ "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "要取消误报标记吗？当天摘要会重新把它算作真实报警。",
+ "Marcada como falsa alarma": "已标记为误报",
+ "Marca de falsa alarma quitada": "已取消误报标记",
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "复制的内容会在 60 秒后从剪贴板清除。"
 }

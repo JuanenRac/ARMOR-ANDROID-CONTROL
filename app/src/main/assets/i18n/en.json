@@ -1765,5 +1765,11 @@
  "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "This server was already used over https: plain http is not used with it. Use https again, or forget the server in the settings.",
  "El servidor contestó algo que la app no entiende.": "The server answered something the app does not understand.",
  "error de red": "network error",
- "error desconocido": "unknown error"
+ "error desconocido": "unknown error",
+ "Marcar como falsa alarma": "Mark as a false alarm",
+ "No fue falsa alarma": "Not a false alarm",
+ "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Take back the false-alarm mark? The summary of the day will count it as real again.",
+ "Marcada como falsa alarma": "Marked as a false alarm",
+ "Marca de falsa alarma quitada": "False-alarm mark taken back",
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "What you copy is removed from the clipboard after 60 seconds."
 }

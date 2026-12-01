@@ -1765,5 +1765,11 @@
  "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "このサーバーは以前 https で使われたため、暗号化されていない http は使いません。https に戻すか、設定でサーバーを削除してください。",
  "El servidor contestó algo que la app no entiende.": "サーバーがアプリの理解できない応答を返しました。",
  "error de red": "ネットワークエラー",
- "error desconocido": "不明なエラー"
+ "error desconocido": "不明なエラー",
+ "Marcar como falsa alarma": "誤報としてマーク",
+ "No fue falsa alarma": "誤報ではない",
+ "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "誤報のマークを外しますか？ 1日のまとめでは再び本物として数えます。",
+ "Marcada como falsa alarma": "誤報としてマークしました",
+ "Marca de falsa alarma quitada": "誤報のマークを外しました",
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "コピーした内容は60秒後にクリップボードから消去されます。"
 }
