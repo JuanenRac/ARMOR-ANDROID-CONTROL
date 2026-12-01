@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A fault of the electronics of a battery counts in the alarm banner and in the counter of alarms:** it is no longer kept to the discreet battery mark, whatever the server says (a battery notice for anything else stays discreet). No new phrase, so the eight languages are unchanged.
+
 - **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
 
 - **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.

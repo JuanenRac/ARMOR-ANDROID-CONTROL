@@ -271,12 +271,12 @@ fun AlarmsScreen(active: List<Alarm>, closed: List<Alarm>, devices: List<SiteDev
             }
         }
         items(active, key = { it.id }) { alarm ->
-            val tint = if (alarm.acknowledged || alarm.cleared || alarm.quiet != null) ArmorColors.Muted else severityColor(alarm.severity)
+            val tint = if (alarm.acknowledged || alarm.cleared || AlarmPolicy.isDiscreet(alarm.quiet, alarm.code)) ArmorColors.Muted else severityColor(alarm.severity)
             Panel(Modifier.fillMaxWidth().clickable(onClickLabel = tr("Ver detalles de la alarma")) { detailId = alarm.id }, tint = if (alarm.acknowledged) null else tint) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     IconBadge(if (alarm.cleared) Icons.Filled.CheckCircle else Icons.Filled.Warning, tint, size = 44.dp)
                     Column(Modifier.weight(1f)) {
-                        alarm.quiet?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.labelSmall, color = if (it == "new") ArmorColors.Amber else ArmorColors.Muted) }
+                        alarm.quiet?.takeUnless { AlarmPolicy.isElectronicsFault(alarm.code) }?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.labelSmall, color = if (it == "new") ArmorColors.Amber else ArmorColors.Muted) }
                         Text(DeviceText.alarmText(alarm.code), fontWeight = FontWeight.SemiBold)
                         DeviceText.alarmHelp(alarm.code)?.let { help -> Text(help, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted) }
                         Text("${alarmSourceName(alarm, devices, cameraNames, solarNames)} · ${Friendly.dayAndClock(alarm.raisedAt)}", style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)

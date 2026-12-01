@@ -15,6 +15,12 @@ object AlarmPolicy {
     /** Alarms a phone never announces, shows or counts (the server tells the people who must know in silence). */
     fun isSilent(code: String?): Boolean = code == "duress_disarm"
 
+    /** A fault of the electronics (BMS) of a battery is never kept discreet: it counts in the banner and in the counter of alarms, whatever the server says about battery notices. */
+    fun isElectronicsFault(code: String?): Boolean = code == "solar_battery_fault"
+
+    /** The alarm is a discreet battery notice: the server keeps it to a mark, unless it is a fault of the electronics. */
+    fun isDiscreet(quiet: String?, code: String?): Boolean = quiet != null && !isElectronicsFault(code)
+
     /**
      * The events worth a notification, oldest first: a node reaching HIGH, a camera that stops
      * answering, and (only while the system is armed) a node that goes offline or silent, because
@@ -26,7 +32,7 @@ object AlarmPolicy {
     fun notices(events: List<ArmorEvent>, armed: Boolean): List<AlarmNotice> = events.sortedBy { it.id }.mapNotNull { event ->
         when {
             isSilent(event.code) -> null   // the alarm of a duress PIN is never announced on a phone: whoever forced the person to disarm may be looking at it
-            event.quiet != null -> null   // a battery problem told before, or silenced: it is in the history and on the screens, not announced again
+            AlarmPolicy.isDiscreet(event.quiet, event.code) -> null   // a battery problem told before, or silenced: it is in the history and on the screens, not announced again
             event.type == "alert" && event.to == "high" -> AlarmNotice(event.id, tr("ALERTA ALTA"), trf("%s: %s objetivos", event.subject, event.targets ?: 0), kind = "alert")
             event.type == "camera" && event.to == "offline" -> AlarmNotice(event.id, tr("Cámara sin respuesta"), event.subject, kind = "camera")
             event.type == "node" && armed && event.to == "offline" -> AlarmNotice(event.id, tr("Nodo fuera de línea"), event.subject, kind = "node")
