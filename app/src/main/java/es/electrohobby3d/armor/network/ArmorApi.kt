@@ -41,6 +41,8 @@ interface ArmorApi {
     fun solar(origin: String): SolarOverview
     /** The battery stacks whose readings the server is refusing; empty when it does not say (an older server, or an account that may not ask). */
     fun refusedBatteries(origin: String): List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList()
+    /** The cell gap at the last full charges and the state of the reader of an inverter's Wi-Fi dongle; what an older server or an account that may not ask does not say is left out. */
+    fun solarExtras(origin: String): es.electrohobby3d.armor.model.SolarExtras = es.electrohobby3d.armor.model.SolarExtras()
     /** What the server kept of one piece of solar equipment: a stack or an inverter, or with a module one battery and its cells; an operator session is needed. */
     fun solarHistory(origin: String, request: es.electrohobby3d.armor.model.HistoryRequest): es.electrohobby3d.armor.model.SolarHistory = throw UnsupportedOperationException()
     fun electrical(origin: String): es.electrohobby3d.armor.model.ElectricalOverview
