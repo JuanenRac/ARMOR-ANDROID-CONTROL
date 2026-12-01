@@ -43,7 +43,7 @@ fun solarSummary(totals: SolarTotals): String =
     else trf("%s de sol · %s de consumo", SolarText.watts(totals.pvW), SolarText.watts(totals.loadW))
 
 @Composable
-fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null, energy: EnergyLoaders? = null) {
+fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null, energy: EnergyLoaders? = null, topology: TopologyLoaders? = null) {
     val data = overview ?: SolarOverview()
     val settings = rememberSolarViewSettings()
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -73,13 +73,16 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
         if (data.isEmpty) item { EmptySolar() }
         if (data.devices.isNotEmpty()) item { TotalsPanel(data.totals) }
         if (energy != null) item(key = "energy-accounting") { EnergyAccountingSection(energy) }
+        if (topology != null) item(key = "energy-topology") { EnergyTopologySection(topology) }
+        val silenced = extras?.silenced.orEmpty()
+        if (silenced.isNotEmpty()) item(key = "silenced") { SilencedList(silenced, data.devices) }
         // The state of all the batteries at a glance (the ones that are reporting).
         val banks = data.devices.filter { !it.stale }.mapNotNull { device -> device.battery?.let { SolarCells.bank(device.model, it, settings) } }
         if (banks.isNotEmpty()) item { BankSummary(banks.maxOf { it.level }, banks.sumOf { it.modules.size }, banks.sumOf { it.faultModules }, banks.sumOf { it.warnModules }, settings) }
         val batteries = data.devices.filter { it.battery != null && !it.example }
         if (history != null && batteries.isNotEmpty()) item(key = "bank-charts") { BankCharts(batteries, history, settings) }
         items(data.devices, key = { "${it.nodeId}/${it.device}" }) { device ->
-            if (device.inverter != null) InverterCard(device, device.inverter, history) else if (device.battery != null) BatteryCard(device, device.battery, settings, history, extras?.fullCharges?.get("${device.nodeId}/${device.device}").orEmpty())
+            if (device.inverter != null) InverterCard(device, device.inverter, history) else if (device.battery != null) BatteryCard(device, device.battery, settings, history, extras?.fullCharges?.get("${device.nodeId}/${device.device}").orEmpty(), extras?.silenced?.map { it.id }?.toSet().orEmpty())
         }
         if (data.waiting.isNotEmpty()) {
             item { Text(tr("Esperando datos"), style = MaterialTheme.typography.titleMedium, color = ArmorColors.Muted) }
@@ -234,7 +237,7 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
 }
 
 @Composable
-private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: SolarViewSettings, history: HistoryLoader?, charges: List<es.electrohobby3d.armor.model.FullCharge> = emptyList()) {
+private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: SolarViewSettings, history: HistoryLoader?, charges: List<es.electrohobby3d.armor.model.FullCharge> = emptyList(), silenced: Set<String> = emptySet()) {
     var showCells by rememberFlag("cells/${device.nodeId}/${device.device}", true)
     val bank = SolarCells.bank(device.model, r, settings)
     val tint = if (device.stale) ArmorColors.Muted else if (bank.level == CellLevel.OK) null else levelColor(bank.level)
@@ -254,6 +257,7 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                     Marks(device)
                 }
             }
+            if ("${device.nodeId}/${device.device}" in silenced) Text(tr("Batería silenciada"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
             val soc = r.socPercent
             if (soc != null) LinearProgressIndicator(progress = { soc.coerceIn(0, 100) / 100f }, Modifier.fillMaxWidth().height(8.dp), color = if (device.stale) ArmorColors.Muted else socColor(soc), trackColor = ArmorColors.Outline)
             if (r.modules == 0) Text(tr("La batería no responde a los módulos."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber) else {
@@ -300,7 +304,7 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                     Spacer(Modifier.width(6.dp))
                     Text(if (showCells) tr("Ocultar celdas") else tr("Ver celdas"))
                 }
-                if (showCells) bank.modules.forEach { module -> ModuleSection(device, module, settings) }
+                if (showCells) bank.modules.forEach { module -> ModuleSection(device, module, settings, "${device.nodeId}/${device.device}/${module.module.number}" in silenced) }
             }
             if (history != null && !device.example) BatteryHistoryCharts(device, history, settings)
             if (device.events.isNotEmpty()) {
@@ -321,7 +325,7 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
 
 /** One module of a stack: its state, its numbers, what is wrong, every cell, and on request what it says about itself. */
 @Composable
-private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: SolarViewSettings) {
+private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: SolarViewSettings, silenced: Boolean = false) {
     val module = view.module
     var details by rememberSaveable(device.nodeId, device.device, module.number, "details") { mutableStateOf(false) }
     val color = levelColor(view.level, device.stale)
@@ -330,6 +334,7 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
             Text(trf("Módulo %s", module.number), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             LevelChip(view.level, device.stale, settings)
         }
+        if (silenced) Text(tr("Batería silenciada"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
         val state = when (module.state) { "Charge" -> tr("Cargando"); "Dischg" -> tr("Descargando"); "Idle" -> tr("En reposo"); else -> module.state }
         Text(
             listOfNotNull(
@@ -382,6 +387,22 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
             SolarText.raisedCounters(module.counters).takeIf { it.isNotEmpty() }?.let { raised ->
                 Text(tr("Contadores de protección") + ": " + raised, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
                 Text(tr("Nombres de la consola de la batería; su significado no es oficial."), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+            }
+        }
+    }
+}
+
+/** The batteries and modules a person silenced, with the name of the equipment when it is on the screen. Read only: they are silenced in Studio. */
+@Composable
+private fun SilencedList(silenced: List<es.electrohobby3d.armor.model.SilencedBattery>, devices: List<SolarDevice>) {
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(tr("Baterías silenciadas"), fontWeight = FontWeight.SemiBold)
+            silenced.forEach { item ->
+                val parts = item.id.split("/")
+                val name = devices.firstOrNull { parts.size >= 2 && it.nodeId == parts[0] && it.device == parts[1] }?.name ?: item.id
+                Text(if (parts.size == 3) name + " · " + trf("Módulo %s", parts[2]) else name, style = MaterialTheme.typography.bodyMedium)
+                Text(trf("desde %s, por %s", energyPeriodLabel(item.since, "1h"), item.by), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
             }
         }
     }

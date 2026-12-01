@@ -138,12 +138,17 @@ class ArmorApiClient : ArmorApi {
     override fun solar(origin: String): SolarOverview = SolarParser.overview(getJson(origin, "/api/v1/solar"))
     override fun refusedBatteries(origin: String): List<es.electrohobby3d.armor.model.RefusedBattery> =
         es.electrohobby3d.armor.model.RefusedBattery.fromIngest(getJson(origin, "/api/v1/system/ingest"))
+    override fun energyTopology(origin: String): es.electrohobby3d.armor.model.EnergyTopologyView =
+        es.electrohobby3d.armor.model.EnergyTopologyParser.view(getJson(origin, "/api/v1/energy/topology")) ?: throw ArmorApiException("The energy installation answered something else", 200)
+    override fun energyCheck(origin: String): es.electrohobby3d.armor.model.EnergyCheckAnswer =
+        es.electrohobby3d.armor.model.EnergyTopologyParser.check(getJson(origin, "/api/v1/energy/topology/check")) ?: throw ArmorApiException("The energy comparison answered something else", 200)
     override fun energySubjects(origin: String): List<es.electrohobby3d.armor.model.EnergySubject> = es.electrohobby3d.armor.model.EnergyParser.subjects(getJson(origin, "/api/v1/energy/subjects"))
     override fun energyHistory(origin: String, query: es.electrohobby3d.armor.model.EnergyQuery): es.electrohobby3d.armor.model.EnergyAnswer =
         es.electrohobby3d.armor.model.EnergyParser.answer(getJson(origin, "/api/v1/energy/history?kind=" + part(query.kind) + "&subject=" + part(query.subject) + "&step=" + part(query.step) +
             "&from=" + query.fromMs + "&to=" + query.toMs + (if (query.compare) "&compare=1" else ""))) ?: throw ArmorApiException("The energy accounting answered something else", 200)
     override fun solarExtras(origin: String): es.electrohobby3d.armor.model.SolarExtras = es.electrohobby3d.armor.model.SolarExtras(
         fullCharges = runCatching { es.electrohobby3d.armor.model.SolarExtraParser.fullCharges(getJson(origin, "/api/v1/solar/full-charges")) }.getOrDefault(emptyMap()),
+        silenced = runCatching { es.electrohobby3d.armor.model.SolarExtraParser.silenced(getJson(origin, "/api/v1/solar/battery-notices")) }.getOrDefault(emptyList()),
         dongle = runCatching { es.electrohobby3d.armor.model.SolarExtraParser.dongle(getJson(origin, "/api/v1/solar/dongle")) }.getOrNull(),
     )
     override fun solarHistory(origin: String, request: es.electrohobby3d.armor.model.HistoryRequest): es.electrohobby3d.armor.model.SolarHistory =

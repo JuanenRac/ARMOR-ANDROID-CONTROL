@@ -44,6 +44,9 @@ interface ArmorApi {
     /** The cell gap at the last full charges and the state of the reader of an inverter's Wi-Fi dongle; what an older server or an account that may not ask does not say is left out. */
     fun solarExtras(origin: String): es.electrohobby3d.armor.model.SolarExtras = es.electrohobby3d.armor.model.SolarExtras()
     /** What has hours in the long-term energy accounting, and what a subject took and gave per period; an operator session is needed. An older server does not answer. */
+    /** The declared installation of the energy accounting, and the comparison of the last seven days of the inverters with their groups; read only. An older server does not answer. */
+    fun energyTopology(origin: String): es.electrohobby3d.armor.model.EnergyTopologyView = throw UnsupportedOperationException()
+    fun energyCheck(origin: String): es.electrohobby3d.armor.model.EnergyCheckAnswer = throw UnsupportedOperationException()
     fun energySubjects(origin: String): List<es.electrohobby3d.armor.model.EnergySubject> = throw UnsupportedOperationException()
     fun energyHistory(origin: String, query: es.electrohobby3d.armor.model.EnergyQuery): es.electrohobby3d.armor.model.EnergyAnswer = throw UnsupportedOperationException()
     /** What the server kept of one piece of solar equipment: a stack or an inverter, or with a module one battery and its cells; an operator session is needed. */
