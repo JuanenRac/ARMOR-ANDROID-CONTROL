@@ -19,6 +19,8 @@ object Friendly {
             code == 429 -> tr("Demasiados intentos. Espera unos minutos y vuelve a probar.")
             code != null && code >= 500 -> tr("El servidor tiene un problema. Inténtalo de nuevo en un momento.")
             code != null -> tr("El servidor no ha aceptado la petición.")
+            "reached over https before" in lower -> tr("Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.")
+            "answered something else" in lower -> tr("El servidor contestó algo que la app no entiende.")
             "unable to resolve host" in lower || "failed to connect" in lower || "connectexception" in lower || "timeout" in lower || "timed out" in lower ||
                 "no route to host" in lower || "connection refused" in lower || "econnrefused" in lower || "unknownhost" in lower ->
                 tr("No se puede conectar con el servidor. Comprueba que el móvil está en la misma wifi y que la dirección es correcta.")

@@ -1761,5 +1761,9 @@
  "Mayor diferencia a las %s": "最大差の時刻 %s",
  "Lecturas descartadas (%s)": "除外した測定値（%s）",
  "tensión imposible": "あり得ない電圧",
- "no se repitió en la lectura siguiente": "次の測定で再現せず"
+ "no se repitió en la lectura siguiente": "次の測定で再現せず",
+ "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "このサーバーは以前 https で使われたため、暗号化されていない http は使いません。https に戻すか、設定でサーバーを削除してください。",
+ "El servidor contestó algo que la app no entiende.": "サーバーがアプリの理解できない応答を返しました。",
+ "error de red": "ネットワークエラー",
+ "error desconocido": "不明なエラー"
 }

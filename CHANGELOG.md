@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
+
 - **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.
 
 - **Today's widest cell gap says where it came from:** under a battery, the time, module and cell of both ends of the widest gap of the day, and the readings the server left out of it (the last five) with the reason, as in Studio. Read only: the day is started again in Studio. In the eight languages. Not tried on a phone.

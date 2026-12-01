@@ -63,9 +63,9 @@ class GitHubReleaseUpdater(private val context: Context) {
                 connection.disconnect()
             }
         } catch (error: IOException) {
-            UpdateCheckResult.Failed(trf("No se pudo consultar los lanzamientos de GitHub: %s", error.message ?: "error de red"))
+            UpdateCheckResult.Failed(trf("No se pudo consultar los lanzamientos de GitHub: %s", error.message ?: es.electrohobby3d.armor.tr("error de red")))
         } catch (error: Exception) {
-            UpdateCheckResult.Failed(trf("Los datos del lanzamiento no son válidos: %s", error.message ?: "error desconocido"))
+            UpdateCheckResult.Failed(trf("Los datos del lanzamiento no son válidos: %s", error.message ?: es.electrohobby3d.armor.tr("error desconocido")))
         }
     }
 
@@ -144,9 +144,9 @@ class GitHubReleaseUpdater(private val context: Context) {
                     connection.disconnect()
                 }
             } catch (error: IOException) {
-                UpdateDownloadResult.Failed(trf("No se pudo descargar el APK: %s", error.message ?: "error de red"))
+                UpdateDownloadResult.Failed(trf("No se pudo descargar el APK: %s", error.message ?: es.electrohobby3d.armor.tr("error de red")))
             } catch (error: Exception) {
-                UpdateDownloadResult.Failed(trf("No se pudo validar el APK: %s", error.message ?: "error desconocido"))
+                UpdateDownloadResult.Failed(trf("No se pudo validar el APK: %s", error.message ?: es.electrohobby3d.armor.tr("error desconocido")))
             }
         }
 

@@ -1761,5 +1761,9 @@
  "Mayor diferencia a las %s": "Widest gap at %s",
  "Lecturas descartadas (%s)": "Readings left out (%s)",
  "tensión imposible": "impossible voltage",
- "no se repitió en la lectura siguiente": "not repeated in the next reading"
+ "no se repitió en la lectura siguiente": "not repeated in the next reading",
+ "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "This server was already used over https: plain http is not used with it. Use https again, or forget the server in the settings.",
+ "El servidor contestó algo que la app no entiende.": "The server answered something the app does not understand.",
+ "error de red": "network error",
+ "error desconocido": "unknown error"
 }
