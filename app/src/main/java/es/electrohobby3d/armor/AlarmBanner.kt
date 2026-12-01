@@ -37,8 +37,8 @@ data class AlarmBannerModel(val severity: String, val count: Int, val title: Str
 object AlarmBannerPolicy {
     private fun rank(severity: String) = when (severity) { "critical" -> 3; "high" -> 2; else -> 1 }
 
-    /** The alarms that wait for a person: not confirmed, not the silent kind (the alarm of a duress PIN is never shown on a phone) and not a battery notice the server keeps to a mark. */
-    fun waiting(alarms: List<Alarm>): List<Alarm> = alarms.filter { !it.acknowledged && it.quiet == null && !AlarmPolicy.isSilent(it.code) }
+    /** The alarms that wait for a person: not confirmed, not the silent kind (the alarm of a duress PIN is never shown on a phone) and not a battery notice the server keeps to a mark (a fault of the electronics of a battery is not one: it waits like any alarm). */
+    fun waiting(alarms: List<Alarm>): List<Alarm> = alarms.filter { !it.acknowledged && !AlarmPolicy.isDiscreet(it.quiet, it.code) && !AlarmPolicy.isSilent(it.code) }
 
     fun key(alarms: List<Alarm>): String = waiting(alarms).map { it.id }.sorted().joinToString(",")
 
@@ -66,7 +66,7 @@ object BatteryMark {
 
     /** "new" while a new (or worse) battery notice waits, "known" for the ones already told, null when there is none or all are silenced. */
     fun of(alarms: List<Alarm>): String? {
-        val open = alarms.filter { !it.acknowledged && (it.quiet == "new" || it.quiet == "known") }
+        val open = alarms.filter { !it.acknowledged && (it.quiet == "new" || it.quiet == "known") && !AlarmPolicy.isElectronicsFault(it.code) }
         return if (open.any { it.quiet == "new" }) "new" else if (open.isNotEmpty()) "known" else null
     }
 }

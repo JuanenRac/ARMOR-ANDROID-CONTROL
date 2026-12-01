@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 - **The copied VPN configuration is marked as sensitive and removed from the clipboard** after 60 seconds, as on the iPhone. Not tried on a phone.
 
 - **Known limit:** a confirmation sent from a watch does not consult the option of confirming only with the phone unlocked.
+- **A fault of the electronics of a battery counts in the alarm banner and in the counter of alarms:** it is no longer kept to the discreet battery mark, whatever the server says (a battery notice for anything else stays discreet). No new phrase, so the eight languages are unchanged.
 
 - **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
 
