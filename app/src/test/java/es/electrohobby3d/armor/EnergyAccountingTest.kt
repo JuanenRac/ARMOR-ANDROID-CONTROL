@@ -4,6 +4,9 @@ import es.electrohobby3d.armor.model.EnergyBucket
 import es.electrohobby3d.armor.model.EnergyMath
 import es.electrohobby3d.armor.model.EnergyParser
 import es.electrohobby3d.armor.model.EnergySubject
+import es.electrohobby3d.armor.model.EnergyTopologyView
+import es.electrohobby3d.armor.model.TopologyGroup
+import es.electrohobby3d.armor.model.TopologyInverter
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -20,6 +23,24 @@ class EnergyAccountingTest {
         assertEquals(listOf(EnergySubject("battery", "n/b", "Bank"), EnergySubject("inverter", "n/i", "")), EnergyParser.subjects(root))
         val choices = EnergyMath.choices(EnergyParser.subjects(root))
         assertEquals(listOf("battery:total", "battery:n/b", "inverter:total", "inverter:n/i"), choices.map { it.first })
+    }
+
+    @Test fun theDeclaredGroupsInvertersAndWhatNobodyOwnsAreOfferedAndNamed() {
+        Tr.useTable("es", emptyMap())
+        val subjects = listOf(EnergySubject("battery", "n/b", "Bank"), EnergySubject("inverter", "n/i", ""), EnergySubject("grid", "m", ""))
+        val topology = EnergyTopologyView("", listOf(TopologyGroup("casa-1", "Casa 1", emptyList(), emptyList())), listOf(TopologyInverter("inv-1", "Axpert", emptyList(), emptyMap())), emptyList(), emptyList())
+        val choices = EnergyMath.choices(subjects, topology)
+        assertEquals(
+            listOf("battery:total", "battery:@casa-1", "battery:@unassigned", "battery:n/b", "inverter:total", "inverter:@inv-1", "inverter:@unassigned", "inverter:n/i", "grid:total", "grid:m"),
+            choices.map { it.first },
+        )
+        assertEquals(
+            listOf("Grupo: Casa 1", "Baterías sin asignar", "Bank", "Inversor: Axpert", "Inversores sin asignar", "n/i"),
+            listOf(choices[1], choices[2], choices[3], choices[5], choices[6], choices[7]).map { (_, kind, subject) -> EnergyMath.choiceLabel(kind, subject, subjects, topology) },
+        )
+        val nothingDeclared = EnergyTopologyView("", emptyList(), emptyList(), emptyList(), emptyList())
+        assertEquals(EnergyMath.choices(subjects).map { it.first }, EnergyMath.choices(subjects, nothingDeclared).map { it.first })
+        assertTrue(EnergyMath.choices(emptyList(), topology).isEmpty())
     }
 
     @Test fun aFigureNobodyReportedIsNullAndNeverZero() {

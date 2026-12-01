@@ -4,6 +4,7 @@
 package es.electrohobby3d.armor.model
 
 import es.electrohobby3d.armor.tr
+import es.electrohobby3d.armor.trf
 import org.json.JSONObject
 import java.util.Locale
 
@@ -136,11 +137,30 @@ object EnergyMath {
         return EnergyLayout(zero, Math.max(top, bottom), bars)
     }
 
-    /** The choices of the selector: the total of each kind that has subjects, then every source. Value is `kind:subject`. */
-    fun choices(subjects: List<EnergySubject>): List<Triple<String, String, String>> = EnergyParser.KINDS.flatMap { kind ->
+    /**
+     * The choices of the selector: for each kind that has subjects, its total, then the battery groups or inverters of the declared installation with what nobody owns (the server asks for them
+     * as `@id` and `@unassigned`), then every source. Value is `kind:subject`. The same rules as Studio.
+     */
+    fun choices(subjects: List<EnergySubject>, topology: EnergyTopologyView? = null): List<Triple<String, String, String>> = EnergyParser.KINDS.flatMap { kind ->
         val own = subjects.filter { it.kind == kind }
+        val places = when (kind) {
+            "battery" -> topology?.groups?.map { it.id }
+            "inverter" -> topology?.inverters?.map { it.id }
+            else -> null
+        }.orEmpty()
+        val declared = if (places.isEmpty()) emptyList() else (places + "unassigned").map { Triple("$kind:@$it", kind, "@$it") }
         if (own.isEmpty()) emptyList()
-        else listOf(Triple("$kind:total", kind, "total")) + own.map { Triple("$kind:${it.id}", kind, it.id) }
+        else listOf(Triple("$kind:total", kind, "total")) + declared + own.map { Triple("$kind:${it.id}", kind, it.id) }
+    }
+
+    /** What a choice is called: a total, what nobody owns, a declared group or inverter by its name, or a source by its name (its id when it has none). */
+    fun choiceLabel(kind: String, subject: String, subjects: List<EnergySubject>, topology: EnergyTopologyView?): String = when {
+        subject == "total" -> totalLabel(kind)
+        subject == "@unassigned" -> if (kind == "battery") tr("Baterías sin asignar") else tr("Inversores sin asignar")
+        subject.startsWith("@") -> subject.drop(1).let { id ->
+            if (kind == "battery") trf("Grupo: %s", topology?.groupName(id) ?: id) else trf("Inversor: %s", topology?.inverterName(id) ?: id)
+        }
+        else -> subjects.firstOrNull { it.kind == kind && it.id == subject }?.name?.takeIf { it.isNotBlank() } ?: subject
     }
 
     fun fieldLabel(key: String): String = when (key) {

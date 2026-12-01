@@ -26,12 +26,13 @@ import es.electrohobby3d.armor.model.EnergyAnswer
 import es.electrohobby3d.armor.model.EnergyMath
 import es.electrohobby3d.armor.model.EnergyQuery
 import es.electrohobby3d.armor.model.EnergySubject
+import es.electrohobby3d.armor.model.EnergyTopologyView
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** What the section asks of the server: the subjects of the accounting, and the answer to a question; null when it could not be read. */
-class EnergyLoaders(val subjects: suspend () -> List<EnergySubject>?, val history: suspend (EnergyQuery) -> EnergyAnswer?)
+/** What the section asks of the server: the subjects of the accounting, the answer to a question and the declared installation; null when it could not be read. */
+class EnergyLoaders(val subjects: suspend () -> List<EnergySubject>?, val history: suspend (EnergyQuery) -> EnergyAnswer?, val topology: suspend () -> EnergyTopologyView? = { null })
 
 @Composable
 internal fun EnergyAccountingSection(loaders: EnergyLoaders) {
@@ -52,8 +53,10 @@ internal fun energyPeriodLabel(start: String, step: String): String = try {
 private fun EnergyBody(loaders: EnergyLoaders) {
     var subjects by remember { mutableStateOf<List<EnergySubject>?>(null) }
     var unavailable by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { val read = loaders.subjects(); if (read == null) unavailable = true else subjects = read }
-    val choices = EnergyMath.choices(subjects.orEmpty())
+    var topology by remember { mutableStateOf<EnergyTopologyView?>(null) }
+    // an older server has no installation to declare: the sources are still offered
+    LaunchedEffect(Unit) { val read = loaders.subjects(); if (read == null) unavailable = true else { topology = loaders.topology(); subjects = read } }
+    val choices = EnergyMath.choices(subjects.orEmpty(), topology)
     var selected by rememberSaveable { mutableStateOf("") }
     var rangeId by rememberSaveable { mutableStateOf("24h") }
     var stepId by rememberSaveable { mutableStateOf("") }
@@ -79,7 +82,7 @@ private fun EnergyBody(loaders: EnergyLoaders) {
             choices.isEmpty() -> Text(tr("Aún no se ha registrado nada. Empieza con las primeras lecturas reales."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
             else -> {
                 Text(tr("Qué"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
-                Chips(choices.map { (value, kind, subject) -> value to (if (subject == "total") EnergyMath.totalLabel(kind) else subjects.orEmpty().first { it.kind == kind && it.id == subject }.let { s -> s.name.ifBlank { s.id } }) }, current?.first.orEmpty()) { selected = it }
+                Chips(choices.map { (value, kind, subject) -> value to EnergyMath.choiceLabel(kind, subject, subjects.orEmpty(), topology) }, current?.first.orEmpty()) { selected = it }
                 Text(tr("Intervalo"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
                 Chips(EnergyMath.RANGES.map { it.id to EnergyMath.rangeLabel(it.id) }, rangeId) { rangeId = it; stepId = "" }
                 Text(tr("Paso"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
