@@ -40,7 +40,7 @@ data class SolarViewSettings(
 }
 
 /** One cell as the screen draws it; [number] is counted from 1, [fill] is the length of its bar (0 to 1). */
-data class CellView(val number: Int, val volts: Double, val level: CellLevel, val lowest: Boolean, val highest: Boolean, val abnormal: Boolean, val fill: Float)
+data class CellView(val number: Int, val volts: Double, val level: CellLevel, val lowest: Boolean, val highest: Boolean, val abnormal: Boolean, val fill: Float, val balancing: Boolean = false)
 
 /** Why a module is not well; the cells are counted from 1. */
 data class ModuleTrouble(
@@ -91,7 +91,7 @@ object SolarCells {
                 else -> CellLevel.OK
             }
             val fill = ((volts - limits.barEmptyV) / (limits.barFullV - limits.barEmptyV)).coerceIn(0.0, 1.0).toFloat()
-            CellView(index + 1, volts, level, lowest, highest, abnormal, fill)
+            CellView(index + 1, volts, level, lowest, highest, abnormal, fill, index in m.cellsBalancing)
         }
         val temperatures = m.temperaturesC + listOfNotNull(m.temperatureC)
         val charging = m.state.lowercase().startsWith("charg")

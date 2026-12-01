@@ -20,7 +20,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -132,16 +136,18 @@ private fun CellTile(module: Int, cell: CellView, stale: Boolean, settings: Sola
     val mark = when { cell.highest -> "▲ " + tr("máx"); cell.lowest -> "▼ " + tr("mín"); else -> "" }
     val markColor = if (cell.highest) ArmorColors.Cyan else ArmorColors.Amber
     val shape = RoundedCornerShape(10.dp)
-    val spoken = trf("Celda %s", cell.number) + ": " + SolarText.cell(cell.volts) + " V, " + levelWord(cell.level) + (if (mark.isEmpty()) "" else ", $mark")
+    val spoken = trf("Celda %s", cell.number) + ": " + SolarText.cell(cell.volts) + " V, " + levelWord(cell.level) + (if (mark.isEmpty()) "" else ", $mark") + (if (cell.balancing) ", " + tr("equilibrando") else "")
     val calm = cell.level == CellLevel.OK
     Column(
         modifier.clip(shape).background(color.copy(alpha = if (calm) 0.10f else 0.25f * alpha))
             .border(BorderStroke(if (calm) 1.dp else 2.dp, color.copy(alpha = if (calm) 0.35f else alpha)), shape)
+            .then(if (cell.balancing) Modifier.drawBehind { drawRoundRect(ArmorColors.Cyan, cornerRadius = CornerRadius(10.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))) } else Modifier)
             .semantics { contentDescription = spoken }.padding(horizontal = 6.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(cell.number.toString(), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+            if (cell.balancing) Text("⚖", style = MaterialTheme.typography.labelSmall, color = ArmorColors.Cyan)
             if (!calm) Icon(levelIcon(cell.level), null, tint = color.copy(alpha = alpha), modifier = Modifier.size(12.dp))
             Spacer(Modifier.weight(1f))
             if (mark.isNotEmpty()) Text(mark, style = MaterialTheme.typography.labelSmall, color = markColor)

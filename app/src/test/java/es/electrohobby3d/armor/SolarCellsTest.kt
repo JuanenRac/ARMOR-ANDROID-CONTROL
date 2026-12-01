@@ -28,6 +28,14 @@ class SolarCellsTest {
         return """{"n":$n,"present":true,"cells_v":[$list]$extra}"""
     }
 
+    @Test fun theCellsABmsIsBalancingAreMarkedAndNoneIsMarkedWhenItDoesNotSay() {
+        val said = device("pylontech-us3000", listOf(module(1, volts(15), ""","cells_balancing":[0,4]"""))).battery!!
+        val view = SolarCells.bank("pylontech-us3000", said, settings).modules.single()
+        assertEquals(listOf(1, 5), view.cells.filter { it.balancing }.map { it.number })
+        val silent = device("pylontech-us3000", listOf(module(1, volts(15)))).battery!!
+        assertTrue(SolarCells.bank("pylontech-us3000", silent, settings).modules.single().cells.none { it.balancing })
+    }
+
     @Test fun theFifteenAndSixteenCellsOfEveryModuleOfAFullStackAreAllKept() {
         for (count in listOf(15, 16)) {
             val battery = device("pylontech-us3000", (1..8).map { module(it, volts(count)) }).battery!!
