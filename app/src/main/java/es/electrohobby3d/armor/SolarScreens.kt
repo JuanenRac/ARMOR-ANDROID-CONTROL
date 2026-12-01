@@ -43,7 +43,7 @@ fun solarSummary(totals: SolarTotals): String =
     else trf("%s de sol · %s de consumo", SolarText.watts(totals.pvW), SolarText.watts(totals.loadW))
 
 @Composable
-fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null) {
+fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null, energy: EnergyLoaders? = null) {
     val data = overview ?: SolarOverview()
     val settings = rememberSolarViewSettings()
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -72,6 +72,7 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
         }
         if (data.isEmpty) item { EmptySolar() }
         if (data.devices.isNotEmpty()) item { TotalsPanel(data.totals) }
+        if (energy != null) item(key = "energy-accounting") { EnergyAccountingSection(energy) }
         // The state of all the batteries at a glance (the ones that are reporting).
         val banks = data.devices.filter { !it.stale }.mapNotNull { device -> device.battery?.let { SolarCells.bank(device.model, it, settings) } }
         if (banks.isNotEmpty()) item { BankSummary(banks.maxOf { it.level }, banks.sumOf { it.modules.size }, banks.sumOf { it.faultModules }, banks.sumOf { it.warnModules }, settings) }

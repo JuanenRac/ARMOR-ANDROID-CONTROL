@@ -225,6 +225,10 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun reloadSolar(origin: String) { viewModelScope.launch { pollSolar(origin) } }
 
     /** The history behind the charts of the Solar screen; null when it could not be read (the screen says so and asks again). */
+    /** The subjects of the energy accounting; null when the server does not answer (an older one, or an account that may not ask). */
+    suspend fun energySubjects(origin: String) = withContext(Dispatchers.IO) { runCatching { client.energySubjects(origin) }.getOrNull() }
+    suspend fun energyHistory(origin: String, query: es.electrohobby3d.armor.model.EnergyQuery) = withContext(Dispatchers.IO) { runCatching { client.energyHistory(origin, query) }.getOrNull() }
+
     suspend fun solarHistory(origin: String, request: es.electrohobby3d.armor.model.HistoryRequest) = withContext(Dispatchers.IO) { runCatching { client.solarHistory(origin, request) }.getOrNull() }
 
     // ---- battery maintenance (administrators): the operations on a Pylontech battery through its gateway node ----
