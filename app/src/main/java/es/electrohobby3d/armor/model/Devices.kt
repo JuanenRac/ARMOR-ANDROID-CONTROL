@@ -22,6 +22,8 @@ data class Alarm(
     val detail: Map<String, Any> = emptyMap(),
     /** A person said it was a false alarm (true) or that it was not (false); null when nobody said. Read only here: it is marked in Studio. */
     val falseAlarm: Boolean? = null,
+    /** How discreet the server says a battery alarm is ("new", "known" or "silenced"): a mark, never a banner or a count. Null for an alarm to be told in full. */
+    val quiet: String? = null,
 ) {
     val acknowledged: Boolean get() = acknowledgedBy != null
 }
@@ -55,6 +57,7 @@ object DeviceParser {
             cleared = json.has("cleared_at") && !json.isNull("cleared_at"),
             detail = facts(json.optJSONObject("detail")),
             falseAlarm = if (json.has("false_alarm") && !json.isNull("false_alarm")) json.optBoolean("false_alarm") else null,
+            quiet = if (json.isNull("quiet")) null else json.optStr("quiet").ifBlank { null },
         )
     }
 

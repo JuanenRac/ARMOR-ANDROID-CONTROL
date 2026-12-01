@@ -37,8 +37,8 @@ data class AlarmBannerModel(val severity: String, val count: Int, val title: Str
 object AlarmBannerPolicy {
     private fun rank(severity: String) = when (severity) { "critical" -> 3; "high" -> 2; else -> 1 }
 
-    /** The alarms that wait for a person: not confirmed, and not the silent kind (the alarm of a duress PIN is never shown on a phone). */
-    fun waiting(alarms: List<Alarm>): List<Alarm> = alarms.filter { !it.acknowledged && !AlarmPolicy.isSilent(it.code) }
+    /** The alarms that wait for a person: not confirmed, not the silent kind (the alarm of a duress PIN is never shown on a phone) and not a battery notice the server keeps to a mark. */
+    fun waiting(alarms: List<Alarm>): List<Alarm> = alarms.filter { !it.acknowledged && it.quiet == null && !AlarmPolicy.isSilent(it.code) }
 
     fun key(alarms: List<Alarm>): String = waiting(alarms).map { it.id }.sorted().joinToString(",")
 
@@ -58,6 +58,17 @@ object AlarmBannerPolicy {
 
     /** How slow the pulse is: a critical alarm beats faster. */
     fun pulseMillis(severity: String): Int = if (severity == "critical") 600 else 1100
+}
+
+/** The mark of the battery alarms the server keeps discreet: they make no banner, no count and no red. The same rules and words as the Studio. */
+object BatteryMark {
+    fun text(quiet: String): String = when (quiet) { "silenced" -> tr("Batería silenciada"); "new" -> tr("Aviso de batería nuevo"); else -> tr("Aviso de batería ya dado") }
+
+    /** "new" while a new (or worse) battery notice waits, "known" for the ones already told, null when there is none or all are silenced. */
+    fun of(alarms: List<Alarm>): String? {
+        val open = alarms.filter { !it.acknowledged && (it.quiet == "new" || it.quiet == "known") }
+        return if (open.any { it.quiet == "new" }) "new" else if (open.isNotEmpty()) "known" else null
+    }
 }
 
 /** A banner that pulses while an alarm waits. It lets the app work under it, goes to the alarms, confirms from the banner and can be closed until another alarm comes. */
