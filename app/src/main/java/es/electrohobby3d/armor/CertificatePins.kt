@@ -10,6 +10,7 @@ import java.security.cert.X509Certificate
 import java.util.Base64
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
@@ -176,12 +177,18 @@ object TrustPins {
 
     /** Puts the pin rules on an https connection to [host]; a plain http one is left alone. */
     fun apply(connection: HttpURLConnection, host: String) {
-        val store = pins ?: return
         if (connection !is HttpsURLConnection) return
+        connection.sslSocketFactory = socketTrust(host)?.first ?: return
+    }
+
+    /** The socket factory and trust manager with the pin rules of [host], for a client that is not an HttpURLConnection; null until [install]. */
+    fun socketTrust(host: String): Pair<SSLSocketFactory, X509TrustManager>? {
+        val store = pins ?: return null
         val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(null as java.security.KeyStore?) }
-        val system = factory.trustManagers.filterIsInstance<X509TrustManager>().firstOrNull() ?: return
-        val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(PinningTrustManager(host, system, store)), null) }
-        connection.sslSocketFactory = context.socketFactory
+        val system = factory.trustManagers.filterIsInstance<X509TrustManager>().firstOrNull() ?: return null
+        val pinning = PinningTrustManager(host, system, store)
+        val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(pinning), null) }
+        return context.socketFactory to pinning
     }
 }
 

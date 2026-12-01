@@ -71,6 +71,7 @@ fun StatusScreen(
     armingMode: String? = null,
     /** What the alarm panels did about that mode (null unless the server syncs the modes to the panels). */
     panelSync: es.electrohobby3d.armor.model.PanelSyncView? = null,
+    batteryMark: String? = null,
 ) {
     val attention = devices.count { DeviceText.problem(it) != null }
     // every kind of node (radar, solar, electrical, alarm, wall panel), not only the radar nodes of the live stream
@@ -119,6 +120,7 @@ fun StatusScreen(
                 Column(Modifier.weight(1f)) {
                     Text(tr("Solar"), fontWeight = FontWeight.SemiBold)
                     Text(if (solar.devices.isEmpty()) tr("Esperando datos") else solarSummary(solar.totals), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    batteryMark?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.labelSmall, color = if (it == "new") ArmorColors.Amber else ArmorColors.Muted) }
                 }
                 solar.totals.socPercent?.let { Text("${it} %", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
             }
@@ -269,11 +271,12 @@ fun AlarmsScreen(active: List<Alarm>, closed: List<Alarm>, devices: List<SiteDev
             }
         }
         items(active, key = { it.id }) { alarm ->
-            val tint = if (alarm.acknowledged || alarm.cleared) ArmorColors.Muted else severityColor(alarm.severity)
+            val tint = if (alarm.acknowledged || alarm.cleared || alarm.quiet != null) ArmorColors.Muted else severityColor(alarm.severity)
             Panel(Modifier.fillMaxWidth().clickable(onClickLabel = tr("Ver detalles de la alarma")) { detailId = alarm.id }, tint = if (alarm.acknowledged) null else tint) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     IconBadge(if (alarm.cleared) Icons.Filled.CheckCircle else Icons.Filled.Warning, tint, size = 44.dp)
                     Column(Modifier.weight(1f)) {
+                        alarm.quiet?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.labelSmall, color = if (it == "new") ArmorColors.Amber else ArmorColors.Muted) }
                         Text(DeviceText.alarmText(alarm.code), fontWeight = FontWeight.SemiBold)
                         DeviceText.alarmHelp(alarm.code)?.let { help -> Text(help, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted) }
                         Text("${alarmSourceName(alarm, devices, cameraNames, solarNames)} · ${Friendly.dayAndClock(alarm.raisedAt)}", style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)

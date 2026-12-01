@@ -1755,5 +1755,15 @@
  "Grupo: %s": "Gruppe: %s",
  "Inversor: %s": "Wechselrichter: %s",
  "Baterías sin asignar": "Nicht zugeordnete Batterien",
- "Inversores sin asignar": "Nicht zugeordnete Wechselrichter"
+ "Inversores sin asignar": "Nicht zugeordnete Wechselrichter",
+ "Aviso de batería nuevo": "Neuer Batteriehinweis",
+ "Aviso de batería ya dado": "Bereits gemeldeter Batteriehinweis",
+ "Mayor diferencia a las %s": "Größte Abweichung um %s",
+ "Lecturas descartadas (%s)": "Verworfene Messwerte (%s)",
+ "tensión imposible": "unmögliche Spannung",
+ "no se repitió en la lectura siguiente": "im nächsten Messwert nicht wiederholt",
+ "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "Dieser Server wurde bereits über https verwendet: Unverschlüsseltes http wird für ihn nicht benutzt. Verwende wieder https oder entferne den Server in den Einstellungen.",
+ "El servidor contestó algo que la app no entiende.": "Der Server hat etwas geantwortet, das die App nicht versteht.",
+ "error de red": "Netzwerkfehler",
+ "error desconocido": "unbekannter Fehler"
 }

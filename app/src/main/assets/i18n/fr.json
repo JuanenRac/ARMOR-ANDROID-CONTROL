@@ -1755,5 +1755,15 @@
  "Grupo: %s": "Groupe : %s",
  "Inversor: %s": "Onduleur : %s",
  "Baterías sin asignar": "Batteries non attribuées",
- "Inversores sin asignar": "Onduleurs non attribués"
+ "Inversores sin asignar": "Onduleurs non attribués",
+ "Aviso de batería nuevo": "Nouvel avis de batterie",
+ "Aviso de batería ya dado": "Avis de batterie déjà signalé",
+ "Mayor diferencia a las %s": "Plus grand écart à %s",
+ "Lecturas descartadas (%s)": "Mesures écartées (%s)",
+ "tensión imposible": "tension impossible",
+ "no se repitió en la lectura siguiente": "non répété à la mesure suivante",
+ "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "Ce serveur a déjà été utilisé en https : le http non chiffré n'est pas utilisé avec lui. Repassez en https ou oubliez le serveur dans les réglages.",
+ "El servidor contestó algo que la app no entiende.": "Le serveur a répondu quelque chose que l'application ne comprend pas.",
+ "error de red": "erreur réseau",
+ "error desconocido": "erreur inconnue"
 }

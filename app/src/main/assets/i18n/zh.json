@@ -1755,5 +1755,15 @@
  "Grupo: %s": "组：%s",
  "Inversor: %s": "逆变器：%s",
  "Baterías sin asignar": "未分配的电池",
- "Inversores sin asignar": "未分配的逆变器"
+ "Inversores sin asignar": "未分配的逆变器",
+ "Aviso de batería nuevo": "新的电池提醒",
+ "Aviso de batería ya dado": "已提醒过的电池问题",
+ "Mayor diferencia a las %s": "最大压差时间 %s",
+ "Lecturas descartadas (%s)": "已丢弃的读数（%s）",
+ "tensión imposible": "不可能的电压",
+ "no se repitió en la lectura siguiente": "下一次读数未重现",
+ "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "此服务器曾通过 https 使用：不会再对它使用未加密的 http。请改回 https，或在设置中忘记该服务器。",
+ "El servidor contestó algo que la app no entiende.": "服务器返回了应用无法理解的内容。",
+ "error de red": "网络错误",
+ "error desconocido": "未知错误"
 }

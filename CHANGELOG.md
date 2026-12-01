@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
+
+- **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.
+
+- **Today's widest cell gap says where it came from:** under a battery, the time, module and cell of both ends of the widest gap of the day, and the readings the server left out of it (the last five) with the reason, as in Studio. Read only: the day is started again in Studio. In the eight languages. Not tried on a phone.
+
+- **A discreet battery notice no longer counts as a waiting alarm:** what the server marks as `quiet` (a new battery notice, one already told or a silenced battery) makes no alarm banner and is not in the number of the Alarms tab or of the start screen; its card says which of the three it is, without the colour of its severity, and the Solar card of the start screen carries a mark while one waits. The same as in Studio. In the eight languages. Not tried on a phone.
 - **The energy accounting offers the declared installation:** besides each total and each source, the selector offers every battery group and every inverter declared in Studio, and the batteries and inverters nobody owns, with what the server recorded for them. With nothing declared, or on an older server, the choices are the same as before. In the eight languages. Not tried on a phone.
 
 - **The energy installation and the silenced batteries are shown, read only:** a section of the Solar screen says since when the saved installation counts, its warnings, each inverter with its principal and backup paths, each battery group with its sources and the inverters it works with, what is heard and nobody owns, and compares on request the inverters with their groups over seven days. The batteries and modules that were silenced are marked and listed, with since when and who; they are silenced and the installation is changed in Studio. An older server says so or shows nothing. In the eight languages. Not tried on a phone.

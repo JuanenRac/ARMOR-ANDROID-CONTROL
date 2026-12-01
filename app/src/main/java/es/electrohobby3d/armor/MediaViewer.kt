@@ -19,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -44,17 +47,7 @@ fun MediaViewerDialog(item: MediaItem, url: String, cookie: Pair<String, String>
         text = {
             Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
                 if (item.kind == "snapshot") StillPicture(url, cookie)
-                else AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { context ->
-                        VideoView(context).apply {
-                            setMediaController(MediaController(context).also { it.setAnchorView(this) })
-                            setVideoURI(Uri.parse(url), cookie?.let { mapOf("Cookie" to "${it.first}=${it.second}") } ?: emptyMap())
-                            setOnPreparedListener { start() }
-                        }
-                    },
-                    onRelease = { it.stopPlayback() },
-                )
+                else Clip(url, cookie)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Cerrar")) } },
@@ -62,16 +55,78 @@ fun MediaViewerDialog(item: MediaItem, url: String, cookie: Pair<String, String>
 }
 
 private const val MAX_PICTURE_BYTES = 12 * 1024 * 1024
+private const val MAX_VIDEO_BYTES = 200L * 1024 * 1024
+
+/** The answer for a file of the library, asked with the same certificate rules as the rest of the app and without following redirects. The caller disconnects it. */
+private fun openMedia(url: String, cookie: Pair<String, String>?): HttpURLConnection {
+    TrustPins.checkScheme(url)
+    val connection = URL(url).openConnection() as HttpURLConnection
+    connection.instanceFollowRedirects = false
+    TrustPins.apply(connection, connection.url.host)
+    connection.connectTimeout = 8_000; connection.readTimeout = 20_000
+    cookie?.let { connection.setRequestProperty("Cookie", "${it.first}=${it.second}") }
+    return connection
+}
+
+/** The video is fetched by the app into a temporary file of its cache and played from there; the file is removed when the window closes. */
+@Composable
+private fun Clip(url: String, cookie: Pair<String, String>?) {
+    val cache = LocalContext.current.cacheDir
+    val file = remember(url) { java.io.File(cache, "evidence-${java.util.UUID.randomUUID()}.mp4") }
+    DisposableEffect(file) { onDispose { file.delete() } }
+    val fetched by produceState<Result<java.io.File>?>(null, url) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val connection = openMedia(url, cookie)
+                try {
+                    if (connection.responseCode != 200) error("HTTP ${connection.responseCode}")
+                    connection.inputStream.use { stream -> file.outputStream().use { out -> copyUpTo(stream, out, MAX_VIDEO_BYTES) } }
+                    file
+                } finally { connection.disconnect() }
+            }
+        }
+    }
+    when (val shown = fetched) {
+        null -> CircularProgressIndicator()
+        else -> shown.fold(
+            onSuccess = { local ->
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context ->
+                        VideoView(context).apply {
+                            setMediaController(MediaController(context).also { it.setAnchorView(this) })
+                            setVideoURI(Uri.fromFile(local))
+                            setOnPreparedListener { start() }
+                        }
+                    },
+                    onRelease = { it.stopPlayback() },
+                )
+            },
+            onFailure = { Text(tr("No se pudo abrir"), color = MaterialTheme.colorScheme.error) },
+        )
+    }
+}
+
+/** Copies [stream] to [out] and fails when it is longer than [limit] bytes. */
+internal fun copyUpTo(stream: java.io.InputStream, out: java.io.OutputStream, limit: Long) {
+    val buffer = ByteArray(64 * 1024)
+    var total = 0L
+    while (true) {
+        val count = stream.read(buffer)
+        if (count < 0) return
+        total += count
+        if (total > limit) throw java.io.IOException("too large")
+        out.write(buffer, 0, count)
+    }
+}
 
 @Composable
 private fun StillPicture(url: String, cookie: Pair<String, String>?) {
     val picture by produceState<Result<android.graphics.Bitmap>?>(null, url) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val connection = URL(url).openConnection() as HttpURLConnection
+                val connection = openMedia(url, cookie)
                 try {
-                    connection.connectTimeout = 8_000; connection.readTimeout = 20_000
-                    cookie?.let { connection.setRequestProperty("Cookie", "${it.first}=${it.second}") }
                     if (connection.responseCode != 200) error("HTTP ${connection.responseCode}")
                     val bytes = connection.inputStream.use { stream -> readUpTo(stream, MAX_PICTURE_BYTES) }   // readNBytes exists only from Android 13
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: error(tr("La imagen no se pudo leer"))

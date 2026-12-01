@@ -285,6 +285,13 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                 }
                 val today = device.dayCells?.bankDeltaV
                 if (today != null && today > 0) Line(tr("Mayor diferencia hoy (banco)"), "${Math.round(today * 1000)} mV", if (Math.round(today * 1000) > settings.spreadWarnMv) ArmorColors.Amber else ArmorColors.Text)
+                device.dayCells?.note?.let { note ->
+                    note.widest?.let { Text(es.electrohobby3d.armor.model.DayGap.widestLine(it), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted) }
+                    if (note.leftOut.isNotEmpty()) {
+                        Text(trf("Lecturas descartadas (%s)", note.leftOut.size), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
+                        note.leftOut.takeLast(5).forEach { Text(es.electrohobby3d.armor.model.DayGap.leftOutLine(it), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted) }
+                    }
+                }
                 if (r.modules > 1) Line(tr("Módulos"), r.modules.toString())
                 if (!device.stale) es.electrohobby3d.armor.model.SolarExtraParser.timeLeft(r)?.let { (toFull, minutes) ->
                     Line(if (toFull) tr("Hasta estar llena (estimado)") else tr("Hasta quedar vacía (estimado)"), es.electrohobby3d.armor.model.SolarExtraParser.duration(minutes))

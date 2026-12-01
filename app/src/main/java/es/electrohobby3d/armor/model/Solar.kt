@@ -110,7 +110,7 @@ data class SolarBatteryReading(
 data class ModuleDayCells(val number: Int, val minV: Double, val minCell: Int, val minAt: Long, val maxV: Double, val maxCell: Int, val maxAt: Long, val deltaV: Double)
 
 /** What the server kept of the cells of a battery today (its own day): per module, and the widest gap of the whole bank. */
-data class DayCells(val modules: List<ModuleDayCells>, val bankDeltaV: Double)
+data class DayCells(val modules: List<ModuleDayCells>, val bankDeltaV: Double, val note: DayGapNote = DayGapNote())
 
 /** A piece of equipment that has reported: exactly one of [inverter] and [battery] is set. */
 data class SolarDevice(
@@ -202,7 +202,7 @@ object SolarParser {
             if (low == null || high == null || minV == null || maxV == null) null
             else ModuleDayCells(m.optInt("n"), minV, low.optInt("cell"), low.optLong("at"), maxV, high.optInt("cell"), high.optLong("at"), m.number("delta_v") ?: (maxV - minV))
         }
-        return DayCells(modules, d.number("bank_delta_v") ?: 0.0)
+        return DayCells(modules, d.number("bank_delta_v") ?: 0.0, DayGap.parse(d))
     }
 
     private fun inverter(r: JSONObject) = SolarInverterReading(
