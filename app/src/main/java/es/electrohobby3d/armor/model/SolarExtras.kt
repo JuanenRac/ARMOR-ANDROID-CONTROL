@@ -16,7 +16,12 @@ data class DongleLink(val address: String, val device: String, val connected: Bo
 /** `off`, `not_listening` (with the [reason]) or `listening`; [refusedAddress] is the last address that was turned away. */
 data class DongleStatus(val state: String, val reason: String, val listen: String, val dongles: List<DongleLink>, val refusedAddress: String?)
 
-data class SolarExtras(val fullCharges: Map<String, List<FullCharge>> = emptyMap(), val dongle: DongleStatus? = null)
+/** A battery stack (`node/device`) or one module of it (`node/device/module`) that a person silenced, since when and who. */
+data class SilencedBattery(val id: String, val since: String, val by: String)
+
+data class SolarExtras(val fullCharges: Map<String, List<FullCharge>> = emptyMap(), val dongle: DongleStatus? = null, val silenced: List<SilencedBattery> = emptyList()) {
+    fun isSilenced(id: String): Boolean = silenced.any { it.id == id }
+}
 
 object SolarExtraParser {
     /** The batteries (`node/device`) with their last full charges, the oldest first; a malformed entry is left out. */
@@ -36,6 +41,15 @@ object SolarExtraParser {
             if (parsed.isNotEmpty()) out[id] = parsed
         }
         return out
+    }
+
+    /** The silenced batteries of GET /api/v1/solar/battery-notices; an entry without an id is left out. */
+    fun silenced(root: JSONObject): List<SilencedBattery> {
+        val list = root.optJSONArray("silenced") ?: return emptyList()
+        return (0 until list.length()).mapNotNull { i ->
+            val item = list.optJSONObject(i) ?: return@mapNotNull null
+            item.optString("id").takeIf { it.isNotBlank() }?.let { SilencedBattery(it, item.optString("since"), item.optString("by")) }
+        }
     }
 
     fun dongle(root: JSONObject): DongleStatus? {
