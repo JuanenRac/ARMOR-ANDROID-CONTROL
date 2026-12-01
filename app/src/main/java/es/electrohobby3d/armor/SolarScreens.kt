@@ -43,7 +43,7 @@ fun solarSummary(totals: SolarTotals): String =
     else trf("%s de sol · %s de consumo", SolarText.watts(totals.pvW), SolarText.watts(totals.loadW))
 
 @Composable
-fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList()) {
+fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null) {
     val data = overview ?: SolarOverview()
     val settings = rememberSolarViewSettings()
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -67,6 +67,9 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
                 )
             }
         }
+        extras?.dongle?.let { es.electrohobby3d.armor.model.SolarExtraParser.dongleText(it) }?.let { text ->
+            item { Text(tr("Lector del dongle Wi-Fi") + ": " + text, style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted) }
+        }
         if (data.isEmpty) item { EmptySolar() }
         if (data.devices.isNotEmpty()) item { TotalsPanel(data.totals) }
         // The state of all the batteries at a glance (the ones that are reporting).
@@ -75,7 +78,7 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
         val batteries = data.devices.filter { it.battery != null && !it.example }
         if (history != null && batteries.isNotEmpty()) item(key = "bank-charts") { BankCharts(batteries, history, settings) }
         items(data.devices, key = { "${it.nodeId}/${it.device}" }) { device ->
-            if (device.inverter != null) InverterCard(device, device.inverter, history) else if (device.battery != null) BatteryCard(device, device.battery, settings, history)
+            if (device.inverter != null) InverterCard(device, device.inverter, history) else if (device.battery != null) BatteryCard(device, device.battery, settings, history, extras?.fullCharges?.get("${device.nodeId}/${device.device}").orEmpty())
         }
         if (data.waiting.isNotEmpty()) {
             item { Text(tr("Esperando datos"), style = MaterialTheme.typography.titleMedium, color = ArmorColors.Muted) }
@@ -230,7 +233,7 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
 }
 
 @Composable
-private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: SolarViewSettings, history: HistoryLoader?) {
+private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: SolarViewSettings, history: HistoryLoader?, charges: List<es.electrohobby3d.armor.model.FullCharge> = emptyList()) {
     var showCells by rememberFlag("cells/${device.nodeId}/${device.device}", true)
     val bank = SolarCells.bank(device.model, r, settings)
     val tint = if (device.stale) ArmorColors.Muted else if (bank.level == CellLevel.OK) null else levelColor(bank.level)
@@ -278,6 +281,10 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                 val today = device.dayCells?.bankDeltaV
                 if (today != null && today > 0) Line(tr("Mayor diferencia hoy (banco)"), "${Math.round(today * 1000)} mV", if (Math.round(today * 1000) > settings.spreadWarnMv) ArmorColors.Amber else ArmorColors.Text)
                 if (r.modules > 1) Line(tr("Módulos"), r.modules.toString())
+                if (!device.stale) es.electrohobby3d.armor.model.SolarExtraParser.timeLeft(r)?.let { (toFull, minutes) ->
+                    Line(if (toFull) tr("Hasta estar llena (estimado)") else tr("Hasta quedar vacía (estimado)"), es.electrohobby3d.armor.model.SolarExtraParser.duration(minutes))
+                }
+                if (charges.isNotEmpty()) Line(tr("Diferencia media entre celdas en las últimas cargas completas"), charges.takeLast(5).joinToString(" · ") { "${it.meanGapMv} mV" })
             }
             SolarText.composition(r.stack).forEach { (code, modules) ->
                 Text(SolarText.compositionText(code) + " " + modules.joinToString(", ") { number -> trf("Módulo %s", number) + " (" + (r.stack.firstOrNull { it.number == number }?.model ?: "?") + ")" }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
