@@ -1135,6 +1135,7 @@
  "Hasta estar llena (estimado)": "充满还需（估算）",
  "Hasta quedar vacía (estimado)": "耗尽还需（估算）",
  "Diferencia media entre celdas en las últimas cargas completas": "最近几次充满时的平均电芯压差",
+ "equilibrando": "均衡中",
  "Registro de eventos de los módulos": "模块事件日志",
  "Solo lectura. Cada entrada nueva que el nodo lee del registro propio de un módulo, la más reciente primero, con las palabras de la batería: los nombres de las protecciones se muestran tal como se imprimen, sin traducir ni decodificar.": "只读。节点从模块自身日志中读取的每条新记录，按最新在前显示，使用电池自己的用词：保护名称按打印原样显示，不翻译也不解码。",
  "Aún no se ha leído ninguna entrada.": "尚未读取任何记录。",

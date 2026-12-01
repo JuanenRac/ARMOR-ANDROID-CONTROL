@@ -1135,6 +1135,7 @@
  "Hasta estar llena (estimado)": "Bis voll (Schätzung)",
  "Hasta quedar vacía (estimado)": "Bis leer (Schätzung)",
  "Diferencia media entre celdas en las últimas cargas completas": "Mittlere Zellabweichung bei den letzten Vollladungen",
+ "equilibrando": "wird ausgeglichen",
  "Registro de eventos de los módulos": "Ereignisprotokoll der Module",
  "Solo lectura. Cada entrada nueva que el nodo lee del registro propio de un módulo, la más reciente primero, con las palabras de la batería: los nombres de las protecciones se muestran tal como se imprimen, sin traducir ni decodificar.": "Nur lesbar. Jeder neue Eintrag, den der Knoten aus dem eigenen Protokoll eines Moduls liest, der neueste zuerst, in den Worten der Batterie: Die Schutznamen erscheinen wie gedruckt, weder übersetzt noch dekodiert.",
  "Aún no se ha leído ninguna entrada.": "Noch kein Eintrag gelesen.",

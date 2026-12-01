@@ -1135,6 +1135,7 @@
  "Hasta estar llena (estimado)": "Jusqu'à pleine (estimation)",
  "Hasta quedar vacía (estimado)": "Jusqu'à vide (estimation)",
  "Diferencia media entre celdas en las últimas cargas completas": "Écart moyen entre cellules aux dernières charges complètes",
+ "equilibrando": "équilibrage",
  "Registro de eventos de los módulos": "Journal d'événements des modules",
  "Solo lectura. Cada entrada nueva que el nodo lee del registro propio de un módulo, la más reciente primero, con las palabras de la batería: los nombres de las protecciones se muestran tal como se imprimen, sin traducir ni decodificar.": "Lecture seule. Chaque nouvelle entrée que le nœud lit dans le journal propre d'un module, la plus récente en premier, avec les mots de la batterie : les noms des protections sont affichés tels qu'imprimés, sans traduction ni décodage.",
  "Aún no se ha leído ninguna entrada.": "Aucune entrée lue pour l'instant.",
