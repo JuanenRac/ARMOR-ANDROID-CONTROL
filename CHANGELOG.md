@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A notice can keep its text off the lock screen:** a new switch in the notice settings (off by default) makes the notice show only that a new one arrived while the phone is locked, with the text and the picture of the camera shown once it is unlocked. In the eight languages. Not tried on a phone.
+
 - **An alarm can be marked as a false alarm** from its detail, and the mark taken back (it asks first), as in Studio; operators and administrators. In the eight languages. Not tried on a phone.
 
 - **A locked app is not shown in the recent apps:** while opening it asks for the lock of the phone, its miniature is hidden (before Android 13 this also refuses screenshots). Not tried on a phone.

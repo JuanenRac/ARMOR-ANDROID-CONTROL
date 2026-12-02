@@ -82,6 +82,10 @@ object AlarmNotifier {
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(notice.title).setContentText(notice.text)
             .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setContentIntent(openApp(context))
+        // Kept off the lock screen when the person asked: the system shows the public version (only that a notice arrived) until the phone is unlocked.
+        val hideOnLock = NoticeLockScreen.hidden(context)
+        builder.setVisibility(NoticeLockScreen.visibility(hideOnLock))
+        if (NoticeLockScreen.needsPublicVersion(hideOnLock)) builder.setPublicVersion(Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle(tr("Nuevo aviso")).build())
         // A notice that knows its alarm carries the action to acknowledge it from the notice itself; the notice of an alarm the person cannot acknowledge simply fails quietly on the server.
         notice.alarmId?.let { alarm ->
             val confirm = Notification.Action.Builder(null, tr("Confirmar"), AlarmActionReceiver.acknowledgeIntent(context, alarm, noticeId))

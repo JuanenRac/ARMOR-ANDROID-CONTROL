@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Togliere il segno di falso allarme? Il riepilogo del giorno lo conterà di nuovo come reale.",
  "Marcada como falsa alarma": "Segnato come falso allarme",
  "Marca de falsa alarma quitada": "Segno di falso allarme tolto",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "Quanto copiato viene rimosso dagli appunti dopo 60 secondi."
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "Quanto copiato viene rimosso dagli appunti dopo 60 secondi.",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "Nascondi il testo degli avvisi nella schermata di blocco",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "Con il telefono bloccato l'avviso dice solo che ce n'è uno nuovo; testo e immagine compaiono dopo lo sblocco.",
+ "Nuevo aviso": "Nuovo avviso"
 }

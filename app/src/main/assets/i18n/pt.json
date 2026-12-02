@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Retirar a marca de falso alarme? O resumo do dia volta a contá-lo como real.",
  "Marcada como falsa alarma": "Marcado como falso alarme",
  "Marca de falsa alarma quitada": "Marca de falso alarme retirada",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "O que copiares é apagado da área de transferência ao fim de 60 segundos."
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "O que copiares é apagado da área de transferência ao fim de 60 segundos.",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "Ocultar o texto dos avisos no ecrã bloqueado",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "Com o telemóvel bloqueado, o aviso só diz que há um novo; o texto e a imagem aparecem depois de desbloquear.",
+ "Nuevo aviso": "Novo aviso"
 }
