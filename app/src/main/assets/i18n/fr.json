@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Retirer la marque de fausse alarme ? Le résumé du jour la comptera de nouveau comme réelle.",
  "Marcada como falsa alarma": "Marquée comme fausse alarme",
  "Marca de falsa alarma quitada": "Marque de fausse alarme retirée",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "Ce qui est copié est effacé du presse-papiers au bout de 60 secondes."
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "Ce qui est copié est effacé du presse-papiers au bout de 60 secondes.",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "Masquer le texte des avis sur l'écran verrouillé",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "Téléphone verrouillé, l'avis indique seulement qu'il y en a un nouveau ; le texte et l'image apparaissent après le déverrouillage.",
+ "Nuevo aviso": "Nouvel avis"
 }
