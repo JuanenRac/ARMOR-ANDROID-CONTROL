@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Fehlalarm-Markierung entfernen? Die Tagesübersicht zählt den Alarm wieder als echt.",
  "Marcada como falsa alarma": "Als Fehlalarm markiert",
  "Marca de falsa alarma quitada": "Fehlalarm-Markierung entfernt",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "Das Kopierte wird nach 60 Sekunden aus der Zwischenablage entfernt."
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "Das Kopierte wird nach 60 Sekunden aus der Zwischenablage entfernt.",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "Text der Meldungen auf dem Sperrbildschirm ausblenden",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "Bei gesperrtem Telefon meldet die Benachrichtigung nur, dass eine neue vorliegt; Text und Bild erscheinen nach dem Entsperren.",
+ "Nuevo aviso": "Neue Meldung"
 }

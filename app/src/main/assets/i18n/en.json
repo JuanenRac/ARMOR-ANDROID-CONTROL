@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Take back the false-alarm mark? The summary of the day will count it as real again.",
  "Marcada como falsa alarma": "Marked as a false alarm",
  "Marca de falsa alarma quitada": "False-alarm mark taken back",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "What you copy is removed from the clipboard after 60 seconds."
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "What you copy is removed from the clipboard after 60 seconds.",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "Hide the text of notices on the lock screen",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "While the phone is locked the notice only says there is a new one; the text and the picture show once it is unlocked.",
+ "Nuevo aviso": "New notice"
 }

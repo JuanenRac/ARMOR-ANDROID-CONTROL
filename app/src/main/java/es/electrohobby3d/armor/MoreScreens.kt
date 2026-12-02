@@ -379,6 +379,8 @@ private fun NoticeSettingsSection() {
             NoticeSwitch(tr("Foto en los avisos de cámara"), tr("El móvil le pide la foto de la cámara a tu propio servidor cuando llega el aviso. No pasa por los servidores de Google."), photo, enabled = !settings.muted) { photo = it; NoticePhoto.setEnabled(context, it) }
             var confirmLock by remember { mutableStateOf(AlarmConfirmLock.required(context)) }
             NoticeSwitch(tr("Confirmar alarmas solo con el móvil desbloqueado"), tr("La acción Confirmar de un aviso pide desbloquear el móvil antes (Android 12 o superior)."), confirmLock) { confirmLock = it; AlarmConfirmLock.setRequired(context, it) }
+            var hideOnLock by remember { mutableStateOf(NoticeLockScreen.hidden(context)) }
+            NoticeSwitch(tr("Ocultar el texto de los avisos en la pantalla de bloqueo"), tr("Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear."), hideOnLock) { hideOnLock = it; NoticeLockScreen.setHidden(context, it) }
             Text(tr("Avisarme de"), fontWeight = FontWeight.SemiBold)
             Text(tr("Por gravedad"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
             NoticeSwitch(tr("Altas"), null, "high" !in settings.mutedSeverities, enabled = !settings.muted) { change(settings.withSeverity("high", off = !it)) }

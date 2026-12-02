@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "要取消误报标记吗？当天摘要会重新把它算作真实报警。",
  "Marcada como falsa alarma": "已标记为误报",
  "Marca de falsa alarma quitada": "已取消误报标记",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "复制的内容会在 60 秒后从剪贴板清除。"
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "复制的内容会在 60 秒后从剪贴板清除。",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "在锁屏上隐藏通知内容",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "手机锁定时，通知只提示有新通知；解锁后才显示文字和图片。",
+ "Nuevo aviso": "新通知"
 }

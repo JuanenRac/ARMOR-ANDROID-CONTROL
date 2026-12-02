@@ -1771,5 +1771,8 @@
  "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "誤報のマークを外しますか？ 1日のまとめでは再び本物として数えます。",
  "Marcada como falsa alarma": "誤報としてマークしました",
  "Marca de falsa alarma quitada": "誤報のマークを外しました",
- "Lo copiado se borra del portapapeles a los 60 segundos.": "コピーした内容は60秒後にクリップボードから消去されます。"
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "コピーした内容は60秒後にクリップボードから消去されます。",
+ "Ocultar el texto de los avisos en la pantalla de bloqueo": "ロック画面で通知の内容を隠す",
+ "Con el móvil bloqueado el aviso solo dice que hay uno nuevo; el texto y la foto se ven al desbloquear.": "端末がロック中は、新しい通知があることだけを表示し、内容と画像はロック解除後に表示されます。",
+ "Nuevo aviso": "新しい通知"
 }
