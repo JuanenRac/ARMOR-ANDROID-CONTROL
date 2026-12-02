@@ -10,8 +10,8 @@ import org.junit.Test
 
 /** A battery alarm the server keeps discreet is a mark: no banner, no count; the rest of the alarms are as before. */
 class QuietAlarmsTest {
-    private fun alarm(id: String, quiet: String? = null, by: String? = null) = Alarm(
-        id = id, sourceType = "solar", sourceId = "solar-1/bank-1", severity = "high", code = "solar_battery_alarm", raisedAt = "2030-01-01T10:00:00Z", acknowledgedBy = by, cleared = false, quiet = quiet)
+    private fun alarm(id: String, quiet: String? = null, by: String? = null, code: String = "solar_battery_alarm") = Alarm(
+        id = id, sourceType = "solar", sourceId = "solar-1/bank-1", severity = "high", code = code, raisedAt = "2030-01-01T10:00:00Z", acknowledgedBy = by, cleared = false, quiet = quiet)
 
     private fun json(extra: String) = JSONObject("""{"id":"a1","source":{"type":"solar","id":"solar-1/bank-1"},"severity":"high","code":"solar_battery_alarm","raised_at":"2030-01-01T10:00:00Z"$extra}""")
 
@@ -37,5 +37,22 @@ class QuietAlarmsTest {
     @Test fun eachKindOfQuietHasItsOwnWords() {
         assertNotEquals(BatteryMark.text("new"), BatteryMark.text("known"))
         assertNotEquals(BatteryMark.text("known"), BatteryMark.text("silenced"))
+    }
+
+    @Test fun aFaultOfTheElectronicsOfABatteryIsNeverDiscreet() {
+        val fault = "solar_battery_fault"
+        val list = listOf(alarm("a", "new", code = fault), alarm("b", "known", code = fault), alarm("c", "silenced", code = fault), alarm("d", "known"))
+        assertEquals(listOf("a", "b", "c"), AlarmBannerPolicy.waiting(list).map { it.id })
+        assertEquals(3, AlarmBannerPolicy.from(list, null)!!.count)
+        assertNull(BatteryMark.of(listOf(alarm("a", "new", code = fault))))
+        assertEquals("known", BatteryMark.of(list))
+    }
+
+    @Test fun aFaultOfTheElectronicsWithoutTheMarkCountsAsBefore() {
+        val list = listOf(alarm("a", code = "solar_battery_fault"))
+        assertEquals(1, AlarmBannerPolicy.from(list, null)!!.count)
+        assertEquals(false, AlarmPolicy.isDiscreet("known", "solar_battery_fault"))
+        assertEquals(true, AlarmPolicy.isDiscreet("known", "solar_battery_alarm"))
+        assertEquals(false, AlarmPolicy.isDiscreet(null, "solar_battery_alarm"))
     }
 }

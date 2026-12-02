@@ -37,7 +37,7 @@ internal fun alarmStateText(alarm: Alarm): String =
 @Composable
 fun AlarmDetailDialog(alarm: Alarm, sourceName: String, canConfirm: Boolean, onConfirm: (Alarm) -> Unit, onDismiss: () -> Unit, onFalseAlarm: ((Alarm) -> Unit)? = null) {
     var askUnmark by remember(alarm.id) { mutableStateOf(false) }   // taking the mark back asks first
-    val tint = if (alarm.acknowledged || alarm.cleared || alarm.quiet != null) ArmorColors.Muted else AlarmBannerPolicy.colour(alarm.severity)
+    val tint = if (alarm.acknowledged || alarm.cleared || AlarmPolicy.isDiscreet(alarm.quiet, alarm.code)) ArmorColors.Muted else AlarmBannerPolicy.colour(alarm.severity)
     val facts = AlarmFacts.rows(alarm.detail)
     val help = AlarmFacts.help(alarm.code)   // what the alarm means and what to check, from the table every client shares; nothing when the code has none
     AlertDialog(
@@ -46,7 +46,7 @@ fun AlarmDetailDialog(alarm: Alarm, sourceName: String, canConfirm: Boolean, onC
         title = { Text(DeviceText.alarmText(alarm.code)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                alarm.quiet?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber) }
+                alarm.quiet?.takeUnless { AlarmPolicy.isElectronicsFault(alarm.code) }?.let { Text(BatteryMark.text(it), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber) }
                 DetailLine(tr("Gravedad"), DeviceText.severityLabel(alarm.severity))
                 DetailLine(tr("Origen"), sourceName)
                 DetailLine(tr("Hora"), Friendly.dayAndClock(alarm.raisedAt))
