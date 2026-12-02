@@ -37,6 +37,8 @@ interface ArmorApi {
     fun alarms(origin: String): Pair<List<Alarm>, List<Alarm>>
     fun acknowledgeAlarm(origin: String, id: String)
     fun acknowledgeAllAlarms(origin: String)
+    /** Says an alarm was a false alarm (true) or takes the mark back (null); an operator or an administrator. An older server does not answer. */
+    fun markFalseAlarm(origin: String, id: String, value: Boolean?): Unit = throw UnsupportedOperationException()
     /** Every inverter and battery that has reported, the declared ones still waiting, and the sums; an operator session is needed. */
     fun solar(origin: String): SolarOverview
     /** The battery stacks whose readings the server is refusing; empty when it does not say (an older server, or an account that may not ask). */

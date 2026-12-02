@@ -1765,5 +1765,11 @@
  "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "Dieser Server wurde bereits über https verwendet: Unverschlüsseltes http wird für ihn nicht benutzt. Verwende wieder https oder entferne den Server in den Einstellungen.",
  "El servidor contestó algo que la app no entiende.": "Der Server hat etwas geantwortet, das die App nicht versteht.",
  "error de red": "Netzwerkfehler",
- "error desconocido": "unbekannter Fehler"
+ "error desconocido": "unbekannter Fehler",
+ "Marcar como falsa alarma": "Als Fehlalarm markieren",
+ "No fue falsa alarma": "Kein Fehlalarm",
+ "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Fehlalarm-Markierung entfernen? Die Tagesübersicht zählt den Alarm wieder als echt.",
+ "Marcada como falsa alarma": "Als Fehlalarm markiert",
+ "Marca de falsa alarma quitada": "Fehlalarm-Markierung entfernt",
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "Das Kopierte wird nach 60 Sekunden aus der Zwischenablage entfernt."
 }

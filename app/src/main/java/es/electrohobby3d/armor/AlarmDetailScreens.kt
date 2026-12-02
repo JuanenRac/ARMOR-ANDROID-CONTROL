@@ -17,6 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +35,8 @@ internal fun alarmStateText(alarm: Alarm): String =
 
 /** The window with the whole alarm. Every fact is listed: one the table does not know is shown with its key as it came, never hidden. */
 @Composable
-fun AlarmDetailDialog(alarm: Alarm, sourceName: String, canConfirm: Boolean, onConfirm: (Alarm) -> Unit, onDismiss: () -> Unit) {
+fun AlarmDetailDialog(alarm: Alarm, sourceName: String, canConfirm: Boolean, onConfirm: (Alarm) -> Unit, onDismiss: () -> Unit, onFalseAlarm: ((Alarm) -> Unit)? = null) {
+    var askUnmark by remember(alarm.id) { mutableStateOf(false) }   // taking the mark back asks first
     val tint = if (alarm.acknowledged || alarm.cleared || alarm.quiet != null) ArmorColors.Muted else AlarmBannerPolicy.colour(alarm.severity)
     val facts = AlarmFacts.rows(alarm.detail)
     val help = AlarmFacts.help(alarm.code)   // what the alarm means and what to check, from the table every client shares; nothing when the code has none
@@ -52,6 +57,12 @@ fun AlarmDetailDialog(alarm: Alarm, sourceName: String, canConfirm: Boolean, onC
                 Text(tr("Detalles"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
                 if (facts.isEmpty()) Text(tr("Esta alarma no trae más detalles."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
                 facts.forEach { DetailLine(it.label, it.value) }
+                if (onFalseAlarm != null) {
+                    if (askUnmark) Text(tr("¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
+                    TextButton(onClick = { if (alarm.falseAlarm == true && !askUnmark) askUnmark = true else { askUnmark = false; onFalseAlarm(alarm) } }) {
+                        Text(if (alarm.falseAlarm == true) tr("No fue falsa alarma") else tr("Marcar como falsa alarma"))
+                    }
+                }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cerrar")) } },

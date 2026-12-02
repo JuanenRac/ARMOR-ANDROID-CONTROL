@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **An alarm can be marked as a false alarm** from its detail, and the mark taken back (it asks first), as in Studio; operators and administrators. In the eight languages. Not tried on a phone.
+
+- **A locked app is not shown in the recent apps:** while opening it asks for the lock of the phone, its miniature is hidden (before Android 13 this also refuses screenshots). Not tried on a phone.
+
+- **The copied VPN configuration is marked as sensitive and removed from the clipboard** after 60 seconds, as on the iPhone. Not tried on a phone.
+
+- **Known limit:** a confirmation sent from a watch does not consult the option of confirming only with the phone unlocked.
+
 - **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
 
 - **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.

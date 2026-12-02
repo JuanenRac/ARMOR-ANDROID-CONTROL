@@ -1765,5 +1765,11 @@
  "Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.": "Questo server è già stato usato in https: con esso non si usa http non cifrato. Torna a usare https o dimentica il server nelle impostazioni.",
  "El servidor contestó algo que la app no entiende.": "Il server ha risposto qualcosa che l'app non capisce.",
  "error de red": "errore di rete",
- "error desconocido": "errore sconosciuto"
+ "error desconocido": "errore sconosciuto",
+ "Marcar como falsa alarma": "Segna come falso allarme",
+ "No fue falsa alarma": "Non era un falso allarme",
+ "¿Quitar la marca de falsa alarma? El resumen del día volverá a contarla como real.": "Togliere il segno di falso allarme? Il riepilogo del giorno lo conterà di nuovo come reale.",
+ "Marcada como falsa alarma": "Segnato come falso allarme",
+ "Marca de falsa alarma quitada": "Segno di falso allarme tolto",
+ "Lo copiado se borra del portapapeles a los 60 segundos.": "Quanto copiato viene rimosso dagli appunti dopo 60 secondi."
 }

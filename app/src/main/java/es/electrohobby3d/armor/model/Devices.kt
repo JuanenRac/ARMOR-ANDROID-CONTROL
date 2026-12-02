@@ -20,7 +20,7 @@ data class Alarm(
     val cleared: Boolean,
     /** The plain facts the alarm carries (which device, which port, which panel...), in the order the server sent them; a value that is not a text, a number or a yes/no is kept as the text it came as. */
     val detail: Map<String, Any> = emptyMap(),
-    /** A person said it was a false alarm (true) or that it was not (false); null when nobody said. Read only here: it is marked in Studio. */
+    /** A person said it was a false alarm (true) or that it was not (false); null when nobody said. */
     val falseAlarm: Boolean? = null,
     /** How discreet the server says a battery alarm is ("new", "known" or "silenced"): a mark, never a banner or a count. Null for an alarm to be told in full. */
     val quiet: String? = null,

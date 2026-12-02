@@ -36,6 +36,7 @@ class CachingApi(
     override fun setMode(origin: String, mode: String, pin: String?): ArmorSnapshot = try { inner.setMode(origin, mode, pin) } finally { clear() }
     override fun acknowledgeAlarm(origin: String, id: String) = try { inner.acknowledgeAlarm(origin, id) } finally { clear() }
     override fun acknowledgeAllAlarms(origin: String) = try { inner.acknowledgeAllAlarms(origin) } finally { clear() }
+    override fun markFalseAlarm(origin: String, id: String, value: Boolean?) = try { inner.markFalseAlarm(origin, id, value) } finally { clear() }
     override fun sendAlarmCommand(origin: String, node: String, mode: String?, force: Boolean, pin: String?, profile: String?) = try { inner.sendAlarmCommand(origin, node, mode, force, pin, profile) } finally { clear() }
     override fun silenceAlarmSiren(origin: String, node: String, pin: String?) = try { inner.silenceAlarmSiren(origin, node, pin) } finally { clear() }
     override fun commandDevice(origin: String, id: String, command: String, confirm: Boolean) = try { inner.commandDevice(origin, id, command, confirm) } finally { clear() }

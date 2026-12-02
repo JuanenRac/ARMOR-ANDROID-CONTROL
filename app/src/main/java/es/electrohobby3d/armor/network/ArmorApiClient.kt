@@ -131,6 +131,7 @@ class ArmorApiClient : ArmorApi {
         root.optJSONArray("active").asObjects().mapNotNull(DeviceParser::alarm) to root.optJSONArray("recent").asObjects().mapNotNull(DeviceParser::alarm)
     }
     override fun acknowledgeAlarm(origin: String, id: String) { request(origin, "/api/v1/alarms/${part(id)}/acknowledge", "POST", emptyMap(), null, setOf(200)).disconnect() }
+    override fun markFalseAlarm(origin: String, id: String, value: Boolean?) { request(origin, "/api/v1/alarms/${part(id)}/false-alarm", "POST", mapOf("Content-Type" to "application/json"), "{\"false_alarm\":${value ?: "null"}}", setOf(200)).disconnect() }
     override fun panicGesture(origin: String) { request(origin, "/api/v1/alarm/panic-gesture", "POST", mapOf("Content-Type" to "application/json"), "{}", setOf(200)).disconnect() }
     override fun acknowledgeAllAlarms(origin: String) { request(origin, "/api/v1/alarms/acknowledge", "POST", emptyMap(), null, setOf(200)).disconnect() }
 

@@ -895,6 +895,12 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
     }
 
+    /** Marks [alarm] as a false alarm, or takes the mark back when it already has it. */
+    fun toggleFalseAlarm(origin: String, alarm: Alarm) = mutating(origin, if (alarm.falseAlarm == true) tr("Marca de falsa alarma quitada") else tr("Marcada como falsa alarma"), CapabilityAction.OPERATE) {
+        client.markFalseAlarm(origin, alarm.id, if (alarm.falseAlarm == true) null else true)
+        client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
+    }
+
     fun acknowledgeAll(origin: String) = mutating(origin, tr("Alarmas confirmadas"), CapabilityAction.ACKNOWLEDGE) {
         client.acknowledgeAllAlarms(origin)
         client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
