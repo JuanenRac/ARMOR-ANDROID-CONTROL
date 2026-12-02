@@ -4,39 +4,26 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1.4] - Lock screen and recent apps privacy, false alarm marking, battery alarms and notices, energy accounting and the language of messages
+
 - **A notice can keep its text off the lock screen:** a new switch in the notice settings (off by default) makes the notice show only that a new one arrived while the phone is locked, with the text and the picture of the camera shown once it is unlocked. In the eight languages. Not tried on a phone.
-
 - **An alarm can be marked as a false alarm** from its detail, and the mark taken back (it asks first), as in Studio; operators and administrators. In the eight languages. Not tried on a phone.
-
 - **A locked app is not shown in the recent apps:** while opening it asks for the lock of the phone, its miniature is hidden (before Android 13 this also refuses screenshots). Not tried on a phone.
-
 - **The copied VPN configuration is marked as sensitive and removed from the clipboard** after 60 seconds, as on the iPhone. Not tried on a phone.
-
 - **Known limit:** a confirmation sent from a watch does not consult the option of confirming only with the phone unlocked.
 - **A fault of the electronics of a battery counts in the alarm banner and in the counter of alarms:** it is no longer kept to the discreet battery mark, whatever the server says (a battery notice for anything else stays discreet). No new phrase, so the eight languages are unchanged.
-
 - **Messages that came out in English are now in the language of the app:** the refusal of plain http, an answer of the server the app does not understand and the unknown error of the update check. In the eight languages.
-
 - **The live channel and the photos and videos of the library use the same certificate rules as the rest of the app:** the paired certificate and the https seen before apply to them too, and no redirect is followed. A video is now fetched into a temporary file of the app (up to 200 MB) and played from there. Not tried on a phone.
-
 - **Today's widest cell gap says where it came from:** under a battery, the time, module and cell of both ends of the widest gap of the day, and the readings the server left out of it (the last five) with the reason, as in Studio. Read only: the day is started again in Studio. In the eight languages. Not tried on a phone.
-
 - **A discreet battery notice no longer counts as a waiting alarm:** what the server marks as `quiet` (a new battery notice, one already told or a silenced battery) makes no alarm banner and is not in the number of the Alarms tab or of the start screen; its card says which of the three it is, without the colour of its severity, and the Solar card of the start screen carries a mark while one waits. The same as in Studio. In the eight languages. Not tried on a phone.
 - **The energy accounting offers the declared installation:** besides each total and each source, the selector offers every battery group and every inverter declared in Studio, and the batteries and inverters nobody owns, with what the server recorded for them. With nothing declared, or on an older server, the choices are the same as before. In the eight languages. Not tried on a phone.
-
 - **The energy installation and the silenced batteries are shown, read only:** a section of the Solar screen says since when the saved installation counts, its warnings, each inverter with its principal and backup paths, each battery group with its sources and the inverters it works with, what is heard and nobody owns, and compares on request the inverters with their groups over seven days. The batteries and modules that were silenced are marked and listed, with since when and who; they are silenced and the installation is changed in Studio. An older server says so or shows nothing. In the eight languages. Not tried on a phone.
-
 - **An energy accounting section in the Solar screen:** what a battery, a stack, an inverter or a grid meter took and gave, period by period (last hour to last year, by hour, 6 hours, day, week or month), as bars of what was given above the line and what was taken below it, against the period before, with how much of it readings covered, a warning when it is partial and where each figure comes from (added up from readings, the equipment's own counter or estimated). A figure nobody reported is a dash, never zero. Read only, asked of the server only while the section is open; an older server says so. In the eight languages. Not tried on a phone.
-
 - **The solar screen says how long a battery has left, what the dongle reader does and how the cells were at the last full charges:** the time until full or empty at the current of now (marked as an estimate, not said while it rests or when the battery does not give its charge), the state of the reader of an inverter's Wi-Fi dongle (listening, connected, or why it does not listen) and the mean gap between cells at each battery's last full charges. Read only; an older server shows nothing of the last two. In the eight languages. Not tried on a phone.
 - **The cells a battery is balancing are marked:** each cell the battery says its BMS is balancing (`cells_balancing`) has a dashed outline and a mark by its number, and the spoken description says it; nothing is marked when the battery does not say which. In the eight languages.
-
 - **The long balancing warning labels its minutes:** the detail of the alarm of a cell balanced for too long says how many minutes, in the eight languages.
-
 - **The solar screen says when the server is refusing a battery stack's readings:** it names the node and the equipment and gives the server's reason, instead of the stack only looking old or absent. An older server, or an account that may not ask, shows nothing. Not tried on a phone against a refusing server.
-
 - **The solar screen shows what the equipment counts:** the energy of the panels and of the load (today, month, year and total) that an inverter counts, and what a battery stack says of itself with its recommended limits and modules asleep, each only when said.
-
 - **A battery that does not answer its data sheet is said so:** as in Studio and on the node's panel, a module whose cells are read but that says no model, capacity or history, in a stack where another does, carries a line about it.
 
 ## [0.8.1.3] - Battery states and makers, one notice per battery problem
