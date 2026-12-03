@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Every PIN and password field has an eye:** the PIN of the arming-mode and confirmation dialogs, the voice key and the password of the security screens can now be shown and hidden again like the sign-in fields, with the label in the eight languages. One shared field (`SecretField`) does it, a unit test fails when a hidden field without an eye is added, and a new check (`tools/check_password_eye.py`, run by its own workflow) does the same in CI.
 ## [0.8.1.4] - Lock screen and recent apps privacy, false alarm marking, battery alarms and notices, energy accounting and the language of messages
 
 - **A notice can keep its text off the lock screen:** a new switch in the notice settings (off by default) makes the notice show only that a new one arrived while the phone is locked, with the text and the picture of the camera shown once it is unlocked. In the eight languages. Not tried on a phone.

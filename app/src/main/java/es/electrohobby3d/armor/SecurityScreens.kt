@@ -30,7 +30,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.electrohobby3d.armor.model.PeerConfig
@@ -89,10 +88,7 @@ private fun SectionCard(title: String, help: String, content: @Composable () -> 
 
 @Composable
 private fun PasswordField(value: String, onValue: (String) -> Unit, label: String) {
-    OutlinedTextField(
-        value = value, onValueChange = onValue, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(label) },
-        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-    )
+    SecretField(value, onValue, label, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable

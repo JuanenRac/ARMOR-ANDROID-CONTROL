@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import java.io.ByteArrayOutputStream
 
@@ -109,11 +107,10 @@ fun SpokenTurnSection() {
                     if (hasToken) tr("La clave de voz está guardada, cifrada en este móvil.") else tr("Escribe la clave de voz de la instalación (la del servicio de voz). Quien la tenga puede dar órdenes por voz: guárdala solo en móviles tuyos."),
                     style = MaterialTheme.typography.bodySmall, color = if (hasToken) ArmorColors.Muted else ArmorColors.Amber,
                 )
-                OutlinedTextField(
-                    value = draft, onValueChange = { draft = it.take(VoiceTokenVault.MAX_LENGTH + 1); problem = false }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text(tr("Clave de voz")) }, visualTransformation = PasswordVisualTransformation(),
-                    isError = problem, supportingText = { if (problem) Text(tr("La clave no es válida: sin espacios, de 8 a 200 caracteres.")) },
-                )
+                SecretField(
+                        draft, { draft = it.take(VoiceTokenVault.MAX_LENGTH + 1); problem = false }, tr("Clave de voz"), modifier = Modifier.fillMaxWidth(),
+                        isError = problem, supportingText = if (problem) tr("La clave no es válida: sin espacios, de 8 a 200 caracteres.") else null,
+                    )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         if (tokens.save(draft)) { hasToken = true; draft = ""; problem = false; audit.record("token_saved") } else problem = true

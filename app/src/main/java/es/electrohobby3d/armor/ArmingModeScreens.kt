@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.AlertDialog
@@ -16,7 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import es.electrohobby3d.armor.model.ArmingModeText
 import es.electrohobby3d.armor.model.ArmingModesView
@@ -118,10 +115,7 @@ internal fun ArmingModeDialog(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(trf("%s defiende menos que el modo actual: pide tu PIN, como desarmar.", ArmingModeText.name(shown.mode)))
-                    OutlinedTextField(
-                        value = pin, onValueChange = { pin = onlyDigits(it) }, singleLine = true, label = { Text(tr("PIN (si tienes uno)")) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), visualTransformation = PasswordVisualTransformation(),
-                    )
+                    SecretField(pin, { pin = onlyDigits(it) }, tr("PIN (si tienes uno)"), keyboardType = KeyboardType.NumberPassword)
                     shown.problem?.let { Text(ArmingModeText.refusal(it), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Alert) }
                     problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = ArmorColors.Alert) }
                 }
