@@ -196,6 +196,15 @@ private fun Line(label: String, value: String, color: Color = ArmorColors.Text) 
     }
 }
 
+/** A row of the details: a long value wraps below its label instead of pushing it out. */
+@Composable
+private fun DetailLine(label: String, value: String, warn: Boolean) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = if (warn) ArmorColors.Amber else ArmorColors.Text)
+    }
+}
+
 @Composable
 private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: HistoryLoader?) {
     val fault = r.mode == "fault" || r.warnings.isNotEmpty()
@@ -230,6 +239,18 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
             if (fault && r.warnings.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Filled.Warning, null, tint = ArmorColors.Amber, modifier = Modifier.size(16.dp))
                 Text(r.warnings.joinToString(", ") { SolarText.warning(it) }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
+            }
+            if (r.details.isNotEmpty()) {
+                var showAll by rememberSaveable(device.nodeId, device.device, "all") { mutableStateOf(false) }
+                TextButton(onClick = { showAll = !showAll }) {
+                    Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (showAll) tr("Ocultar detalles") else tr("Ver detalles"))
+                }
+                if (showAll) r.details.forEach { section ->
+                    Text(section.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    section.rows.forEach { row -> DetailLine(row.label, row.value, row.warn) }
+                }
             }
             if (history != null && !device.example) InverterHistoryCharts(device, history)
         }
@@ -298,6 +319,11 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                 }
                 if (charges.isNotEmpty()) Line(tr("Diferencia media entre celdas en las últimas cargas completas"), charges.takeLast(5).joinToString(" · ") { "${it.meanGapMv} mV" })
             }
+            if (r.absent.isNotEmpty() || r.modulesAbsent > 0) Text(
+                trf("Módulos que han dejado de responder: %s", if (r.absent.isNotEmpty()) r.absent.joinToString(", ") else r.modulesAbsent.toString()),
+                style = MaterialTheme.typography.labelMedium, color = ArmorColors.Alert,
+            )
+            r.details.forEach { row -> DetailLine(row.label, row.value, row.warn) }
             SolarText.composition(r.stack).forEach { (code, modules) ->
                 Text(SolarText.compositionText(code) + " " + modules.joinToString(", ") { number -> trf("Módulo %s", number) + " (" + (r.stack.firstOrNull { it.number == number }?.model ?: "?") + ")" }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
             }
@@ -425,7 +451,7 @@ private fun EventRow(item: LoggedEvent) {
     Column(Modifier.fillMaxWidth()) {
         Text(trf("Módulo %s", item.module) + " · #" + e.index + " · " + e.time, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = ArmorColors.Text)
         Text(
-            listOf(e.voltageState, e.powerEvents.takeIf { it.isNotBlank() }?.let { tr("Eventos de potencia") + " " + it }, e.batteryEvents.takeIf { it.isNotBlank() }?.let { tr("Eventos de batería") + " " + it },
+            listOf(e.baseState, e.voltageState, e.currentState, e.temperatureState, e.coulombState, e.powerEvents.takeIf { it.isNotBlank() }?.let { tr("Eventos de potencia") + " " + it }, e.batteryEvents.takeIf { it.isNotBlank() }?.let { tr("Eventos de batería") + " " + it },
                 e.systemFault.takeIf { it.isNotBlank() }?.let { tr("Fallo del sistema") + " " + it }).filterNotNull().filter { it.isNotBlank() }.joinToString(" · "),
             style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = ArmorColors.Muted,
         )
