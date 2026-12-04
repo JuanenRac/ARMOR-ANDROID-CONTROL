@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The Solar screen shows everything the equipment tells:** for an inverter, its serial number and firmware, DC bus, system totals and parallel units, settings, factory values, options, accepted charge currents and the battery as it hears it; for a battery, the modules that stopped answering, the MOSFET switches of the BMS, the cells being balanced and what the first battery counts of the stack, and every word of an event of its log. Only what was said is shown. In the eight languages. Not tried on a phone.
 - **Every PIN and password field has an eye:** the PIN of the arming-mode and confirmation dialogs, the voice key and the password of the security screens can now be shown and hidden again like the sign-in fields, with the label in the eight languages. One shared field (`SecretField`) does it, a unit test fails when a hidden field without an eye is added, and a new check (`tools/check_password_eye.py`, run by its own workflow) does the same in CI.
 ## [0.8.1.4] - Lock screen and recent apps privacy, false alarm marking, battery alarms and notices, energy accounting and the language of messages
 

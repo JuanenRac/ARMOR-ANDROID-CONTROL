@@ -38,6 +38,8 @@ data class SolarInverterReading(
     val manufacturer: String = "", val manufacturerDeduced: Boolean = false,
     /** The energy the inverter counts itself; null when it said none. */
     val energy: EnergyCounters? = null,
+    /** Everything else the unit tells (its settings, factory values, options, the battery it hears), as titled rows. */
+    val details: List<DetailSection> = emptyList(),
 )
 
 /** The energy an inverter counts, in watt-hours: of its panels and of its load, today, this month, this year and in all. */
@@ -88,7 +90,10 @@ data class SolarModule(
 )
 
 /** An entry of a battery's event log: the protection fields are the console's own words (a number and a mnemonic), never decoded. */
-data class SolarEvent(val index: Int, val time: String, val voltageState: String, val powerEvents: String, val batteryEvents: String, val systemFault: String)
+data class SolarEvent(
+    val index: Int, val time: String, val voltageState: String, val powerEvents: String, val batteryEvents: String, val systemFault: String,
+    val baseState: String = "", val currentState: String = "", val temperatureState: String = "", val coulombState: String = "",
+)
 
 /** An entry of the log with the module it belongs to and the moment (milliseconds since 1970) the server saw it. */
 data class LoggedEvent(val module: Int, val seenAt: Long, val event: SolarEvent)
@@ -101,6 +106,10 @@ data class SolarBatteryReading(
     val fullEstimated: Boolean = false,
     val manufacturer: String = "", val manufacturerDeduced: Boolean = false,
     val stackSays: StackSays? = null,
+    /** The switches of the BMS and what the first battery counts of the stack, as rows. */
+    val details: List<DetailRow> = emptyList(),
+    /** The numbers of the batteries that stopped answering, and how many the node counts out. */
+    val absent: List<Int> = emptyList(), val modulesAbsent: Int = 0,
 ) {
     /** Watts at the battery: positive while charging. */
     val powerW: Double? get() = if (voltageV != null && currentA != null) voltageV * currentA else null
@@ -189,7 +198,8 @@ object SolarParser {
         val e = item.optJSONObject("event") ?: return@mapNotNull null
         val module = item.optInt("n", -1)
         if (module < 1 || e.optStr("time").isBlank()) null
-        else LoggedEvent(module, item.optLong("seen_at"), SolarEvent(e.optInt("index"), e.optStr("time"), e.optStr("voltage_state"), e.optStr("power_events"), e.optStr("battery_events"), e.optStr("system_fault")))
+        else LoggedEvent(module, item.optLong("seen_at"), SolarEvent(e.optInt("index"), e.optStr("time"), e.optStr("voltage_state"), e.optStr("power_events"), e.optStr("battery_events"), e.optStr("system_fault"),
+            e.optStr("base_state"), e.optStr("current_state"), e.optStr("temperature_state"), e.optStr("coulomb_state")))
     }
 
     private fun JSONArray?.ints(): List<Int> = buildList { if (this@ints != null) for (i in 0 until length()) optInt(i, -1).takeIf { it >= 0 }?.let(::add) }
@@ -215,6 +225,7 @@ object SolarParser {
         manufacturer = r.optStr("manufacturer"), manufacturerDeduced = r.optStr("manufacturer_source") == "deduced",
         units = r.optJSONArray("units").objects().map { SolarUnit(it.optInt("unit"), it.optStr("mode", "unknown"), it.optStr("serial"), it.optStr("fault_code"), it.number("out_w"), it.number("load_percent"), it.number("battery_v")) },
         energy = energy(r),
+        details = SolarDetail.inverter(r),
     )
 
     private fun energy(r: JSONObject): EnergyCounters? {
@@ -258,6 +269,7 @@ object SolarParser {
             socPercent = r.whole("soc_percent"), alarm = r.optBoolean("alarm"), capacityAh = r.number("capacity_ah"), fullCapacityAh = if (each != null) each * stack.size else r.number("full_capacity_ah"),
             energyKwh = r.number("energy_kwh"), cycles = r.whole("cycles"), stack = stack, healthPercent = r.whole("health_percent"), fullEstimated = each != null,
             stackSays = stackSays(r.optJSONObject("bms_system")),
+            details = SolarDetail.battery(r), absent = SolarDetail.absent(r), modulesAbsent = r.optInt("modules_absent"),
         )
     }
 }

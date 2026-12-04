@@ -1,5 +1,6 @@
 package es.electrohobby3d.armor
 
+import es.electrohobby3d.armor.model.SolarDetail
 import es.electrohobby3d.armor.model.SolarParser
 import es.electrohobby3d.armor.model.SolarText
 import org.json.JSONObject
@@ -44,6 +45,15 @@ class SolarTest {
         assertTrue(inverter.inverter!!.pvCharging)
         assertFalse(inverter.stale)
         assertNull(inverter.battery)
+        // everything else the unit tells becomes titled rows; nothing it did not say does
+        assertEquals(listOf("Datos del equipo"), inverter.inverter!!.details.map { it.title })
+        val full = SolarDetail.inverter(JSONObject("""{"serial":"X1","bus_v":395.5,"warnings_known":false,"ratings":{"output_priority":"sbu","max_charge_a":60},"options_on":["buzzer"],
+            "defaults":{"battery_type":"agm"},"bms":{"connected":true,"stop_charge":true},"units":[{"unit":0,"mode":"line","out_va":900}]}"""))
+        assertEquals(listOf("Datos del equipo", "Sistema en paralelo", "Ajustes del equipo", "Ajustes de fábrica del equipo", "La batería según la oye el inversor"), full.map { it.title })
+        assertEquals(listOf("X1", "395.5 V", "desconocidos"), full[0].rows.map { it.value })
+        assertEquals(listOf("60 A", "Sol, luego batería, luego red", "Zumbador"), full[2].rows.map { it.value })
+        assertEquals(listOf("Sí"), full[4].rows.map { it.value })
+        assertTrue(SolarDetail.inverter(JSONObject("{}")).isEmpty())
     }
 
     @Test fun aBatteryKeepsItsCellsSensorsAndFlags() {
@@ -66,6 +76,14 @@ class SolarTest {
         val reading = device!!.battery!!
         assertEquals(78, reading.healthPercent)
         assertEquals(listOf<Int?>(100, 56, null), reading.stack.map { it.healthPercent })
+        // a battery that stopped answering is told, with the switches of the BMS
+        val quiet = SolarParser.device(JSONObject("""{"node_id":"a","device":"b","kind":"battery","reading":{"kind":"battery","modules":1,"modules_absent":1,"protecting":true,"charge_mos":0,"discharge_mos":1,
+            "bms_system":{"modules_total":8,"modules_present":7},"stack":[{"n":1,"present":true},{"n":2,"present":false,"absent":true},{"n":3,"present":false}]}}"""))!!.battery!!
+        assertEquals(listOf(2), quiet.absent)
+        assertEquals(1, quiet.modulesAbsent)
+        assertEquals(listOf("0 / 1", "7 / 8"), quiet.details.map { it.value })
+        assertTrue(quiet.details[0].warn)
+        assertTrue(reading.absent.isEmpty() && reading.details.isEmpty())
         assertNull(SolarParser.device(JSONObject("""{"node_id":"a","device":"b","kind":"battery","reading":{"kind":"battery","modules":1,"stack":[]}}"""))!!.battery!!.healthPercent)
     }
 
