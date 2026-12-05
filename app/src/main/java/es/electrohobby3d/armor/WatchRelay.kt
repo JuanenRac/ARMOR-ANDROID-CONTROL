@@ -7,6 +7,10 @@
 package es.electrohobby3d.armor
 
 import android.content.Context
+import es.electrohobby3d.armor.model.SolarOverview
+import es.electrohobby3d.armor.model.SolarSupply
+import es.electrohobby3d.armor.model.SolarText
+import es.electrohobby3d.armor.tr
 import org.json.JSONObject
 
 /** Whatever carries a message to the watch: the Data Layer on a phone, a list in a test. */
@@ -112,6 +116,35 @@ object WatchRelay {
         if (title.isEmpty() || text.isEmpty()) return null
         return JSONObject().put("type", "alert").put("protocolVersion", PROTOCOL_VERSION).put("alertId", alertId(notice)).put("severity", severityOf(notice.severity))
             .put("title", title).put("text", text).put("needsAck", notice.alarmId != null && validId(notice.alarmId)).put("ttlSeconds", ttlOf(notice)).toString()
+    }
+
+    /**
+     * The very short solar view for the watch: where the house is fed from, the panels, the energy of the day and the battery of one inverter, or a line per inverter. Only what
+     * is being read now (no example, nothing old); null when there is nothing to say. Display only.
+     */
+    fun solarMessage(overview: SolarOverview): String? {
+        val live = overview.devices.filter { it.inverter != null && !it.stale && !it.example }
+        if (live.isEmpty()) return null
+        val lines = if (live.size == 1) {
+            val r = live[0].inverter!!
+            listOfNotNull(
+                SolarSupply.text(SolarSupply.house(r, false)),
+                "${tr("Total FV")} ${SolarText.watts(r.pvW)}",
+                r.energy?.pvTodayWh?.let { "${tr("Energía solar de hoy")} ${String.format(java.util.Locale.US, "%.2f kWh", it / 1000)}" },
+                "${tr("Batería")} ${SolarText.percent(r.batteryPercent)}",
+            )
+        } else live.map { "${it.name}: ${SolarSupply.text(SolarSupply.house(it.inverter!!, false))}, ${SolarText.watts(it.inverter.pvW)}" }
+        return JSONObject().put("type", "solar").put("protocolVersion", PROTOCOL_VERSION).put("title", tr("La casa se alimenta de").take(TITLE_MAX))
+            .put("text", lines.joinToString("\n").take(TEXT_MAX)).put("ttlSeconds", CRITICAL_TTL_S).toString()
+    }
+
+    /** Sends the solar view while the option of the watch is on. */
+    fun onSolar(context: Context, overview: SolarOverview) {
+        if (!enabled(context)) return
+        val message = solarMessage(overview) ?: return
+        val link = transportFor(context)
+        link.send(PATH_TO_WATCH, relayMessage(true))
+        link.send(PATH_TO_WATCH, message)
     }
 
     /** The alert id of a confirmation from the watch, or null when the text is not one (strict: the type, the version and nothing else that is not expected). */
