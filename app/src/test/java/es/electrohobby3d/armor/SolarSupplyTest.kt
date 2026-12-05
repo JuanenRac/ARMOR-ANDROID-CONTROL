@@ -5,6 +5,8 @@ import es.electrohobby3d.armor.model.PvField
 import es.electrohobby3d.armor.model.SolarInverterReading
 import es.electrohobby3d.armor.model.SolarSupply
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where the house is fed from and the panel fields, as derived from an inverter reading. */
