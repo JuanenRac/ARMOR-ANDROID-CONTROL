@@ -4,7 +4,7 @@ import es.electrohobby3d.armor.model.HouseSupply
 import es.electrohobby3d.armor.model.PvField
 import es.electrohobby3d.armor.model.SolarInverterReading
 import es.electrohobby3d.armor.model.SolarSupply
-import org.junit.Assert.assertEquals
+import assertEquals
 import org.junit.Test
 
 /** Where the house is fed from and the panel fields, as derived from an inverter reading. */
@@ -45,12 +45,12 @@ class WatchSolarMessageTest {
     private fun overview(extra: String) = es.electrohobby3d.armor.model.SolarParser.overview(org.json.JSONObject(
         """{"devices":[{"node_id":"a","device":"b","kind":"inverter",$extra"reading":{"mode":"line","grid_v":230,"load_on":true,"pv_w":900,"battery_percent":81}}],"waiting":[]}"""))
 
-    @org.junit.Test fun theViewOfOneInverterFitsTheLimitsAndAnExampleIsNotSent() {
+    @Test fun theViewOfOneInverterFitsTheLimitsAndAnExampleIsNotSent() {
         val message = org.json.JSONObject(WatchRelay.solarMessage(overview(""))!!)
-        org.junit.Assert.assertEquals("solar", message.getString("type"))
-        org.junit.Assert.assertTrue(message.getString("text").length in 1..WatchRelay.TEXT_MAX)
-        org.junit.Assert.assertTrue(message.getString("title").length in 1..WatchRelay.TITLE_MAX)
-        org.junit.Assert.assertNull(WatchRelay.solarMessage(overview(""""example":true,""")))
-        org.junit.Assert.assertNull(WatchRelay.solarMessage(overview(""""stale":true,""")))
+        assertEquals("solar", message.getString("type"))
+        assertTrue(message.getString("text").length in 1..WatchRelay.TEXT_MAX)
+        assertTrue(message.getString("title").length in 1..WatchRelay.TITLE_MAX)
+        assertNull(WatchRelay.solarMessage(overview(""""example":true,""")))
+        assertNull(WatchRelay.solarMessage(overview(""""stale":true,""")))
     }
 }
