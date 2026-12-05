@@ -105,7 +105,7 @@ object AlarmNotifier {
                 try { NoticePhoto.fetch(app, camera)?.let { picture -> manager.notify(noticeId, NoticePhoto.attach(builder, picture).build()) } } catch (_: Exception) { /* the notice stays as it was */ }
             }.start()
         }
-        if (decision == NoticeDecision.SHOW && speaksAlarms(context) && VoicePreferences.load(context).speaks(notice.severity)) AlarmSpeaker.say(context, "${notice.title}. ${notice.text}")
+        if (decision == NoticeDecision.SHOW && speaksAlarms(context) && VoicePreferences.load(context).speaks(notice.severity)) AlarmSpeaker.say(context, NoticeLockScreen.spoken(hideOnLock, notice.title, notice.text, tr("Nuevo aviso")))
     }
 
     /**
