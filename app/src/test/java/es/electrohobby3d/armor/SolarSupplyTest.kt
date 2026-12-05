@@ -1,0 +1,41 @@
+package es.electrohobby3d.armor
+
+import es.electrohobby3d.armor.model.HouseSupply
+import es.electrohobby3d.armor.model.PvField
+import es.electrohobby3d.armor.model.SolarInverterReading
+import es.electrohobby3d.armor.model.SolarSupply
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Where the house is fed from and the panel fields, as derived from an inverter reading. */
+class SolarSupplyTest {
+    private val base = SolarInverterReading(
+        mode = "line", gridV = 231.0, gridHz = 50.0, outV = 230.0, outHz = 50.0, outVa = null, outW = 500.0, loadPercent = 10.0,
+        batteryV = 52.0, batteryA = 2.0, batteryPercent = 80.0, pvV = 150.0, pvA = 4.0, pvW = 600.0, heatsinkC = 40.0,
+        acCharging = false, pvCharging = true, loadOn = true, warnings = emptyList(),
+    )
+
+    @Test fun everyRuleOfTheSupplyInOrder() {
+        val cases = listOf(
+            base to HouseSupply.GRID,
+            base.copy(mode = "fault") to HouseSupply.UNKNOWN,
+            base.copy(mode = "unknown") to HouseSupply.UNKNOWN,
+            base.copy(mode = "standby") to HouseSupply.OFF,
+            base.copy(mode = "power_on") to HouseSupply.OFF,
+            base.copy(loadOn = false) to HouseSupply.OFF,
+            base.copy(gridV = 0.0, gridHz = 0.0, outV = 0.0, outHz = 0.0) to HouseSupply.UNKNOWN,
+            base.copy(mode = "battery", outV = 12.0) to HouseSupply.OFF,
+            base.copy(mode = "battery") to HouseSupply.SOLAR,
+            base.copy(mode = "battery", batteryA = -8.0) to HouseSupply.SOLAR_BATTERY,
+            base.copy(mode = "power_saving", pvW = 0.0, batteryA = -8.0) to HouseSupply.BATTERY,
+        )
+        for ((reading, wanted) in cases) assertEquals(reading.toString(), wanted, SolarSupply.house(reading, false))
+        assertEquals(HouseSupply.UNKNOWN, SolarSupply.house(base, true))
+    }
+
+    @Test fun theSecondFieldIsTakenOutOfTheTotalAndOnlyExistsWhenTold() {
+        assertEquals(listOf(PvField(1, 150.0, 4.0, 600.0)), SolarSupply.pvFields(base))
+        assertEquals(listOf(PvField(1, 150.0, 4.0, 400.0), PvField(2, 130.0, 1.5, 200.0)), SolarSupply.pvFields(base.copy(pv2V = 130.0, pv2A = 1.5, pv2W = 200.0)))
+        assertEquals(0.0, SolarSupply.pvFields(base.copy(pvW = 100.0, pv2V = 130.0, pv2W = 200.0))[0].watts)
+    }
+}

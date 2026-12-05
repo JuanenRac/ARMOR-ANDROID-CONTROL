@@ -26,7 +26,7 @@ object SolarDetail {
     private fun row(label: String, value: String?, warn: Boolean = false): DetailRow? = value?.let { DetailRow(label, it, warn) }
     private fun section(title: String, rows: List<DetailRow?>): DetailSection? = rows.filterNotNull().takeIf { it.isNotEmpty() }?.let { DetailSection(title, it) }
 
-    private fun choice(value: String?): String? = when (value) {
+    internal fun choice(value: String?): String? = when (value) {
         null -> null
         "agm" -> "AGM"
         "flooded" -> tr("Abierta (inundada)")

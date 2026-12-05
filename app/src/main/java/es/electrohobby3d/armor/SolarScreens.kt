@@ -22,6 +22,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import es.electrohobby3d.armor.model.HouseSupply
+import es.electrohobby3d.armor.model.SolarSupply
+import es.electrohobby3d.armor.model.SolarDetail
 import es.electrohobby3d.armor.model.CellLevel
 import es.electrohobby3d.armor.model.LoggedEvent
 import es.electrohobby3d.armor.model.ModuleView
@@ -205,6 +208,15 @@ private fun DetailLine(label: String, value: String, warn: Boolean) {
     }
 }
 
+private fun houseSupplyText(supply: HouseSupply): String = when (supply) {
+    HouseSupply.GRID -> tr("Red (bypass)")
+    HouseSupply.SOLAR -> tr("Solar")
+    HouseSupply.SOLAR_BATTERY -> tr("Solar y batería")
+    HouseSupply.BATTERY -> tr("Batería")
+    HouseSupply.OFF -> tr("Salida apagada")
+    HouseSupply.UNKNOWN -> "—"
+}
+
 @Composable
 private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: HistoryLoader?) {
     val fault = r.mode == "fault" || r.warnings.isNotEmpty()
@@ -220,10 +232,17 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
                 Column(horizontalAlignment = Alignment.End) { Marks(device) }
             }
             if (r.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(r.manufacturer, r.manufacturerDeduced))
-            Line(tr("Red"), "${SolarText.volts(r.gridV)} · ${SolarText.hertz(r.gridHz)}")
+            val ac = SolarSupply.hasAcSide(r)
+            Line(tr("La casa se alimenta de"), houseSupplyText(SolarSupply.house(r, device.stale)))
+            Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
+            Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.hertz(r.gridHz)}" else "—")
+            Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.hertz(r.outHz)}" else "—")
             Line(tr("Consumo"), "${SolarText.watts(r.outW)} · ${SolarText.percent(r.loadPercent)}")
-            Line(tr("Paneles"), "${SolarText.watts(r.pvW)} · ${SolarText.volts(r.pvV, 0)}")
-            if (r.pv2W != null) Line(tr("Segunda entrada"), "${SolarText.watts(r.pv2W)} · ${SolarText.volts(r.pv2V, 0)}")
+            SolarSupply.pvFields(r).forEach { field ->
+                Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)} · ${SolarText.watts(field.watts)}")
+            }
+            Line(tr("Total FV"), SolarText.watts(r.pvW))
+            Line(tr("Energía solar de hoy"), r.energy?.pvTodayWh?.let { String.format(java.util.Locale.US, "%.2f kWh", it / 1000) } ?: "—")
             Line(tr("Batería"), "${SolarText.percent(r.batteryPercent)} · ${SolarText.volts(r.batteryV, 2)} · ${SolarText.amps(r.batteryA)}", socColor(r.batteryPercent?.toInt()))
             Line(tr("Temperatura"), SolarText.celsius(r.heatsinkC))
             r.energy?.let { e ->
