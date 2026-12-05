@@ -1846,5 +1846,10 @@
  "Módulos presentes": "Vorhandene Module",
  "Carga restante": "Restladung",
  "Capacidad a plena carga": "Kapazität bei voller Ladung",
- "Módulos que han dejado de responder: %s": "Module, die nicht mehr antworten: %s"
+ "Módulos que han dejado de responder: %s": "Module, die nicht mehr antworten: %s",
+  "Bypass": "Bypass",
+  "Cargando de la red": "Lädt vom Netz",
+  "Híbrido": "Hybridbetrieb",
+  "Modo ECO": "ECO-Betrieb",
+  "Prueba de batería": "Batterietest"
 }

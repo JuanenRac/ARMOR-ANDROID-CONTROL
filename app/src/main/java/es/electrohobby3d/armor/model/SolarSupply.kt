@@ -35,6 +35,28 @@ object SolarSupply {
         HouseSupply.UNKNOWN -> "—"
     }
 
+    private val REPORTED = setOf("bypass", "charging", "hybrid", "eco", "battery_test")
+
+    /** The mode as the inverter reports it: the finer one when the reading has one the app knows, else the common one. */
+    fun shownMode(r: SolarInverterReading): String = if (r.reportedMode in REPORTED) r.reportedMode else r.mode
+
+    /** The output current and whether it is approximate (apparent power over voltage, when the unit gives none); null when it cannot be told. */
+    fun outputAmps(r: SolarInverterReading): Pair<Double, Boolean>? {
+        if (!hasAcSide(r)) return null
+        r.outA?.let { return it to false }
+        val volts = r.outV ?: return null
+        val va = r.outVa ?: return null
+        if (volts < 50 || (va == 0.0 && (r.outW ?: 0.0) > 0)) return null
+        return va / volts to true
+    }
+
+    /** Output volts, amperes and hertz in one line; a dash for a unit with no AC side. */
+    fun outputText(r: SolarInverterReading): String {
+        if (!hasAcSide(r)) return "—"
+        val amps = outputAmps(r)?.let { (value, approximate) -> (if (approximate) "≈ " else "") + SolarText.amps(value) } ?: "-- A"
+        return "${SolarText.volts(r.outV)} · $amps · ${SolarText.hertz(r.outHz)}"
+    }
+
     /** One entry per panel field: the second exists only when the reading names its voltage. pvW is the sum of both. */
     fun pvFields(r: SolarInverterReading): List<PvField> {
         val second = r.pv2V != null

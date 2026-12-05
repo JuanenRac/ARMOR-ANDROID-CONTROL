@@ -1846,5 +1846,10 @@
  "Módulos presentes": "Módulos presentes",
  "Carga restante": "Carga restante",
  "Capacidad a plena carga": "Capacidade com carga completa",
- "Módulos que han dejado de responder: %s": "Módulos que deixaram de responder: %s"
+ "Módulos que han dejado de responder: %s": "Módulos que deixaram de responder: %s",
+  "Bypass": "Bypass",
+  "Cargando de la red": "A carregar da rede",
+  "Híbrido": "Híbrido",
+  "Modo ECO": "Modo ECO",
+  "Prueba de batería": "Teste de bateria"
 }

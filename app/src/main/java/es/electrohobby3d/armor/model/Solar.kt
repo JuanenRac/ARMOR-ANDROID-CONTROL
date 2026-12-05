@@ -38,6 +38,8 @@ data class SolarInverterReading(
     val manufacturer: String = "", val manufacturerDeduced: Boolean = false,
     /** The configured output source priority (utility_first, solar_first, sbu); "" when the unit did not say. */
     val outputPriority: String = "",
+    /** The finer mode the inverter reports (bypass, charging, hybrid, eco, battery_test; "" when none) and its output current, only where the unit gives it. */
+    val reportedMode: String = "", val outA: Double? = null,
     /** The energy the inverter counts itself; null when it said none. */
     val energy: EnergyCounters? = null,
     /** Everything else the unit tells (its settings, factory values, options, the battery it hears), as titled rows. */
@@ -226,6 +228,7 @@ object SolarParser {
         pv2V = r.number("pv2_v"), pv2A = r.number("pv2_a"), pv2W = r.number("pv2_w"), totalOutW = r.number("total_out_w"),
         manufacturer = r.optStr("manufacturer"), manufacturerDeduced = r.optStr("manufacturer_source") == "deduced",
         units = r.optJSONArray("units").objects().map { SolarUnit(it.optInt("unit"), it.optStr("mode", "unknown"), it.optStr("serial"), it.optStr("fault_code"), it.number("out_w"), it.number("load_percent"), it.number("battery_v")) },
+        reportedMode = r.optStr("reported_mode"), outA = r.number("out_a"),
         outputPriority = r.optJSONObject("ratings")?.optStr("output_priority") ?: "",
         energy = energy(r),
         details = SolarDetail.inverter(r),
@@ -336,7 +339,8 @@ object SolarText {
 
     fun mode(mode: String?) = when (mode) {
         "power_on" -> tr("Arrancando"); "standby" -> tr("En espera"); "line" -> tr("Con la red"); "battery" -> tr("Con la batería"); "fault" -> tr("Avería")
-        "power_saving" -> tr("Ahorro de energía"); "shutdown" -> tr("Apagado"); else -> tr("Sin dato")
+        "power_saving" -> tr("Ahorro de energía"); "shutdown" -> tr("Apagado")
+        "bypass" -> tr("Bypass"); "charging" -> tr("Cargando de la red"); "hybrid" -> tr("Híbrido"); "eco" -> tr("Modo ECO"); "battery_test" -> tr("Prueba de batería"); else -> tr("Sin dato")
     }
 
     fun batteryState(state: String?) = when (state) { "charging" -> tr("Cargando"); "discharging" -> tr("Descargando"); "idle" -> tr("En reposo"); else -> tr("Sin dato") }
