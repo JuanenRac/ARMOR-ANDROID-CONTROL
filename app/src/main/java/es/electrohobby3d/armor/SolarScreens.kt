@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import es.electrohobby3d.armor.model.HouseSupply
 import es.electrohobby3d.armor.model.SolarSupply
 import es.electrohobby3d.armor.model.SolarDetail
 import es.electrohobby3d.armor.model.CellLevel
@@ -47,6 +46,9 @@ fun solarSummary(totals: SolarTotals): String =
 
 @Composable
 fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onScanNetwork: () -> Unit = {}, scanning: Boolean = false, history: HistoryLoader? = null, refused: List<es.electrohobby3d.armor.model.RefusedBattery> = emptyList(), extras: es.electrohobby3d.armor.model.SolarExtras? = null, energy: EnergyLoaders? = null, topology: TopologyLoaders? = null) {
+    val watchContext = androidx.compose.ui.platform.LocalContext.current
+    // the very short view of the watch follows what this screen reads, only while the option of the watch is on
+    androidx.compose.runtime.LaunchedEffect(overview) { overview?.let { WatchRelay.onSolar(watchContext, it) } }
     val data = overview ?: SolarOverview()
     val settings = rememberSolarViewSettings()
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -208,15 +210,6 @@ private fun DetailLine(label: String, value: String, warn: Boolean) {
     }
 }
 
-private fun houseSupplyText(supply: HouseSupply): String = when (supply) {
-    HouseSupply.GRID -> tr("Red (bypass)")
-    HouseSupply.SOLAR -> tr("Solar")
-    HouseSupply.SOLAR_BATTERY -> tr("Solar y batería")
-    HouseSupply.BATTERY -> tr("Batería")
-    HouseSupply.OFF -> tr("Salida apagada")
-    HouseSupply.UNKNOWN -> "—"
-}
-
 @Composable
 private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: HistoryLoader?) {
     val fault = r.mode == "fault" || r.warnings.isNotEmpty()
@@ -233,7 +226,7 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
             }
             if (r.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(r.manufacturer, r.manufacturerDeduced))
             val ac = SolarSupply.hasAcSide(r)
-            Line(tr("La casa se alimenta de"), houseSupplyText(SolarSupply.house(r, device.stale)))
+            Line(tr("La casa se alimenta de"), SolarSupply.text(SolarSupply.house(r, device.stale)))
             Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
             Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.hertz(r.gridHz)}" else "—")
             Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.hertz(r.outHz)}" else "—")

@@ -39,3 +39,18 @@ class SolarSupplyTest {
         assertEquals(0.0, SolarSupply.pvFields(base.copy(pvW = 100.0, pv2V = 130.0, pv2W = 200.0))[0].watts)
     }
 }
+
+/** The very short view of the watch: a message of the contract, only of what is being read now. */
+class WatchSolarMessageTest {
+    private fun overview(extra: String) = es.electrohobby3d.armor.model.SolarParser.overview(org.json.JSONObject(
+        """{"devices":[{"node_id":"a","device":"b","kind":"inverter",$extra"reading":{"mode":"line","grid_v":230,"load_on":true,"pv_w":900,"battery_percent":81}}],"waiting":[]}"""))
+
+    @org.junit.Test fun theViewOfOneInverterFitsTheLimitsAndAnExampleIsNotSent() {
+        val message = org.json.JSONObject(WatchRelay.solarMessage(overview(""))!!)
+        org.junit.Assert.assertEquals("solar", message.getString("type"))
+        org.junit.Assert.assertTrue(message.getString("text").length in 1..WatchRelay.TEXT_MAX)
+        org.junit.Assert.assertTrue(message.getString("title").length in 1..WatchRelay.TITLE_MAX)
+        org.junit.Assert.assertNull(WatchRelay.solarMessage(overview(""""example":true,""")))
+        org.junit.Assert.assertNull(WatchRelay.solarMessage(overview(""""stale":true,""")))
+    }
+}

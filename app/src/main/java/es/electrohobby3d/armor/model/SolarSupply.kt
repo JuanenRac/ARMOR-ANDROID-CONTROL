@@ -4,6 +4,8 @@
  */
 package es.electrohobby3d.armor.model
 
+import es.electrohobby3d.armor.tr
+
 enum class HouseSupply { GRID, SOLAR, SOLAR_BATTERY, BATTERY, OFF, UNKNOWN }
 
 data class PvField(val field: Int, val volts: Double?, val amps: Double?, val watts: Double?)
@@ -21,6 +23,16 @@ object SolarSupply {
         if (r.outV != null && r.outV < 50) return HouseSupply.OFF
         if ((r.pvW ?: 0.0) <= 20) return HouseSupply.BATTERY
         return if ((r.batteryA ?: 0.0) < -1) HouseSupply.SOLAR_BATTERY else HouseSupply.SOLAR
+    }
+
+    /** The words of a supply, in the language of the person; a dash when it cannot be told. */
+    fun text(supply: HouseSupply): String = when (supply) {
+        HouseSupply.GRID -> tr("Red (bypass)")
+        HouseSupply.SOLAR -> tr("Solar")
+        HouseSupply.SOLAR_BATTERY -> tr("Solar y batería")
+        HouseSupply.BATTERY -> tr("Batería")
+        HouseSupply.OFF -> tr("Salida apagada")
+        HouseSupply.UNKNOWN -> "—"
     }
 
     /** One entry per panel field: the second exists only when the reading names its voltage. pvW is the sum of both. */
