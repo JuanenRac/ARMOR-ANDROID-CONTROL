@@ -1846,5 +1846,10 @@
  "Módulos presentes": "接続中のモジュール",
  "Carga restante": "残容量",
  "Capacidad a plena carga": "満充電容量",
- "Módulos que han dejado de responder: %s": "応答しなくなったモジュール: %s"
+ "Módulos que han dejado de responder: %s": "応答しなくなったモジュール: %s",
+  "Bypass": "バイパス",
+  "Cargando de la red": "系統から充電",
+  "Híbrido": "ハイブリッド",
+  "Modo ECO": "ECOモード",
+  "Prueba de batería": "電池テスト"
 }

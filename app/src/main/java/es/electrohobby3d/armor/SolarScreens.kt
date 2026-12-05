@@ -77,6 +77,7 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
         }
         if (data.isEmpty) item { EmptySolar() }
         if (data.devices.isNotEmpty()) item { TotalsPanel(data.totals) }
+        if (data.devices.any { it.inverter != null }) item(key = "inverter-summary") { InverterSummary(data.devices) }
         if (energy != null) item(key = "energy-accounting") { EnergyAccountingSection(energy) }
         if (topology != null) item(key = "energy-topology") { EnergyTopologySection(topology) }
         val silenced = extras?.silenced.orEmpty()
@@ -158,6 +159,32 @@ private fun TotalsPanel(totals: SolarTotals) {
     }
 }
 
+/** Every inverter at a glance: the mode it reports, its output and each panel field. Display only. */
+@Composable
+private fun InverterSummary(devices: List<SolarDevice>) {
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            devices.forEach { device ->
+                val r = device.inverter ?: return@forEach
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(device.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Marks(device)
+                }
+                ModeLine(r)
+                Line(tr("Salida AC"), SolarSupply.outputText(r))
+                SolarSupply.pvFields(r).forEach { field -> Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)}") }
+            }
+        }
+    }
+}
+
+/** The mode as the inverter reports it; bypass stands out. */
+@Composable
+private fun ModeLine(r: SolarInverterReading) {
+    val mode = SolarSupply.shownMode(r)
+    Line(tr("Modo"), SolarText.mode(mode), if (mode == "bypass") ArmorColors.Amber else if (r.mode == "fault") ArmorColors.Alert else ArmorColors.Text)
+}
+
 @Composable
 private fun BankSummary(level: CellLevel, modules: Int, faults: Int, warnings: Int, settings: SolarViewSettings) {
     Panel(Modifier.fillMaxWidth(), tint = if (level == CellLevel.OK) null else levelColor(level)) {
@@ -220,16 +247,17 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
                 IconBadge(Icons.Filled.Bolt, if (device.stale) ArmorColors.Muted else tint ?: ArmorColors.Cyan, size = 40.dp)
                 Column(Modifier.weight(1f)) {
                     Text(device.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${SolarText.mode(r.mode)}${SolarText.model(device.model).let { if (it.isBlank()) "" else " · ${it}" }}", style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
+                    Text("${SolarText.mode(SolarSupply.shownMode(r))}${SolarText.model(device.model).let { if (it.isBlank()) "" else " · ${it}" }}", style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
                 }
                 Column(horizontalAlignment = Alignment.End) { Marks(device) }
             }
             if (r.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(r.manufacturer, r.manufacturerDeduced))
+            ModeLine(r)
             val ac = SolarSupply.hasAcSide(r)
             Line(tr("La casa se alimenta de"), SolarSupply.text(SolarSupply.house(r, device.stale)))
             Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
             Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.hertz(r.gridHz)}" else "—")
-            Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.hertz(r.outHz)}" else "—")
+            Line(tr("Salida AC"), SolarSupply.outputText(r))
             Line(tr("Consumo"), "${SolarText.watts(r.outW)} · ${SolarText.percent(r.loadPercent)}")
             SolarSupply.pvFields(r).forEach { field ->
                 Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)} · ${SolarText.watts(field.watts)}")

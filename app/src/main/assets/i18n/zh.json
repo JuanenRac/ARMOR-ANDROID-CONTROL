@@ -1846,5 +1846,10 @@
  "Módulos presentes": "在位模块",
  "Carga restante": "剩余容量",
  "Capacidad a plena carga": "满充容量",
- "Módulos que han dejado de responder: %s": "停止应答的模块：%s"
+ "Módulos que han dejado de responder: %s": "停止应答的模块：%s",
+  "Bypass": "旁路",
+  "Cargando de la red": "市电充电",
+  "Híbrido": "混合模式",
+  "Modo ECO": "ECO模式",
+  "Prueba de batería": "电池测试"
 }

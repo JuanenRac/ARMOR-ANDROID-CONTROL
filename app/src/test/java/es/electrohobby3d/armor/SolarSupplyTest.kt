@@ -40,6 +40,22 @@ class SolarSupplyTest {
         assertEquals(listOf(PvField(1, 150.0, 4.0, 400.0), PvField(2, 130.0, 1.5, 200.0)), SolarSupply.pvFields(base.copy(pv2V = 130.0, pv2A = 1.5, pv2W = 200.0)))
         assertEquals(0.0, SolarSupply.pvFields(base.copy(pvW = 100.0, pv2V = 130.0, pv2W = 200.0))[0].watts)
     }
+
+    @Test fun theModeWalksThroughWhatTheInverterReportsAndKeepsTheCommonOneWithout() {
+        for (mode in listOf("bypass", "charging", "hybrid", "eco", "battery_test")) assertEquals(mode, SolarSupply.shownMode(base.copy(reportedMode = mode)))
+        assertEquals("line", SolarSupply.shownMode(base))
+        assertEquals("line", SolarSupply.shownMode(base.copy(reportedMode = "something_new")))
+    }
+
+    @Test fun theOutputCurrentIsTheUnitsOwnOrApproximateOrNotTold() {
+        assertEquals(3.2 to false, SolarSupply.outputAmps(base.copy(outA = 3.2, outVa = 900.0)))
+        assertEquals(5.0 to true, SolarSupply.outputAmps(base.copy(outVa = 1150.0)))
+        assertNull(SolarSupply.outputAmps(base))
+        assertNull(SolarSupply.outputAmps(base.copy(outVa = 0.0)))
+        assertNull(SolarSupply.outputAmps(base.copy(outV = 12.0, outVa = 100.0)))
+        assertEquals("—", SolarSupply.outputText(base.copy(gridV = 0.0, gridHz = 0.0, outV = 0.0, outHz = 0.0, outA = 1.0)))
+        assertTrue(SolarSupply.outputText(base.copy(outVa = 1150.0)).contains("≈ "))
+    }
 }
 
 /** The very short view of the watch: a message of the contract, only of what is being read now. */
