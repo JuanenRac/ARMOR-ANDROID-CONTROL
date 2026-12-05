@@ -54,5 +54,10 @@ class WatchSolarMessageTest {
         assertTrue(message.getString("title").length in 1..WatchRelay.TITLE_MAX)
         assertNull(WatchRelay.solarMessage(overview(""""example":true,""")))
         assertNull(WatchRelay.solarMessage(overview(""""stale":true,""")))
+        // the background read: at once the first time, then only when half of the life of the view has gone
+        assertTrue(WatchRelay.solarDue(null, 0))
+        assertTrue(!WatchRelay.solarDue(1_000, 1_000 + WatchRelay.SOLAR_EVERY_MS - 1))
+        assertTrue(WatchRelay.solarDue(1_000, 1_000 + WatchRelay.SOLAR_EVERY_MS))
+        assertTrue(WatchRelay.SOLAR_EVERY_MS < WatchRelay.CRITICAL_TTL_S * 1000L)
     }
 }
