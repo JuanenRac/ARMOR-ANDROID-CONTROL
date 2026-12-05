@@ -17,4 +17,7 @@ object NoticeLockScreen {
 
     /** Whether a public version, with no text of the alarm, is attached to the notice. */
     fun needsPublicVersion(hidden: Boolean): Boolean = hidden
+
+    /** What the voice says of a notice: its title and text, or only the neutral words while the text is hidden (the voice is heard whether the phone is locked or not). */
+    fun spoken(hidden: Boolean, title: String, text: String, neutral: String): String = if (hidden) neutral else "$title. $text"
 }
