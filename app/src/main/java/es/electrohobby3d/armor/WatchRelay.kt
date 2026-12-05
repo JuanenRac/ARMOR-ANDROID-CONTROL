@@ -7,9 +7,11 @@
 package es.electrohobby3d.armor
 
 import android.content.Context
+import android.os.SystemClock
 import es.electrohobby3d.armor.model.SolarOverview
 import es.electrohobby3d.armor.model.SolarSupply
 import es.electrohobby3d.armor.model.SolarText
+import es.electrohobby3d.armor.network.ArmorApi
 import es.electrohobby3d.armor.tr
 import org.json.JSONObject
 
@@ -138,10 +140,32 @@ object WatchRelay {
             .put("text", lines.joinToString("\n").take(TEXT_MAX)).put("ttlSeconds", CRITICAL_TTL_S).toString()
     }
 
+    /** The least time between two reads of the solar equipment made only for the watch: half of the life of the view, so it is renewed before it expires without asking at the pace of the alarms. */
+    const val SOLAR_EVERY_MS = CRITICAL_TTL_S * 500L
+
+    @Volatile
+    private var solarAt: Long? = null
+
+    /** Whether the background watch should read the solar equipment again at [now] (a monotonic time in milliseconds), [last] being the last read or send (null: none yet). */
+    fun solarDue(last: Long?, now: Long): Boolean = last == null || now - last >= SOLAR_EVERY_MS
+
+    /**
+     * One look of the background watch: while the option of the watch is on and the view is due, reads the solar equipment and sends it. Nothing is asked of the server otherwise.
+     * A server that does not answer is left for the next turn.
+     */
+    fun refreshSolar(context: Context, client: ArmorApi, origin: String) {
+        if (!enabled(context)) return
+        val now = SystemClock.elapsedRealtime()
+        if (!solarDue(solarAt, now)) return
+        solarAt = now
+        runCatching { client.solar(origin) }.onSuccess { onSolar(context, it) }
+    }
+
     /** Sends the solar view while the option of the watch is on. */
     fun onSolar(context: Context, overview: SolarOverview) {
         if (!enabled(context)) return
         val message = solarMessage(overview) ?: return
+        solarAt = SystemClock.elapsedRealtime()   // a view just sent by the screen is not read again from the background
         val link = transportFor(context)
         link.send(PATH_TO_WATCH, relayMessage(true))
         link.send(PATH_TO_WATCH, message)
