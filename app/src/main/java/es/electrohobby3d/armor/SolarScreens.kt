@@ -228,15 +228,17 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
             val ac = SolarSupply.hasAcSide(r)
             Line(tr("La casa se alimenta de"), SolarSupply.text(SolarSupply.house(r, device.stale)))
             Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
-            Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.hertz(r.gridHz)}" else "—")
-            Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.hertz(r.outHz)}" else "—")
+            if (r.reportedMode.isNotBlank()) Line(tr("Modo que informa"), SolarText.reportedMode(r.reportedMode))
+            Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.amps(r.gridA)} · ${SolarText.watts(r.gridW)} · ${SolarText.hertz(r.gridHz)}" else "—")
+            Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.amps(r.outA)} · ${SolarText.hertz(r.outHz)}" else "—")
             Line(tr("Consumo"), "${SolarText.watts(r.outW)} · ${SolarText.percent(r.loadPercent)}")
             SolarSupply.pvFields(r).forEach { field ->
-                Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)} · ${SolarText.watts(field.watts)}")
+                Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)}${if (r.pvACalculated) " (" + tr("calculada") + ")" else ""} · ${SolarText.watts(field.watts)}")
             }
             Line(tr("Total FV"), SolarText.watts(r.pvW))
             Line(tr("Energía solar de hoy"), r.energy?.pvTodayWh?.let { String.format(java.util.Locale.US, "%.2f kWh", it / 1000) } ?: "—")
-            Line(tr("Batería"), "${SolarText.percent(r.batteryPercent)} · ${SolarText.volts(r.batteryV, 2)} · ${SolarText.amps(r.batteryA)}", socColor(r.batteryPercent?.toInt()))
+            Line(tr("Batería"), "${SolarText.percent(r.batteryPercent)} · ${SolarText.volts(r.batteryV, 2)} · ${SolarText.amps(r.batteryA)}${r.batteryW?.let { " · " + SolarText.watts(it) } ?: ""}", socColor(r.batteryPercent?.toInt()))
+            if (r.notReported.isNotEmpty()) Line(tr("No lo da el equipo"), r.notReported.joinToString(", "))
             Line(tr("Temperatura"), SolarText.celsius(r.heatsinkC))
             r.energy?.let { e ->
                 SolarText.periods(e.pvTodayWh, e.pvMonthWh, e.pvYearWh, e.pvTotalWh)?.let { Line(tr("Energía de los paneles"), it) }
@@ -311,6 +313,7 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                 if (r.capacityAh != null) Line(tr("Capacidad"), (if (r.fullEstimated) "≈ " else "") + (r.fullCapacityAh?.let { trf("%s de %s", SolarText.ah(r.capacityAh), SolarText.ah(it)) } ?: SolarText.ah(r.capacityAh)))
                 if (r.cycles != null) Line(tr("Ciclos"), r.cycles.toString())
                 if (r.healthPercent != null) Line(tr("Salud (capacidad frente a nueva)"), "${r.healthPercent} %")
+                r.mixNotes.forEach { note -> Line(tr("Mezcla de módulos"), SolarText.mixNote(note), ArmorColors.Amber) }
                 r.stackSays?.let { says ->
                     SolarText.stackFigures(says)?.let { Line(tr("Según la pila"), it) }
                     SolarText.stackLimits(says)?.let { Line(tr("Límites recomendados"), it) }
@@ -397,7 +400,11 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
             }
         }
         if (view.cells.isEmpty()) Text(tr("Sin lectura de celdas"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted) else CellGrid(view, device.stale, settings)
-        if (module.temperaturesC.isNotEmpty()) Text(tr("Sensores: ") + module.temperaturesC.joinToString(" · ") { SolarText.celsius(it) }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+        if (module.sensors.isNotEmpty()) {
+            // every sensor with what it measures: the board, each group of cells, the transistors
+            Text(module.sensors.joinToString(" · ") { "${SolarText.sensorName(it)} ${SolarText.celsius(it.celsius)}${if (it.state.isNotBlank() && it.state != "Normal") " (${it.state})" else ""}" }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+            if (module.temperatureLowC != null && module.temperatureHighC != null) Text(tr("Mín. / máx. de las celdas") + ": " + SolarText.celsius(module.temperatureLowC) + " / " + SolarText.celsius(module.temperatureHighC), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
+        } else if (module.temperaturesC.isNotEmpty()) Text(tr("Sensores: ") + module.temperaturesC.joinToString(" · ") { SolarText.celsius(it) }, style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
         device.dayCells?.modules?.firstOrNull { it.number == module.number }?.let { today ->
             Text(tr("Celdas hoy") + ": " + SolarText.reach(today.minV, today.minCell, today.minAt, tr("celda")) + " – " + SolarText.reach(today.maxV, today.maxCell, today.maxAt, tr("celda")) + " · Δ " + Math.round(today.deltaV * 1000) + " mV", style = MaterialTheme.typography.labelSmall, color = ArmorColors.Muted)
         }
@@ -418,6 +425,7 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
                 "unknown" -> Line(tr("Chip"), tr("No se puede saber"))
             }
             if (module.board.isNotBlank()) Line(tr("Placa (Board)"), module.board)
+            module.hardware?.let { Line(tr("Hardware (deducido del número de serie)"), SolarText.hardware(it)) }
             if (module.specification.isNotBlank()) Line(tr("Especificación"), module.specification)
             if (module.bootVersion.isNotBlank()) Line(tr("Versión de arranque"), module.bootVersion)
             if (module.commVersion.isNotBlank()) Line(tr("Versión de comunicación"), module.commVersion)

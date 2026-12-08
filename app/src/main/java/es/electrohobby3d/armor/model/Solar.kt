@@ -42,6 +42,14 @@ data class SolarInverterReading(
     val energy: EnergyCounters? = null,
     /** Everything else the unit tells (its settings, factory values, options, the battery it hears), as titled rows. */
     val details: List<DetailSection> = emptyList(),
+    /** The finer mode the unit reports (bypass, charging, hybrid, eco, battery_test), "" when it says no more, and its output current when it says it. */
+    val reportedMode: String = "", val outA: Double? = null,
+    /** What the unit measures of the grid (gridW positive while taking from it) and of its battery, and a third panel input. */
+    val gridA: Double? = null, val gridW: Double? = null, val batteryW: Double? = null, val pv3V: Double? = null, val pv3A: Double? = null, val pv3W: Double? = null,
+    /** The panel current is the power over the voltage: the protocol has none. */
+    val pvACalculated: Boolean = false,
+    /** The required numbers the unit does not have (they are read as null: shown as —, never as 0). */
+    val notReported: List<String> = emptyList(),
 )
 
 /** The energy an inverter counts, in watt-hours: of its panels and of its load, today, this month, this year and in all. */
@@ -89,7 +97,17 @@ data class SolarModule(
     val leftOut: List<String> = emptyList(),
     /** The cells (0-based) its BMS says it is balancing; empty when none or when the battery does not say which. */
     val cellsBalancing: List<Int> = emptyList(),
+    /** Every temperature sensor with what it measures, and the module's own lowest and highest cell temperature. */
+    val sensors: List<TemperatureSensor> = emptyList(), val temperatureLowC: Double? = null, val temperatureHighC: Double? = null,
+    /** What the shared rules tell from the model and the serial number; null when nothing. */
+    val hardware: ModuleHardware? = null,
 )
+
+/** A temperature sensor of a module: bms, cells (label 1-5...), mos, ambient or probe, its reading and the battery's own word for it. */
+data class TemperatureSensor(val kind: String, val label: String, val celsius: Double, val state: String)
+
+/** The hardware of a module as the shared rules tell it from its model and serial number (always deduced, never what the battery said). */
+data class ModuleHardware(val year: Int? = null, val plant: String = "", val revision: String = "", val board: String = "", val part: String = "", val cellsSeries: Int? = null)
 
 /** An entry of a battery's event log: the protection fields are the console's own words (a number and a mnemonic), never decoded. */
 data class SolarEvent(
@@ -112,6 +130,8 @@ data class SolarBatteryReading(
     val details: List<DetailRow> = emptyList(),
     /** The numbers of the batteries that stopped answering, and how many the node counts out. */
     val absent: List<Int> = emptyList(), val modulesAbsent: Int = 0,
+    /** What the shared rules say is wrong with the mix of modules (cells_mismatch, family_mismatch, master_older, voltage_mismatch). */
+    val mixNotes: List<String> = emptyList(),
 ) {
     /** Watts at the battery: positive while charging. */
     val powerW: Double? get() = if (voltageV != null && currentA != null) voltageV * currentA else null
@@ -217,7 +237,16 @@ object SolarParser {
         return DayCells(modules, d.number("bank_delta_v") ?: 0.0, DayGap.parse(d))
     }
 
-    private fun inverter(r: JSONObject) = SolarInverterReading(
+    private fun inverter(json: JSONObject): SolarInverterReading {
+        // what the unit does not have is taken out before it is read: it is then null, so "—", and never a 0 that looks measured
+        val notReported = json.optJSONArray("not_reported").strings().filter { it in REQUIRED_NUMBERS }
+        val r = JSONObject(json.toString()).apply { notReported.forEach { remove(it) } }
+        return inverterOf(r, notReported)
+    }
+
+    private val REQUIRED_NUMBERS = setOf("grid_v", "grid_hz", "out_v", "out_hz", "out_va", "out_w", "load_percent", "battery_v", "battery_a", "battery_percent", "pv_v", "pv_a", "pv_w", "heatsink_c")
+
+    private fun inverterOf(r: JSONObject, notReported: List<String>) = SolarInverterReading(
         mode = r.optStr("mode", "unknown"),
         gridV = r.number("grid_v"), gridHz = r.number("grid_hz"), outV = r.number("out_v"), outHz = r.number("out_hz"), outVa = r.number("out_va"), outW = r.number("out_w"),
         loadPercent = r.number("load_percent"), batteryV = r.number("battery_v"), batteryA = r.number("battery_a"), batteryPercent = r.number("battery_percent"),
@@ -229,6 +258,9 @@ object SolarParser {
         outputPriority = r.optJSONObject("ratings")?.optStr("output_priority") ?: "",
         energy = energy(r),
         details = SolarDetail.inverter(r),
+        reportedMode = r.optStr("reported_mode").takeIf { it in setOf("bypass", "charging", "hybrid", "eco", "battery_test") } ?: "",
+        outA = r.number("out_a"), gridA = r.number("grid_a"), gridW = r.number("grid_w"), batteryW = r.number("battery_w"),
+        pv3V = r.number("pv3_v"), pv3A = r.number("pv3_a"), pv3W = r.number("pv3_w"), pvACalculated = r.optStr("pv_a_source") == "calculated", notReported = notReported,
     )
 
     private fun energy(r: JSONObject): EnergyCounters? {
@@ -259,6 +291,12 @@ object SolarParser {
         leftOut = m.optJSONArray("left_out").strings(), cellsBalancing = m.optJSONArray("cells_balancing").ints(),
         states = m.optJSONArray("flags").objects().map { BatteryState(it.optStr("column"), it.optStr("word"), it.optInt("cell", -1).takeIf { cell -> cell >= 0 }) }.filter { it.word.isNotBlank() },
         serial = m.optStr("serial"), board = m.optStr("board"), chip = m.optStr("chip"), specification = m.optStr("specification"), bootVersion = m.optStr("boot_version"), commVersion = m.optStr("comm_version"), releaseDate = m.optStr("release_date"),
+        sensors = m.optJSONArray("temperature_sensors").objects().mapNotNull { s ->
+            val c = s.number("c")
+            if (c == null || s.optStr("kind") !in setOf("bms", "cells", "mos", "ambient", "probe")) null else TemperatureSensor(s.optStr("kind"), s.optStr("label"), c, s.optStr("state"))
+        },
+        temperatureLowC = m.number("temperature_low_c"), temperatureHighC = m.number("temperature_high_c"),
+        hardware = m.optJSONObject("hardware")?.let { h -> ModuleHardware(h.whole("year"), h.optStr("plant"), h.optStr("revision"), h.optStr("board"), h.optStr("part"), h.whole("cells_series")) },
     )
 
     private fun battery(r: JSONObject): SolarBatteryReading {
@@ -273,6 +311,7 @@ object SolarParser {
             energyKwh = r.number("energy_kwh"), cycles = r.whole("cycles"), stack = stack, healthPercent = r.whole("health_percent"), fullEstimated = each != null,
             stackSays = stackSays(r.optJSONObject("bms_system")),
             details = SolarDetail.battery(r), absent = SolarDetail.absent(r), modulesAbsent = r.optInt("modules_absent"),
+            mixNotes = r.optJSONArray("mix_notes").strings().filter { it in setOf("cells_mismatch", "family_mismatch", "master_older", "voltage_mismatch") },
         )
     }
 }
@@ -337,6 +376,28 @@ object SolarText {
     fun mode(mode: String?) = when (mode) {
         "power_on" -> tr("Arrancando"); "standby" -> tr("En espera"); "line" -> tr("Con la red"); "battery" -> tr("Con la batería"); "fault" -> tr("Avería")
         "power_saving" -> tr("Ahorro de energía"); "shutdown" -> tr("Apagado"); else -> tr("Sin dato")
+    }
+
+    /** The finer mode the inverter reports, in words; "" when it says none. */
+    fun reportedMode(mode: String) = when (mode) {
+        "bypass" -> tr("Bypass"); "charging" -> tr("Cargando"); "hybrid" -> tr("Híbrido"); "eco" -> tr("Eco"); "battery_test" -> tr("Prueba de batería"); else -> ""
+    }
+
+    /** The name of a temperature sensor: what it measures and its label ("Celdas 1-5"). */
+    fun sensorName(sensor: TemperatureSensor) = when (sensor.kind) {
+        "bms" -> tr("Placa BMS"); "cells" -> tr("Celdas"); "mos" -> tr("MOS"); "ambient" -> tr("Ambiente"); else -> tr("Sonda")
+    } + if (sensor.label.isNotBlank()) " ${sensor.label}" else ""
+
+    /** The hardware the shared rules tell, as one line (only what is known). */
+    fun hardware(h: ModuleHardware): String = listOfNotNull(
+        h.year?.let { trf("año %s", it) }, h.plant.takeIf { it.isNotBlank() }?.let { trf("planta %s", it) }, h.revision.takeIf { it.isNotBlank() }?.let { trf("revisión %s", it) },
+        h.board.takeIf { it.isNotBlank() }?.let { trf("placa %s", it) }, h.part.takeIf { it.isNotBlank() }?.let { trf("chip %s", it) }, h.cellsSeries?.let { trf("%s celdas en serie", it) },
+    ).joinToString(" · ")
+
+    /** What is wrong with the mix of a stack, in words. */
+    fun mixNote(note: String) = when (note) {
+        "cells_mismatch" -> tr("Módulos con distinto número de celdas en serie"); "family_mismatch" -> tr("Familias que no deben compartir pila")
+        "master_older" -> tr("La maestra es más antigua que otro módulo"); else -> tr("Módulos de 24 V y 48 V juntos")
     }
 
     fun batteryState(state: String?) = when (state) { "charging" -> tr("Cargando"); "discharging" -> tr("Descargando"); "idle" -> tr("En reposo"); else -> tr("Sin dato") }

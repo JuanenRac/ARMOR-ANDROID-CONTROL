@@ -56,6 +56,33 @@ class SolarTest {
         assertTrue(SolarDetail.inverter(JSONObject("{}")).isEmpty())
     }
 
+    @Test fun theViewOfTheSystemTellsWhatIsMeasuredAndNeverAnInventedZero() {
+        val device = SolarParser.device(JSONObject("""{"node_id":"a","device":"g","kind":"inverter","reading":{"kind":"inverter","mode":"line","reported_mode":"bypass","grid_v":231,"grid_hz":50,
+            "out_v":0,"out_hz":0,"out_va":0,"out_w":900,"load_percent":0,"battery_v":0,"battery_a":0,"battery_percent":0,"pv_v":300,"pv_a":3,"pv_w":900,"heatsink_c":40,
+            "ac_charging":false,"pv_charging":true,"load_on":true,"warnings":[],"grid_a":3.9,"grid_w":-900,"out_a":4.1,"pv3_v":120,"pv3_w":120,"pv_a_source":"calculated",
+            "not_reported":["battery_v","battery_a","battery_percent","out_v","out_hz","serial"]}}"""))!!
+        val r = device.inverter!!
+        assertEquals("bypass", r.reportedMode)
+        assertEquals(-900.0, r.gridW!!, 0.001)
+        assertEquals(3.9, r.gridA!!, 0.001)
+        assertEquals(4.1, r.outA!!, 0.001)
+        assertTrue(r.pvACalculated)
+        assertNull(r.batteryV)
+        assertNull(r.batteryPercent)
+        assertNull(r.outV)
+        assertEquals(listOf("battery_v", "battery_a", "battery_percent", "out_v", "out_hz"), r.notReported)
+        val stack = SolarParser.device(JSONObject("""{"node_id":"a","device":"b","kind":"battery","reading":{"kind":"battery","modules":1,"mix_notes":["master_older","colour"],"stack":[{"n":1,"present":true,
+            "temperature_low_c":21,"temperature_high_c":23,"temperature_sensors":[{"kind":"bms","c":24},{"kind":"cells","label":"1-5","c":21,"state":"High"},{"kind":"air","c":20}],
+            "hardware":{"source":"deduced_serial","year":2022,"plant":"P","revision":"C2","part":"STM32F107VCT6","cells_series":15}}]}}"""))!!.battery!!
+        assertEquals(listOf("master_older"), stack.mixNotes)
+        val module = stack.stack[0]
+        assertEquals(2, module.sensors.size)
+        assertEquals("1-5", module.sensors[1].label)
+        assertEquals(23.0, module.temperatureHighC!!, 0.001)
+        assertEquals("STM32F107VCT6", module.hardware!!.part)
+        assertEquals(2022, module.hardware!!.year)
+    }
+
     @Test fun aBatteryKeepsItsCellsSensorsAndFlags() {
         val battery = SolarParser.overview(JSONObject(answer)).devices[1]
         assertEquals("ant-1", battery.name)               // not declared: the device name stands in
