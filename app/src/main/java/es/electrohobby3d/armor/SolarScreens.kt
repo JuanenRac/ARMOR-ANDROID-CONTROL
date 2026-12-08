@@ -411,8 +411,10 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
             if (module.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(module.manufacturer, module.manufacturerDeduced))
             if (module.serial.isNotBlank()) Line(tr("Número de serie"), module.serial)
             when (module.chip) {
-                "newer" -> Line(tr("Chip"), tr("Chip nuevo"))
-                "older" -> Line(tr("Chip"), tr("Chip antiguo"))
+                // the chip by its name, not the word of the message
+                "newer" -> Line(tr("Chip"), tr("N32G455VEL7 (serie E2/C3)"))
+                "older" -> Line(tr("Chip"), "STM32F107")
+                "tm4c123" -> Line(tr("Chip"), "TM4C123BH6PZI7")
                 "unknown" -> Line(tr("Chip"), tr("No se puede saber"))
             }
             if (module.board.isNotBlank()) Line(tr("Placa (Board)"), module.board)

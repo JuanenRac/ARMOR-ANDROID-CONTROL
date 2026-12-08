@@ -80,7 +80,7 @@ data class SolarModule(
     val maxChargeA: Double? = null, val maxDischargeA: Double? = null, val consoleBaud: Int? = null,
     /** The state of health of each cell, in cell order, and the cells (0-based) the battery's console does not call Normal. */
     val sohCounts: List<Int> = emptyList(), val sohAbnormal: List<Int> = emptyList(),
-    /** From the console's info: the serial number (private data, never written to a log), the Board, the chip the node tells from them ("older", "newer" or "unknown") and the other lines. */
+    /** From the console's info: the serial number (private data, never written to a log), the Board, the chip the node tells from them ("older", "newer", "tm4c123" or "unknown") and the other lines. */
     val serial: String = "", val board: String = "", val chip: String = "", val specification: String = "", val bootVersion: String = "", val commVersion: String = "", val releaseDate: String = "",
     val manufacturer: String = "", val manufacturerDeduced: Boolean = false,
     /** What the battery says is not normal, and the cells (0-based) it does not read: they come as 0 V and are a fault, not a voltage. */
