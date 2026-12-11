@@ -58,9 +58,22 @@ class ArmorActivity : ComponentActivity() {
         deviceAuth = AndroidDeviceAuth(this)
         Tr.init(this)
         TrustPins.install(PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE)))
+        filterObscuredTouches(LockSettings(PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE))).blockObscured)
         OpenCamera.fromIntent(intent)
         setContent { ArmorScreen() }
     }
+
+    private var obscuredFilterOn = ObscuredTouchPolicy.ENABLED_BY_DEFAULT
+    private val obscuredGesture = ObscuredGesture()
+
+    /** Switches the protection against a touch given through another app's window. */
+    fun filterObscuredTouches(on: Boolean) {
+        obscuredFilterOn = on
+        ObscuredTouchPolicy.apply(window, on)
+    }
+
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
+        if (obscuredGesture.drop(event.actionMasked, event.flags, obscuredFilterOn)) true else super.dispatchTouchEvent(event)
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
@@ -87,7 +100,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     // "Remember me" is off until the person turns it on: then the user and the password are sealed in the Keystore with a key of their own, for this server only.
     val credentials = remember(keyBound) { KeyBoxes.credentialVault(context, keyBound) }
     var rememberMe by rememberSaveable { mutableStateOf(credentials.has()) }
-    // The lock of the phone: before the sensitive actions (on by default only when the phone has a fingerprint or a face) and, if the person or the server wants it, to open the app.
+    // The lock of the phone: before the sensitive actions (on by default on a phone that has any lock) and, if the person or the server wants it, to open the app.
     val lockSettings = remember { LockSettings(PreferencesStore(context.getSharedPreferences("armor-control", Context.MODE_PRIVATE))) }
     val phoneAuth: DeviceAuth = remember { (context as? ArmorActivity)?.deviceAuth ?: NoDeviceAuth }
     val lockPolicy = remember { LockPolicy(lockSettings, phoneAuth::availability) }
@@ -98,6 +111,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     val lockGate = remember { LockGate(lockPolicy, phoneAuth) }
     var locked by rememberSaveable { mutableStateOf(lockPolicy.openRequired()) }
     var lockStatus by remember { mutableStateOf(lockPolicy.status()) }
+    var blockObscured by remember { mutableStateOf(lockSettings.blockObscured) }
     val lockScope = rememberCoroutineScope()
     var pendingRemember by remember { mutableStateOf<StoredCredentials?>(null) }   // typed with the box on; kept only once the server has accepted the sign-in
     var origin by rememberSaveable { mutableStateOf(preferences.getString("origin", "") ?: "") }
@@ -533,6 +547,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                             keyBound = keyBound,
                                             onKeyBound = { on -> changeLock(on, true) { KeyBoxes.rebind(context, on); keyBound = on } },
                                             trusted = trustedOn, trustedOffered = state.trustedDevices,
+                                            blockObscured = blockObscured,
+                                            onBlockObscured = { on -> changeLock(on, true) { lockSettings.blockObscured = on; blockObscured = on; (context as? ArmorActivity)?.filterObscuredTouches(on) } },
                                             onTrusted = { on -> trustedSettings.enabled = on; trustedOn = on; if (on) viewModel.trustThisPhone(currentOrigin) else viewModel.untrustThisPhone(currentOrigin) },
                                         ), onStart = { viewModel.startSecondFactor(currentOrigin, it) }, onEnable = { viewModel.enableSecondFactor(currentOrigin, it) }, onDisable = { viewModel.disableSecondFactor(currentOrigin, it) },
                                         onEndSession = { viewModel.endSession(currentOrigin, it) }, onEndOthers = { viewModel.endOtherSessions(currentOrigin) }, onCheck = { viewModel.checkRemote(currentOrigin) },

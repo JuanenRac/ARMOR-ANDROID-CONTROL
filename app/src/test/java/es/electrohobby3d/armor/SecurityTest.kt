@@ -62,7 +62,9 @@ class SecurityTest {
         val strict = java.io.File("src/main/res/xml/network_security_config_https_only.xml").readText(Charsets.UTF_8)
         assertTrue(open.contains("cleartextTrafficPermitted=\"true\""))
         assertTrue(strict.contains("cleartextTrafficPermitted=\"false\""))
-        for (config in listOf(open, strict)) assertTrue(config.contains("src=\"system\"") && config.contains("src=\"user\""))
+        // the published app trusts the system's authorities only; one installed on the phone is trusted by the bench build alone
+        for (config in listOf(open, strict)) assertTrue(config.contains("src=\"system\"") && !config.contains("src=\"user\""))
+        for (name in listOf("network_security_config", "network_security_config_https_only")) assertTrue(java.io.File("src/debug/res/xml/$name.xml").readText(Charsets.UTF_8).contains("src=\"user\""))
         val manifest = java.io.File("src/main/AndroidManifest.xml").readText(Charsets.UTF_8)
         assertTrue(manifest.contains("\${networkSecurityConfig}") && manifest.contains("\${usesCleartextTraffic}"))
         val gradle = java.io.File("build.gradle.kts").readText(Charsets.UTF_8)

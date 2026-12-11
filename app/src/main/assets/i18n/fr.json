@@ -1869,5 +1869,7 @@
  "Familias que no deben compartir pila": "Familles qui ne doivent pas partager une pile",
  "La maestra es más antigua que otro módulo": "Le maître est plus ancien qu’un autre module",
  "Módulos de 24 V y 48 V juntos": "Modules de 24 V et 48 V ensemble",
- "Mezcla de módulos": "Mélange de modules"
+ "Mezcla de módulos": "Mélange de modules",
+ "Ignorar los toques si otra aplicación tapa la pantalla": "Ignorer les appuis quand une autre application couvre l'écran",
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "Activé par défaut. Empêche une autre application de dessiner par-dessus et de vous faire appuyer sans le voir. Désactivez-le seulement si un filtre d'écran bloque vos boutons."
 }

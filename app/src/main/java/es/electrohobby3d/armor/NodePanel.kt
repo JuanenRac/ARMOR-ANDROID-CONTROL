@@ -11,12 +11,14 @@ import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.MotionEvent
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -64,6 +66,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import es.electrohobby3d.armor.model.NetworkOverview
 import es.electrohobby3d.armor.model.NodeFinder
 import java.io.File
+import java.security.cert.X509Certificate
 
 /** The address of a node's panel, checked: an IPv4 address of the local network, with its port when it is not the usual one. */
 object NodeAddress {
@@ -251,6 +254,13 @@ private class SaveSink(private val context: Context) {
     }
 }
 
+/** The certificate behind the one a WebView reports (Android 10 hands it over; before that it is in the state the object saves). */
+private fun certificateOf(certificate: android.net.http.SslCertificate): X509Certificate? =
+    if (Build.VERSION.SDK_INT >= 29) certificate.x509Certificate else runCatching {
+        val bytes = android.net.http.SslCertificate.saveState(certificate).getByteArray("x509-certificate") ?: return@runCatching null
+        java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(bytes.inputStream()) as X509Certificate
+    }.getOrNull()
+
 /** The node's own panel, full size. [onClose] when the person leaves it (back, with nothing left to go back to). */
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -293,6 +303,13 @@ fun NodePanelView(address: String, onClose: () -> Unit, sessionCookie: Pair<Stri
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.host != host
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) { if (request?.isForMainFrame == true) failed = true }
+                        // An authority the phone does not know is let through only when it is the one paired for this very server (the app does not trust authorities installed on the phone).
+                        @SuppressLint("WebViewClientOnReceivedSslError")
+                        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                            val leaf = certificateOf(error.certificate)
+                            val paired = error.primaryError == SslError.SSL_UNTRUSTED && Uri.parse(error.url).host == host && leaf != null && TrustPins.store()?.trustsLeaf(host, leaf) == true
+                            if (paired) handler.proceed() else { handler.cancel(); failed = true }
+                        }
                     }
                     webChromeClient = object : WebChromeClient() {
                         override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {

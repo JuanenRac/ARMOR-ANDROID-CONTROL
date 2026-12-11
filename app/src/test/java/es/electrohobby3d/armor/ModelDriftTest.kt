@@ -3,8 +3,11 @@
 package es.electrohobby3d.armor
 
 import es.electrohobby3d.armor.contracts.NodeHealth
+import es.electrohobby3d.armor.contracts.SolarBattery
+import es.electrohobby3d.armor.contracts.SolarInverter
 import es.electrohobby3d.armor.contracts.parseMessage
 import es.electrohobby3d.armor.model.NodeHealthParser
+import es.electrohobby3d.armor.model.SolarParser
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -31,6 +34,48 @@ class ModelDriftTest {
             val first = line.indexOf('\t')
             val second = line.indexOf('\t', first + 1)
             if (line.substring(0, first) == schema && line[first + 1] == '1') JSONObject(line.substring(second + 1)) else null
+        }
+    }
+
+    /** The reading of a device as the server's solar view carries it: the node's own message inside. */
+    private fun solarDevice(kind: String, message: JSONObject) = SolarParser.device(JSONObject()
+        .put("node_id", message.getString("node_id")).put("device", message.getString("device")).put("kind", kind).put("reading", message))
+
+    @Test fun `the solar screen reads what the strict reader read on every valid inverter message`() {
+        val cases = valid("solar_inverter") ?: return
+        assertTrue("the oracle has several valid inverter messages", cases.size >= 5)
+        for ((index, message) in cases.withIndex()) {
+            val strict = parseMessage("solar_inverter", message) as SolarInverter
+            val shown = solarDevice("inverter", message)?.inverter
+            val where = "case $index of solar_inverter"
+            assertNotNull(where, shown)
+            val absent = strict.not_reported.orEmpty().toSet()
+            assertEquals(where, strict.mode, shown!!.mode)
+            assertEquals(where, strict.out_w.takeUnless { "out_w" in absent }, shown.outW)
+            assertEquals(where, strict.pv_w.takeUnless { "pv_w" in absent }, shown.pvW)
+            assertEquals(where, strict.battery_v.takeUnless { "battery_v" in absent }, shown.batteryV)
+            assertEquals(where, strict.warnings, shown.warnings)
+            assertEquals(where, strict.reported_mode.orEmpty(), shown.reportedMode)
+            assertEquals(where, strict.out_a, shown.outA)
+            assertEquals(where, strict.grid_w, shown.gridW)
+        }
+    }
+
+    @Test fun `the solar screen reads what the strict reader read on every valid battery message`() {
+        val cases = valid("solar_battery") ?: return
+        assertTrue("the oracle has several valid battery messages", cases.size >= 5)
+        for ((index, message) in cases.withIndex()) {
+            val strict = parseMessage("solar_battery", message) as SolarBattery
+            val shown = solarDevice("battery", message)?.battery
+            val where = "case $index of solar_battery"
+            assertNotNull(where, shown)
+            assertEquals(where, strict.modules.toInt(), shown!!.modules)
+            assertEquals(where, strict.state.orEmpty(), shown.state)
+            assertEquals(where, strict.voltage_v, shown.voltageV)
+            assertEquals(where, strict.current_a, shown.currentA)
+            assertEquals(where, strict.soc_percent?.toInt(), shown.socPercent)
+            assertEquals(where, strict.alarm == true, shown.alarm)
+            assertEquals(where, strict.stack.filter { it.present }.map { it.n.toInt() }, shown.stack.map { it.number })
         }
     }
 

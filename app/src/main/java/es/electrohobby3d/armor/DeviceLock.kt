@@ -2,7 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 //
 // Everything here is a choice of the person, with the careful default: before arming, disarming, silencing a siren, unlocking and the other critical orders the app asks for the fingerprint or the
-// face when the phone has one (and for nothing when it has no lock at all). Opening the app behind the lock is off until the person turns it on. The server can only RAISE this (the security option
+// face, or for the PIN, pattern or password on a phone without them (and for nothing when it has no lock at all). Opening the app behind the lock is off until the person turns it on. The server can only RAISE this (the security option
 // `client.device_lock` of Studio: "sensitive" or "always"); it can never lower what the person chose. A phone with no lock at all is never shut out, and a locked app always offers the way out of
 // signing in again with the password. The lock only protects an unattended phone: the server keeps checking the session, the PIN and the proof of identity on its own.
 package es.electrohobby3d.armor
@@ -54,9 +54,14 @@ object NoDeviceAuth : DeviceAuth {
 
 /** What the person chose, kept in the phone's preferences. */
 class LockSettings(private val store: KeyValueStore) {
-    /** Before the sensitive actions: what the person chose, else on when the phone has a fingerprint or a face, else off. */
-    fun sensitive(availability: LockAvailability): Boolean = store.get(SENSITIVE)?.let { it == "1" } ?: (availability == LockAvailability.Biometric)
+    /** Before the sensitive actions: what the person chose, else on when the phone has a lock to ask (a fingerprint, a face, or its PIN, pattern or password). */
+    fun sensitive(availability: LockAvailability): Boolean = store.get(SENSITIVE)?.let { it == "1" } ?: (availability != LockAvailability.None)
     fun setSensitive(on: Boolean) = store.put(SENSITIVE, if (on) "1" else "0")
+
+    /** A touch given while another app covers this one is ignored: on until the person turns it off. */
+    var blockObscured: Boolean
+        get() = store.get(OBSCURED)?.let { it == "1" } ?: ObscuredTouchPolicy.ENABLED_BY_DEFAULT
+        set(on) = store.put(OBSCURED, if (on) "1" else "0")
 
     /** Behind the lock to open the app: off until the person turns it on. */
     var openApp: Boolean
@@ -78,6 +83,7 @@ class LockSettings(private val store: KeyValueStore) {
         const val DEFAULT_GRACE = 30
         private const val SENSITIVE = "lock_sensitive"
         private const val OPEN = "lock_open"
+        private const val OBSCURED = "lock_obscured"
         private const val GRACE = "lock_grace"
         private const val SERVER = "lock_server"
     }

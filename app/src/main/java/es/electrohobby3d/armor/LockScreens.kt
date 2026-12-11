@@ -90,6 +90,9 @@ class LockCardActions(
     val trusted: Boolean = false,
     val trustedOffered: Boolean = false,
     val onTrusted: (Boolean) -> Unit = {},
+    /** A touch given while another app covers this one is ignored (on by default). */
+    val blockObscured: Boolean = true,
+    val onBlockObscured: (Boolean) -> Unit = {},
 )
 
 private fun graceText(seconds: Int): String = when (seconds) {
@@ -129,6 +132,10 @@ fun LockSettingsCard(actions: LockCardActions) {
                 checked = actions.trusted, enabled = actions.trustedOffered || actions.trusted, onChange = actions.onTrusted,
             )
             if (!actions.trustedOffered) Text(tr("Tu administrador no ha activado los teléfonos de confianza en este servidor."), color = ArmorColors.Muted, fontSize = 12.sp)
+            SwitchRow(
+                tr("Ignorar los toques si otra aplicación tapa la pantalla"), tr("Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones."),
+                checked = actions.blockObscured, enabled = true, onChange = actions.onBlockObscured,
+            )
             Text(tr("Cuánto vale una comprobación"), fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LockSettings.GRACE_CHOICES.forEach { seconds ->

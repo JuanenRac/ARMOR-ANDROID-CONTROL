@@ -1869,5 +1869,7 @@
  "Familias que no deben compartir pila": "同じスタックにできないファミリー",
  "La maestra es más antigua que otro módulo": "マスターが他のモジュールより古い",
  "Módulos de 24 V y 48 V juntos": "24 V と 48 V のモジュールが混在",
- "Mezcla de módulos": "モジュールの組み合わせ"
+ "Mezcla de módulos": "モジュールの組み合わせ",
+ "Ignorar los toques si otra aplicación tapa la pantalla": "他のアプリが画面を覆っている間はタッチを無視する",
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "既定でオンです。他のアプリが上に重ねて描き、気づかないうちに押させるのを防ぎます。画面フィルターのせいでボタンが押せない場合のみオフにしてください。"
 }

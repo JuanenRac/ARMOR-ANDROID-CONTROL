@@ -86,6 +86,23 @@ class PinStore(private val store: KeyValueStore) {
         return if (index in 0 until linked) StrictVerdict.Verified else StrictVerdict.Broken
     }
 
+    /**
+     * Whether a certificate a page was refused for belongs to the installation paired for [host]: it is in date and either holds a pinned key itself, or is signed by the certificate kept at
+     * pairing time, whose key is pinned. For the node panel's WebView, which only gives the certificate of the server and no chain.
+     */
+    fun trustsLeaf(host: String, leaf: X509Certificate): Boolean {
+        val kept = pins(host)
+        if (kept.isEmpty() || runCatching { leaf.checkValidity() }.isFailure) return false
+        if (pinOf(leaf) in kept) return true
+        val stored = certificate(host) ?: return false
+        return runCatching {
+            val anchor = java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(Base64.getDecoder().decode(stored).inputStream()) as X509Certificate
+            anchor.checkValidity()
+            leaf.verify(anchor.publicKey)
+            pinOf(anchor) in kept
+        }.getOrDefault(false)
+    }
+
     private fun expectKey(host: String) = "ca_expect_" + host.lowercase()
 
     /**

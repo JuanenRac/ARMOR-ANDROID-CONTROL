@@ -31,9 +31,12 @@ class DeviceLockTest {
     private val settings = LockSettings(store)
     private fun policy(phone: FakePhone) = LockPolicy(settings, phone::availability) { now }
 
-    @Test fun `by default the sensitive actions ask when the phone has a fingerprint or a face, and nothing else does`() {
+    @Test fun `by default the sensitive actions ask whenever the phone has a lock, and nothing else does`() {
         assertTrue(policy(FakePhone(LockAvailability.Biometric)).sensitiveRequired())
-        assertFalse(policy(FakePhone(LockAvailability.DeviceCredential)).sensitiveRequired())   // the PIN alone is the person's choice
+        assertTrue(policy(FakePhone(LockAvailability.DeviceCredential)).sensitiveRequired())   // no fingerprint or face: the PIN, pattern or password is asked
+        assertTrue(settings.blockObscured)
+        settings.blockObscured = false
+        assertFalse(settings.blockObscured)
         assertFalse(policy(FakePhone(LockAvailability.None)).sensitiveRequired())
         assertFalse(policy(FakePhone(LockAvailability.Biometric)).openRequired())   // opening the app is off until the person turns it on
     }

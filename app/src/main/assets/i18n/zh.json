@@ -1869,5 +1869,7 @@
  "Familias que no deben compartir pila": "不应共用电池组的系列",
  "La maestra es más antigua que otro módulo": "主机比其他模块旧",
  "Módulos de 24 V y 48 V juntos": "24 V 与 48 V 模块混用",
- "Mezcla de módulos": "模块组合"
+ "Mezcla de módulos": "模块组合",
+ "Ignorar los toques si otra aplicación tapa la pantalla": "其他应用遮挡屏幕时忽略触摸",
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "默认开启。防止其他应用覆盖在上层，让您在看不到的情况下点按。仅当屏幕滤镜挡住按钮时才关闭。"
 }

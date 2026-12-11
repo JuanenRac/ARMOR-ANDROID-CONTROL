@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The copy of the shared contract is the current one (the finer mode and output current of an inverter, the grid direction, the history of a battery), and the solar screen's own reader is now tried against every valid solar message of the shared examples.
+- The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
+- **A touch given through another app does nothing:** while another window covers the app the touch is ignored, and from Android 12 other apps cannot draw over it. On by default, with a switch in Security.
+- **The phone's PIN, pattern or password is asked before the sensitive actions** also on a phone with no fingerprint or face (before, only with them). A person who had switched it off keeps it off.
+- **An authority installed on the phone is no longer trusted:** HTTPS is checked against the system's authorities, and the installation's own through the QR code of Studio, which also covers the node panel inside the app. A server with its own authority that was never paired has to be paired again. Plain HTTP stays limited to addresses of the home network. The bench (debug) build still trusts installed authorities.
+
 - **What an inverter measures and never an invented zero:** the detail of an inverter shows the mode the unit reports (bypass, eco, hybrid...), the grid with its voltage, current, power and frequency, the output current, the battery power it reports and a third panel input, and marks a panel current worked out from power and voltage as calculated. The numbers an equipment does not have (`not_reported`) are read as missing and shown as —, with a line naming them.
 - **Every temperature sensor of a battery module with what it measures** (BMS board, each group of cells, MOS) with its state when it is not Normal and the lowest and highest of its cells; the hardware the shared rules tell from the model and the serial number (year, plant, revision, board, exact chip, cells in series); and what is wrong with the mix of a stack. In the eight languages, with a unit test.
 
