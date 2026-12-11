@@ -280,6 +280,47 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun openBattery(operation: es.electrohobby3d.armor.model.BatteryOperationView) { _battery.update { it.copy(active = operation, message = null) } }
     fun newBatteryOperation() { _battery.update { it.copy(active = null, message = null) } }
 
+    // ---- battery service mode (administrators and operators): a group in service while a module is taken away, replaced, added or moved to another group ----
+    private val _service = MutableStateFlow(ServiceUiState())
+    val service: StateFlow<ServiceUiState> = _service.asStateFlow()
+
+    private fun serviceCall(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            _service.update { it.copy(busy = true, message = null) }
+            runCatching { withContext(Dispatchers.IO) { block() } }
+                .onFailure { error ->
+                    if (error is ElevationRequiredException) {   // a new proof of identity, then the same order by itself
+                        retryAfterElevation = { block() }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        _service.update { it.copy(busy = false) }
+                    } else _service.update { it.copy(busy = false, message = serviceErrorText(error)) }
+                }
+                .onSuccess { _service.update { it.copy(busy = false) } }
+        }
+    }
+
+    /** The sessions, the orders and the book, read at once (the screen opens, or the person asks again). */
+    fun loadService(origin: String) = serviceCall { refreshService(origin, true) }
+
+    /** The same while the screen is open: a failure is ignored and the next pass tries again. */
+    suspend fun pollService(origin: String) = withContext(Dispatchers.IO) { runCatching { refreshService(origin, false) } }
+
+    private fun refreshService(origin: String, withBook: Boolean) {
+        val board = client.serviceBoard(origin)
+        val book = if (withBook || _service.value.book == null) runCatching { client.batteryBook(origin) }.getOrNull() else _service.value.book
+        _service.update { it.copy(board = board, book = book, loaded = true) }
+    }
+
+    /** Gives one order of the service mode; [then] receives the order the server queued. */
+    fun giveServiceOrder(origin: String, body: org.json.JSONObject, then: (es.electrohobby3d.armor.model.ServiceOrder) -> Unit = {}) = serviceCall {
+        val order = client.serviceOrder(origin, body)
+        _service.update { it.copy(lastOrder = order) }
+        then(order)
+        refreshService(origin, false)
+    }
+
+    fun serviceMessage(text: String?) { _service.update { it.copy(message = text) } }
+
     // ---- node control (administrators): restart, pause, standby, identify, diagnostics and maintenance of one node or of all ----
     private val _control = MutableStateFlow(NodeControlUiState())
     val control: StateFlow<NodeControlUiState> = _control.asStateFlow()

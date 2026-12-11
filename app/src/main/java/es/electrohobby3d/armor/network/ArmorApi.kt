@@ -62,6 +62,12 @@ interface ArmorApi {
     /** Step two: the operation must be armed; the serial number is typed again. */
     fun batteryExecute(origin: String, id: String, serial: String): es.electrohobby3d.armor.model.BatteryOperationView
     fun batteryCancel(origin: String, id: String): es.electrohobby3d.armor.model.BatteryOperationView
+    /** The battery service mode: whether it is on, the sessions that are open and the last that ended, and the orders waiting; an older server has no such route and the call fails. */
+    fun serviceBoard(origin: String): es.electrohobby3d.armor.model.ServiceBoard = throw ArmorApiException("Server operation failed (HTTP 404)", 404)
+    /** Gives one order of the service mode (the body is made by ServiceOrders); the server answers 202 with the order that is waiting for the node's answer. */
+    fun serviceOrder(origin: String, body: org.json.JSONObject): es.electrohobby3d.armor.model.ServiceOrder = throw ArmorApiException("Server operation failed (HTTP 404)", 404)
+    /** The book of the battery modules by serial number, with the history of each. */
+    fun batteryBook(origin: String): List<es.electrohobby3d.armor.model.BookEntry> = throw ArmorApiException("Server operation failed (HTTP 404)", 404)
     /** The alarm nodes (ARMOR-NODE-ALARM): each panel's phase and mode, its zones and its last events; an operator session is needed. */
     fun alarmPanels(origin: String): es.electrohobby3d.armor.model.AlarmPanelsOverview
     /** The arming modes (Away, Home, Night, the owner's own) the server keeps; any signed-in session may read them. */

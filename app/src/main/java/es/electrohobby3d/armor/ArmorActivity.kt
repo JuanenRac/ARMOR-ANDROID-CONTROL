@@ -159,6 +159,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     val securityState by viewModel.security.collectAsStateWithLifecycle()
     val reportsState by viewModel.reports.collectAsStateWithLifecycle()
     val batteryState by viewModel.battery.collectAsStateWithLifecycle()
+    val serviceState by viewModel.service.collectAsStateWithLifecycle()
     val controlState by viewModel.control.collectAsStateWithLifecycle()
     val machineState by viewModel.machine.collectAsStateWithLifecycle()
     var loginCode by rememberSaveable { mutableStateOf("") }
@@ -319,6 +320,15 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
         if (state.authenticated && currentOrigin.isNotBlank() && section == Section.More && moreTab == MoreTab.Batteries) {
             viewModel.loadBattery(currentOrigin)
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { viewModel.pollBattery(currentOrigin); delay(2_000) } }
+        }
+    }
+    // The events of the battery service mode go to the watch as the screen reads them (the background watch reads them too, at its own pace; both feed the same tracker, so nothing is told twice).
+    LaunchedEffect(serviceState.board) { serviceState.board?.let { WatchRelay.onServiceBoard(context, it) } }
+    // The battery service mode screen (in the More menu): the sessions every three seconds and the solar equipment (the groups to choose from) every six, while it is open and the app is on screen.
+    LaunchedEffect(section, moreTab, state.authenticated, currentOrigin) {
+        if (state.authenticated && currentOrigin.isNotBlank() && section == Section.More && moreTab == MoreTab.BatteryService) {
+            viewModel.loadService(currentOrigin)
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { var pass = 0; while (true) { viewModel.pollService(currentOrigin); if (pass++ % 2 == 0) viewModel.pollSolar(currentOrigin); delay(3_000) } }
         }
     }
     // The Node control screen (in the More menu): the nodes, the order under way and the list every two seconds while it is open and the app is on screen.
@@ -537,7 +547,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                 null -> MoreMenu(
                                     onOpen = { tab -> moreTab = tab; if (tab == MoreTab.Evidence) viewModel.loadMedia(currentOrigin); if (tab == MoreTab.Voice) viewModel.checkVoice(currentOrigin); if (tab == MoreTab.Security) viewModel.loadSecurity(currentOrigin) },
                                     onNodeSetup = { nodeSetup = true }, onAbout = { about = true }, onLogout = { confirmLogout = true },
-                                    updateAvailable = updateState is AppUpdateState.Available, isAdmin = state.isAdmin, canReports = state.can(CapabilityAction.OPERATE),
+                                    updateAvailable = updateState is AppUpdateState.Available, isAdmin = state.isAdmin, canReports = state.can(CapabilityAction.OPERATE), canService = state.can(CapabilityAction.OPERATE),
                                 )
                                 MoreTab.Security -> SubScreen(Icons.Filled.Lock, tr("Seguridad"), onBack = { moreTab = null }, actions = {
                                     IconButton(onClick = { viewModel.loadSecurity(currentOrigin) }) { Icon(Icons.Filled.Refresh, contentDescription = tr("Actualizar"), tint = ArmorColors.Cyan) }
@@ -579,6 +589,22 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                         onArm = { node, port, op, output, onOff, serial -> viewModel.armBattery(currentOrigin, node, port, op, output, onOff, serial) },
                                         onExecute = { serial -> viewModel.executeBattery(currentOrigin, serial) }, onCancel = { viewModel.cancelBattery(currentOrigin) },
                                         onNew = { viewModel.newBatteryOperation() }, onOpen = { viewModel.openBattery(it) },
+                                    )
+                                }
+                                MoreTab.BatteryService -> SubScreen(Icons.Filled.Build, tr("Modo mantenimiento de baterías"), onBack = { moreTab = null }, actions = {
+                                    IconButton(onClick = { viewModel.loadService(currentOrigin) }) { Icon(Icons.Filled.Refresh, contentDescription = tr("Actualizar"), tint = ArmorColors.Cyan) }
+                                }) {
+                                    BatteryServiceScreen(
+                                        serviceState, es.electrohobby3d.armor.model.ServiceRules.groups(state.solar), state.isAdmin, state.can(CapabilityAction.OPERATE),
+                                        onScan = { onText ->
+                                            // the camera of the phone reads the sticker (the code scanner of Google: no camera permission of its own); what is read goes to the screen as text
+                                            val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+                                            GmsBarcodeScanning.getClient(context, options).startScan()
+                                                .addOnSuccessListener { barcode -> barcode.rawValue?.let(onText) }
+                                                .addOnCanceledListener { }
+                                                .addOnFailureListener { viewModel.serviceMessage(tr("No se pudo abrir el lector de códigos en este teléfono.")) }
+                                        },
+                                        onOrder = { body -> viewModel.giveServiceOrder(currentOrigin, body) },
                                     )
                                 }
                                 MoreTab.NodeControl -> SubScreen(Icons.Filled.SettingsPower, tr("Control de nodos"), onBack = { moreTab = null }, actions = {

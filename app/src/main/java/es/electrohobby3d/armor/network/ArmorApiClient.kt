@@ -171,6 +171,11 @@ class ArmorApiClient : ArmorApi {
     override fun batteryCancel(origin: String, id: String): es.electrohobby3d.armor.model.BatteryOperationView =
         es.electrohobby3d.armor.model.BatteryParser.operation(sendJson(origin, "/api/v1/solar/battery-ops/" + java.net.URLEncoder.encode(id, "UTF-8") + "/cancel", "POST", JSONObject(), setOf(202)))
 
+    override fun serviceBoard(origin: String): es.electrohobby3d.armor.model.ServiceBoard = es.electrohobby3d.armor.model.ServiceParser.board(getJson(origin, "/api/v1/solar/service"))
+    override fun serviceOrder(origin: String, body: JSONObject): es.electrohobby3d.armor.model.ServiceOrder =
+        es.electrohobby3d.armor.model.ServiceParser.order(sendJson(origin, "/api/v1/solar/service", "POST", body, setOf(202))) ?: throw ArmorApiException("Server operation failed (HTTP 502)", 502)
+    override fun batteryBook(origin: String): List<es.electrohobby3d.armor.model.BookEntry> = es.electrohobby3d.armor.model.ServiceParser.book(getJson(origin, "/api/v1/solar/batteries"))
+
     override fun nodeControl(origin: String, nodeId: String, operation: String, confirm: String?, durationS: Int?): es.electrohobby3d.armor.model.ControlOperationView {
         val body = JSONObject().put("operation", operation)
         if (confirm != null) body.put("confirm", confirm)

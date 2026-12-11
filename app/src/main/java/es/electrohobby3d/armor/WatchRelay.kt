@@ -78,7 +78,38 @@ object WatchRelay {
     /** Switches the option; the watch is told at once, and what it shows is forgotten when the option goes off. */
     fun setEnabled(context: Context, on: Boolean) {
         context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putBoolean(ENABLED, on).apply()
+        service.reset()   // what changed while the option was off is not told when it comes back on
         transportFor(context).send(PATH_TO_WATCH, relayMessage(on))
+    }
+
+    /** What the phone follows of the battery service mode, to tell the watch every event of it. */
+    val service = ServiceWatchTracker()
+
+    /** The sessions of the server as they are now: every new event of the mode goes to the watch as an alert (never one that asks for a confirmation), only while the option of the watch is on. */
+    fun onServiceBoard(context: Context, board: es.electrohobby3d.armor.model.ServiceBoard) {
+        if (!enabled(context)) return
+        val events = service.update(board)
+        if (events.isEmpty()) return
+        val link = transportFor(context)
+        link.send(PATH_TO_WATCH, relayMessage(true))
+        events.forEach { event -> serviceMessages(event).forEach { link.send(PATH_TO_WATCH, it) } }
+    }
+
+    /** One look of the background watch at the battery service mode; a server without it, or an account that may not read it, is left for the next turn. */
+    fun refreshService(context: Context, client: ArmorApi, origin: String) {
+        if (!enabled(context)) return
+        runCatching { client.serviceBoard(origin) }.onSuccess { onServiceBoard(context, it) }
+    }
+
+    /** The messages of one event: what it takes off the watch first, then the alert itself (an event that only clears has no alert). */
+    fun serviceMessages(event: ServiceWatchEvent): List<String> =
+        event.clears.map { clearMessage(it) } + if (event.kind == "clear") emptyList() else listOfNotNull(serviceAlertMessage(event))
+
+    /** The alert of an event of the mode: it never asks for a confirmation, the watch only warns. Null when it has nothing to say. */
+    fun serviceAlertMessage(event: ServiceWatchEvent): String? {
+        if (event.title.isEmpty() || event.text.isEmpty() || !validId(event.alertId)) return null
+        return JSONObject().put("type", "alert").put("protocolVersion", PROTOCOL_VERSION).put("alertId", event.alertId).put("severity", event.severity)
+            .put("title", event.title).put("text", event.text).put("needsAck", false).put("ttlSeconds", event.ttlSeconds).toString()
     }
 
     private fun transportFor(context: Context): WatchTransport = transport ?: DataLayerTransport.of(context)
@@ -105,7 +136,7 @@ object WatchRelay {
     fun validId(id: String): Boolean = id.isNotEmpty() && id.length <= ID_MAX && id.all { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '_' || it == '-' }
 
     /** The id of the alert: the alarm the notice tells about, or a number of the notice. */
-    fun alertId(notice: AlarmNotice): String = notice.alarmId?.takeIf { validId(it) } ?: "n${notice.id.coerceAtLeast(0)}"
+    fun alertId(notice: AlarmNotice): String = if (notice.code == "solar_chain_cut") ServiceWatch.chainCutId(notice.id) else notice.alarmId?.takeIf { validId(it) } ?: "n${notice.id.coerceAtLeast(0)}"
 
     fun relayMessage(on: Boolean): String = JSONObject().put("type", "relay").put("protocolVersion", PROTOCOL_VERSION).put("enabled", on).toString()
 
@@ -116,8 +147,10 @@ object WatchRelay {
         val title = notice.title.trim().take(TITLE_MAX)
         val text = notice.text.trim().take(TEXT_MAX)
         if (title.isEmpty() || text.isEmpty()) return null
-        return JSONObject().put("type", "alert").put("protocolVersion", PROTOCOL_VERSION).put("alertId", alertId(notice)).put("severity", severityOf(notice.severity))
-            .put("title", title).put("text", text).put("needsAck", notice.alarmId != null && validId(notice.alarmId)).put("ttlSeconds", ttlOf(notice)).toString()
+        // a cut in the chain of a battery group is an event of the service mode too, and the strongest one: the watch raises its notification with the strongest vibration
+        val cut = notice.code == "solar_chain_cut"
+        return JSONObject().put("type", "alert").put("protocolVersion", PROTOCOL_VERSION).put("alertId", alertId(notice)).put("severity", if (cut) ServiceWatch.chainCutSeverity() else severityOf(notice.severity))
+            .put("title", title).put("text", text).put("needsAck", !cut && notice.alarmId != null && validId(notice.alarmId)).put("ttlSeconds", if (cut) CRITICAL_TTL_S else ttlOf(notice)).toString()
     }
 
     /**

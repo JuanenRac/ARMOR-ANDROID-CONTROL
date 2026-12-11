@@ -28,10 +28,10 @@ import es.electrohobby3d.armor.model.MediaItem
 import es.electrohobby3d.armor.update.AppUpdateState
 
 /** What the "More" tab can show; null is the menu itself. */
-enum class MoreTab { Reports, Nodes, Voice, Weather, Solar, Batteries, NodeControl, MachineUpdate, Electrical, AlarmPanels, Network, Services, NodeHealth, Evidence, History, Security, Updates, Settings }
+enum class MoreTab { Reports, Nodes, Voice, Weather, Solar, Batteries, BatteryService, NodeControl, MachineUpdate, Electrical, AlarmPanels, Network, Services, NodeHealth, Evidence, History, Security, Updates, Settings }
 
 @Composable
-fun MoreMenu(onOpen: (MoreTab) -> Unit, onNodeSetup: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, updateAvailable: Boolean = false, isAdmin: Boolean = false, canReports: Boolean = false) {
+fun MoreMenu(onOpen: (MoreTab) -> Unit, onNodeSetup: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, updateAvailable: Boolean = false, isAdmin: Boolean = false, canReports: Boolean = false, canService: Boolean = false) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ScreenTitle(Icons.Filled.GridView, tr("Más"))
         MenuRow(Icons.Filled.Tune, tr("Configurar nodos"), tr("El configurador de un nodo (radar, solar, eléctrico) dentro de la app: todos sus parámetros")) { onOpen(MoreTab.Nodes) }
@@ -39,6 +39,7 @@ fun MoreMenu(onOpen: (MoreTab) -> Unit, onNodeSetup: () -> Unit, onAbout: () -> 
         MenuRow(Icons.Filled.Cloud, tr("Meteorología"), tr("El tiempo del lugar que elijas: ahora, por horas, diez días, aire y polen")) { onOpen(MoreTab.Weather) }
         MenuRow(Icons.Filled.WbSunny, tr("Solar"), tr("Inversores y baterías")) { onOpen(MoreTab.Solar) }
         if (isAdmin) MenuRow(Icons.Filled.BatteryChargingFull, tr("Mantenimiento de baterías"), tr("Reloj, contadores, reinicio, capacidad y salidas de una batería Pylontech")) { onOpen(MoreTab.Batteries) }
+        if (isAdmin || canService) MenuRow(Icons.Filled.Build, tr("Modo mantenimiento de baterías"), tr("Quitar, cambiar, añadir o mover una batería de un grupo con avisos, lector de QR y libro por serie")) { onOpen(MoreTab.BatteryService) }
         if (isAdmin) MenuRow(Icons.Filled.SettingsPower, tr("Control de nodos"), tr("Reiniciar, pausar, poner en espera, identificar, diagnosticar y mantenimiento de un nodo o de todos")) { onOpen(MoreTab.NodeControl) }
         if (isAdmin) MenuRow(Icons.Filled.Update, tr("Actualizar el equipo"), tr("Los programas del equipo donde corre el servidor: ver versiones y actualizar solo con versiones firmadas")) { onOpen(MoreTab.MachineUpdate) }
         MenuRow(Icons.Filled.ElectricBolt, tr("Eléctrica"), tr("Red, circuitos y buses de continua")) { onOpen(MoreTab.Electrical) }

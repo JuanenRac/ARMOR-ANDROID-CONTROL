@@ -19,6 +19,7 @@ class AlarmRouteTest {
     @Test fun `solar alarms go to the batteries or to the inverters`() {
         assertEquals(AlarmTarget("More", MoreTab.Batteries), AlarmRoute.of(alarm("solar", "battery_low")))
         assertEquals(AlarmTarget("More", MoreTab.Solar), AlarmRoute.of(alarm("solar", "inverter_fault")))
+        assertEquals(AlarmTarget("More", MoreTab.BatteryService), AlarmRoute.of(alarm("solar", "solar_chain_cut")))
     }
 
     @Test fun `anything else stays on the alarms`() {

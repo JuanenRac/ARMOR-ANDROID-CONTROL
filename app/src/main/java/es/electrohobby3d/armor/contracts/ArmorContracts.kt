@@ -578,7 +578,8 @@ data class SolarPortSettingsResult(
 
 data class SolarServiceBattery(
     val serial: String,
-    val brand: String? = null
+    val brand: String? = null,
+    val synthetic: Boolean? = null
 )
 
 data class SolarServiceCommand(
@@ -596,6 +597,7 @@ data class SolarServiceCommand(
     val battery: SolarServiceBattery? = null,
     val position: Long? = null,
     val bridge: Boolean? = null,
+    val link_session_id: String? = null,
     val to: String? = null,
     val answer: String? = null,
     val serial: String? = null,
@@ -619,7 +621,8 @@ data class SolarServiceResult(
 
 data class SolarServiceSeen(
     val n: Long,
-    val serial: String
+    val serial: String,
+    val synthetic: Boolean? = null
 )
 
 data class SolarServiceState(
@@ -642,6 +645,7 @@ data class SolarServiceState(
     val position: Long? = null,
     val master_involved: Boolean? = null,
     val bridge: Boolean? = null,
+    val link_session_id: String? = null,
     val modules_expected: List<String>? = null,
     val modules_seen: List<SolarServiceSeen>? = null,
     val voltage_delta_mv: Long? = null,

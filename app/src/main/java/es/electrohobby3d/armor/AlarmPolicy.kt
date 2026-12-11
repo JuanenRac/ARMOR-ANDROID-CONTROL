@@ -8,7 +8,7 @@ import es.electrohobby3d.armor.model.DeviceText
 /** `severity` is "critical", "high" or "warning": it picks the channel (the sound) the notification goes to. */
 /** `kind` says what the notice is about (see [NoticeKinds]) so that the person can switch kinds off. */
 /** `alarmId` is the alarm the notice tells about when the push said which one (it lets the notice carry an action on that alarm); null for the rest. */
-data class AlarmNotice(val id: Long, val title: String, val text: String, val severity: String = "high", val kind: String = NoticeKinds.SYSTEM, val alarmId: String? = null,
+data class AlarmNotice(val id: Long, val title: String, val text: String, val severity: String = "high", val kind: String = NoticeKinds.SYSTEM, val alarmId: String? = null, /** The code of the alarm the notice stands for, when it is one. */ val code: String? = null,
     /** The camera the notice is about (an alarm raised by a camera, or a camera that stopped answering): the notice offers to open it. */ val cameraId: String? = null)
 
 object AlarmPolicy {
@@ -38,7 +38,7 @@ object AlarmPolicy {
             event.type == "node" && armed && event.to == "offline" -> AlarmNotice(event.id, tr("Nodo fuera de línea"), event.subject, kind = "node")
             event.type == "node" && armed && event.to == "stale" -> AlarmNotice(event.id, tr("Nodo en silencio"), event.subject, kind = "node")
             event.type == "alarm" && event.to == "raised" && (event.sourceType == "device" || event.sourceType == "solar" || event.sourceType == "electrical" || event.sourceType == "network" || event.sourceType == "alarm") ->
-                AlarmNotice(event.id, trf("ALARMA %s", DeviceText.severityLabel(event.severity ?: "warning")), "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject}", event.severity ?: "warning", NoticeKinds.ofAlarm(event.sourceType))
+                AlarmNotice(event.id, trf("ALARMA %s", DeviceText.severityLabel(event.severity ?: "warning")), "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject}", event.severity ?: "warning", NoticeKinds.ofAlarm(event.sourceType), code = event.code)
             else -> null
         }
     }

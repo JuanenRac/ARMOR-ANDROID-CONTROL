@@ -15,7 +15,7 @@ object AlarmRoute {
     fun of(alarm: Alarm): AlarmTarget = when (alarm.sourceType) {
         "camera" -> AlarmTarget("Cameras")
         "device" -> AlarmTarget("Devices")
-        "solar" -> AlarmTarget("More", if (Regex("battery|pylon", RegexOption.IGNORE_CASE).containsMatchIn(alarm.code)) MoreTab.Batteries else MoreTab.Solar)
+        "solar" -> AlarmTarget("More", if (alarm.code.contains("chain_cut")) MoreTab.BatteryService else if (Regex("battery|pylon", RegexOption.IGNORE_CASE).containsMatchIn(alarm.code)) MoreTab.Batteries else MoreTab.Solar)
         "electrical" -> AlarmTarget("More", MoreTab.Electrical)
         "network" -> AlarmTarget("More", MoreTab.Network)
         "alarm" -> AlarmTarget("More", MoreTab.AlarmPanels)

@@ -66,6 +66,7 @@ class AlarmWatcherService : Service() {
                 savedOrigin().takeIf { ServerEndpoint.parse(it) != null }?.let { origin = it }
                 AlarmNotifier.poll(this, client, origin)
                 WatchRelay.refreshSolar(this, client, origin)   // the very short solar view of a watch, every few minutes and only while its option is on
+                WatchRelay.refreshService(this, client, origin)   // the events of the battery service mode, only while the option of the watch is on
                 failures = 0
                 firstFailureAt = 0L
             } catch (error: ArmorApiException) {
