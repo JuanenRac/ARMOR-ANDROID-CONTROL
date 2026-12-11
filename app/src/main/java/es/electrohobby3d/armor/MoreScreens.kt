@@ -203,8 +203,9 @@ private fun EmptyNote(icon: ImageVector, title: String, text: String) {
 
 /** The signed, operator-approved GitHub Release update path: check, review notes, download and hand off to Android's installer. */
 @Composable
-fun UpdateScreen(state: AppUpdateState, onCheck: () -> Unit, onDownload: (es.electrohobby3d.armor.update.AvailableUpdate) -> Unit, onOpenInstallSettings: () -> Unit, checkOnStart: Boolean = false, onCheckOnStart: (Boolean) -> Unit = {}) {
+fun UpdateScreen(state: AppUpdateState, onCheck: () -> Unit, onDownload: (es.electrohobby3d.armor.update.AvailableUpdate) -> Unit, onOpenInstallSettings: () -> Unit, checkOnStart: Boolean = false, onCheckOnStart: (Boolean) -> Unit = {}, fromServer: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        fromServer()
         Panel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(trf("Versión instalada: %s", BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = ArmorColors.Muted)

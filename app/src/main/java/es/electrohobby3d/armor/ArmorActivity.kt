@@ -43,6 +43,7 @@ import kotlinx.coroutines.withContext
 import es.electrohobby3d.armor.model.Alarm
 import es.electrohobby3d.armor.update.AppUpdateState
 import es.electrohobby3d.armor.update.AppUpdateViewModel
+import es.electrohobby3d.armor.update.ServerAppUpdateViewModel
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,7 +91,7 @@ private enum class Section(private val key: String, val icon: ImageVector) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel: AppUpdateViewModel = viewModel()) {
+private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel: AppUpdateViewModel = viewModel(), serverUpdates: ServerAppUpdateViewModel = viewModel()) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val preferences = remember { context.getSharedPreferences("armor-control", Context.MODE_PRIVATE) }
     // The server's session is kept (sealed in the Keystore) so the app opens signed in; the password never is.
@@ -175,6 +176,9 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     LaunchedEffect(state.authenticated, state.trustedDevices, trustedOn, currentOrigin) { if (state.authenticated && trustedOn && state.trustedDevices && currentOrigin.isNotBlank()) viewModel.registerTrustedQuietly(currentOrigin) }
     val snackbar = remember { SnackbarHostState() }
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    val serverUpdate by serverUpdates.state.collectAsStateWithLifecycle()
+    // On connecting, the server of the house is asked whether it holds a newer app (for this phone or its watch). It only asks: downloading and installing need a tap.
+    LaunchedEffect(state.authenticated, currentOrigin) { if (state.authenticated && currentOrigin.isNotBlank()) serverUpdates.check(currentOrigin) else serverUpdates.forget() }
 
     // When the person turned it on: one check per cold start against GitHub's own release feed - never
     // automatic beyond that: download and install both need an explicit tap
@@ -219,7 +223,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     // AppUpdateViewModel.resumeInstallAfterPermissionApproval's own doc).
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) { updateViewModel.resumeInstallAfterPermissionApproval(); lockStatus = lockPolicy.status() }
+            if (event == Lifecycle.Event.ON_RESUME) { updateViewModel.resumeInstallAfterPermissionApproval(); serverUpdates.resumeInstallAfterPermissionApproval(); lockStatus = lockPolicy.status() }
             if (event == Lifecycle.Event.ON_STOP) lockPolicy.left()
             if (event == Lifecycle.Event.ON_START && lockPolicy.returned()) locked = true
         }
@@ -690,6 +694,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                         onOpenInstallSettings = { updateViewModel.openInstallPermissionSettings() },
                                         checkOnStart = checkUpdatesOnStart,
                                         onCheckOnStart = { on -> checkUpdatesOnStart = on; preferences.edit().putBoolean("check_updates_on_start", on).apply() },
+                                        fromServer = { ServerUpdateCard(serverUpdate, onInstall = { serverUpdates.downloadAndInstall() }, onOpenInstallSettings = { serverUpdates.openInstallPermissionSettings() }, onUpdateWatch = { serverUpdates.updateWatch() }) },
                                     )
                                 }
                             }
@@ -776,6 +781,11 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                         confirmButton = {},
                         dismissButton = { TextButton(onClick = { updateViewModel.dismiss() }) { Text(tr("Más tarde")) } },
                     )
+                }
+                // The same for the server of the house; one notice at a time.
+                val newerOnServer = serverUpdate.phone
+                if (newerOnServer != null && !serverUpdate.noticeClosed && availableUpdate == null && state.authenticated && moreTab != MoreTab.Updates) {
+                    ServerUpdateNotice(newerOnServer.versionName, onInstall = { serverUpdates.downloadAndInstall(); section = Section.More; moreTab = MoreTab.Updates }, onLater = { serverUpdates.closeNotice() })
                 }
             }
             if (securityState.elevationNeeded && state.authenticated) ElevationDialog(securityState.elevationError, securityState.busy, onConfirm = { password, code -> viewModel.elevate(currentOrigin, password, code) }, onDismiss = { viewModel.dismissElevation() })

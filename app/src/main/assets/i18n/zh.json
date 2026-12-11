@@ -1878,5 +1878,14 @@
  "Módulos de 24 V y 48 V juntos": "24 V 与 48 V 模块混用",
  "Mezcla de módulos": "模块组合",
  "Ignorar los toques si otra aplicación tapa la pantalla": "其他应用遮挡屏幕时忽略触摸",
- "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "默认开启。防止其他应用覆盖在上层，让您在看不到的情况下点按。仅当屏幕滤镜挡住按钮时才关闭。"
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "默认开启。防止其他应用覆盖在上层，让您在看不到的情况下点按。仅当屏幕滤镜挡住按钮时才关闭。",
+ "Desde tu servidor": "来自您的服务器",
+ "El servidor tiene una versión más nueva: %s": "服务器上有更新版本：%s",
+ "No se pudo descargar la actualización del servidor.": "无法从服务器下载更新。",
+ "El archivo del servidor no pasó las comprobaciones: no se instala.": "服务器上的文件未通过检查：不会安装。",
+ "Reloj: tiene la versión %s y el servidor la %s": "手表：当前版本 %s，服务器版本 %s",
+ "Enviando la actualización al reloj…": "正在将更新发送到手表…",
+ "El reloj ya la tiene: pulsa Instalar en el reloj.": "手表已收到：请在手表上按安装。",
+ "No se pudo pasar la actualización al reloj.": "无法将更新传到手表。",
+ "Actualizar el reloj": "更新手表"
 }

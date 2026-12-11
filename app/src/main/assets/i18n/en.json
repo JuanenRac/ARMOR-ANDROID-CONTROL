@@ -1878,5 +1878,14 @@
  "Módulos de 24 V y 48 V juntos": "24 V and 48 V modules together",
  "Mezcla de módulos": "Mix of modules",
  "Ignorar los toques si otra aplicación tapa la pantalla": "Ignore touches while another app covers the screen",
- "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "On by default. It stops another app from drawing on top and making you press without seeing it. Turn it off only if a screen filter blocks your buttons."
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "On by default. It stops another app from drawing on top and making you press without seeing it. Turn it off only if a screen filter blocks your buttons.",
+ "Desde tu servidor": "From your server",
+ "El servidor tiene una versión más nueva: %s": "The server has a newer version: %s",
+ "No se pudo descargar la actualización del servidor.": "The update could not be downloaded from the server.",
+ "El archivo del servidor no pasó las comprobaciones: no se instala.": "The file of the server did not pass the checks: it is not installed.",
+ "Reloj: tiene la versión %s y el servidor la %s": "Watch: it has version %s and the server has %s",
+ "Enviando la actualización al reloj…": "Sending the update to the watch…",
+ "El reloj ya la tiene: pulsa Instalar en el reloj.": "The watch has it: press Install on the watch.",
+ "No se pudo pasar la actualización al reloj.": "The update could not be passed to the watch.",
+ "Actualizar el reloj": "Update the watch"
 }

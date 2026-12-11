@@ -1878,5 +1878,14 @@
  "Módulos de 24 V y 48 V juntos": "Módulos de 24 V e 48 V juntos",
  "Mezcla de módulos": "Mistura de módulos",
  "Ignorar los toques si otra aplicación tapa la pantalla": "Ignorar os toques se outra aplicação tapar o ecrã",
- "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "Ligado por predefinição. Impede que outra aplicação desenhe por cima e o faça carregar sem ver. Desligue só se um filtro de ecrã bloquear os botões."
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "Ligado por predefinição. Impede que outra aplicação desenhe por cima e o faça carregar sem ver. Desligue só se um filtro de ecrã bloquear os botões.",
+ "Desde tu servidor": "Do seu servidor",
+ "El servidor tiene una versión más nueva: %s": "O servidor tem uma versão mais recente: %s",
+ "No se pudo descargar la actualización del servidor.": "Não foi possível descarregar a atualização do servidor.",
+ "El archivo del servidor no pasó las comprobaciones: no se instala.": "O ficheiro do servidor não passou nas verificações: não é instalado.",
+ "Reloj: tiene la versión %s y el servidor la %s": "Relógio: tem a versão %s e o servidor a %s",
+ "Enviando la actualización al reloj…": "A enviar a atualização para o relógio…",
+ "El reloj ya la tiene: pulsa Instalar en el reloj.": "O relógio já a tem: toque em Instalar no relógio.",
+ "No se pudo pasar la actualización al reloj.": "Não foi possível passar a atualização para o relógio.",
+ "Actualizar el reloj": "Atualizar o relógio"
 }

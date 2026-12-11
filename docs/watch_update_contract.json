@@ -1,0 +1,45 @@
+{
+  "contract": "watch-app-update",
+  "protocolVersion": 1,
+  "note": "How the phone hands the watch a newer version of the watch app that it got from ARMOR-SERVER. ARMOR-WATCH and ARMOR-ANDROID-CONTROL keep an identical copy and each runs the vectors below against its own code. The phone offers; the watch answers; only after `send` does the phone open the channel with the file. The watch checks size, SHA-256, application identifier, version code and signing certificate itself, and installs only when its person presses the button. Wear OS only: an Apple Watch app cannot be installed this way.",
+  "paths": {
+    "offer": "/armor/update/offer",
+    "state": "/armor/update/state",
+    "apk": "/armor/update/apk"
+  },
+  "limits": {
+    "rawMax": 512,
+    "sizeMax": 209715200,
+    "versionNamePattern": "^[0-9A-Za-z][0-9A-Za-z.+-]{0,40}$",
+    "sha256Pattern": "^[0-9a-f]{64}$"
+  },
+  "types": {
+    "toWatch": ["update_offer"],
+    "toPhone": ["update_state"]
+  },
+  "statuses": {
+    "send": "the watch wants the file",
+    "not_newer": "the watch already has that version or a newer one",
+    "refused": "the watch cannot take it: no room",
+    "ready": "the file arrived and passed every check; the person installs it on the watch",
+    "failed": "the file did not arrive whole or did not pass a check; nothing is kept"
+  },
+  "valid": [
+    {"type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 6, "size": 5000000, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"type": "update_state", "protocolVersion": 1, "status": "send", "versionCode": 6, "installedVersionCode": 5, "installedVersionName": "0.0.5"},
+    {"type": "update_state", "protocolVersion": 1, "status": "not_newer", "versionCode": 5, "installedVersionCode": 5, "installedVersionName": "0.0.5"},
+    {"type": "update_state", "protocolVersion": 1, "status": "ready", "versionCode": 6, "installedVersionCode": 5, "installedVersionName": "0.0.5"}
+  ],
+  "invalid": [
+    {"why": "another protocol version", "type": "update_offer", "protocolVersion": 2, "versionName": "0.0.6", "versionCode": 6, "size": 5000000, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "no SHA-256", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 6, "size": 5000000},
+    {"why": "SHA-256 in capitals", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 6, "size": 5000000, "sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+    {"why": "size zero", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 6, "size": 0, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "over the largest size", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 6, "size": 209715201, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "version code zero", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": 0, "size": 5, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "version code as text", "type": "update_offer", "protocolVersion": 1, "versionName": "0.0.6", "versionCode": "6", "size": 5, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "a path as version name", "type": "update_offer", "protocolVersion": 1, "versionName": "../x", "versionCode": 6, "size": 5, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"why": "unknown status", "type": "update_state", "protocolVersion": 1, "status": "installed_alone", "versionCode": 6, "installedVersionCode": 5, "installedVersionName": "0.0.5"},
+    {"why": "unknown type", "type": "update_now", "protocolVersion": 1}
+  ]
+}

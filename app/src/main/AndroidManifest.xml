@@ -10,8 +10,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Required only to hand a verified update APK (downloaded from this
-         project's own GitHub Releases) to Android's system package
-         installer. The app never installs a package silently. -->
+         project's own GitHub Releases, or from the person's own server) to
+         Android's system package installer. The app never installs a package
+         silently. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />

@@ -1878,5 +1878,14 @@
  "Módulos de 24 V y 48 V juntos": "24 V と 48 V のモジュールが混在",
  "Mezcla de módulos": "モジュールの組み合わせ",
  "Ignorar los toques si otra aplicación tapa la pantalla": "他のアプリが画面を覆っている間はタッチを無視する",
- "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "既定でオンです。他のアプリが上に重ねて描き、気づかないうちに押させるのを防ぎます。画面フィルターのせいでボタンが押せない場合のみオフにしてください。"
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "既定でオンです。他のアプリが上に重ねて描き、気づかないうちに押させるのを防ぎます。画面フィルターのせいでボタンが押せない場合のみオフにしてください。",
+ "Desde tu servidor": "サーバーから",
+ "El servidor tiene una versión más nueva: %s": "サーバーに新しいバージョンがあります：%s",
+ "No se pudo descargar la actualización del servidor.": "サーバーから更新をダウンロードできませんでした。",
+ "El archivo del servidor no pasó las comprobaciones: no se instala.": "サーバーのファイルは検査に合格しなかったため、インストールしません。",
+ "Reloj: tiene la versión %s y el servidor la %s": "時計：現在のバージョンは %s、サーバーは %s",
+ "Enviando la actualización al reloj…": "更新を時計に送信しています…",
+ "El reloj ya la tiene: pulsa Instalar en el reloj.": "時計が受け取りました。時計でインストールを押してください。",
+ "No se pudo pasar la actualización al reloj.": "更新を時計に渡せませんでした。",
+ "Actualizar el reloj": "時計を更新"
 }

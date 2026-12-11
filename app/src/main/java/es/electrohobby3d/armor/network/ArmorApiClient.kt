@@ -477,6 +477,12 @@ class ArmorApiClient : ArmorApi {
         return try { JSONObject(BoundedRead.text(connection.inputStream).ifBlank { "{}" }) } finally { connection.disconnect() }
     }
 
+    /** The Android apps the server offers to the local network (GET /api/v1/apps). A server without this answers 404, which is thrown like any refusal. */
+    fun appReleases(origin: String): JSONObject = getJson(origin, "/api/v1/apps")
+
+    /** The answer that carries the APK of [app] ("phone" or "watch"); the caller reads it and disconnects. Same pinned certificate and session as every call. */
+    fun appFile(origin: String, app: String): HttpURLConnection = request(origin, "/api/v1/apps/" + part(app) + "/apk", "GET", emptyMap(), null, setOf(200))
+
     private fun getJson(origin: String, path: String): JSONObject {
         val connection = request(origin, path, "GET", mapOf("Accept" to "application/json"), null, setOf(200))
         return try { JSONObject(BoundedRead.text(connection.inputStream)) } finally { connection.disconnect() }

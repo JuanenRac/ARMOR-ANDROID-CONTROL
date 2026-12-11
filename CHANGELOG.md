@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Updates from your own server, without GitHub:** when the app connects and the server holds a newer version of it, it says so; it downloads and installs only when you press the button, and only a file with the announced SHA-256, a higher version code and the same signing certificate as the installed app. With the watch alerts on, a newer watch app held by the server can be passed to the Wear OS watch, which checks it again and installs it when you press there. The updates from GitHub stay as they were. The server has this switched off until an administrator turns it on. Not tried on a phone or a watch. iPhone apps cannot be updated this way: the system does not allow it.
+
 - **More of what the solar node reads is shown:** the chemistry and nominal voltage of a battery port, with its cells judged by that port's own limits instead of those of LFP; the console port, date of manufacture and own clock of a module; a maker written in the node's settings; which way the power flows at the grid and each phase of a three-phase inverter. In the eight languages.
 
 ## [0.8.1.5] - Safer lock screen notices and the new fields of the solar system

@@ -1878,5 +1878,14 @@
  "Módulos de 24 V y 48 V juntos": "Modules de 24 V et 48 V ensemble",
  "Mezcla de módulos": "Mélange de modules",
  "Ignorar los toques si otra aplicación tapa la pantalla": "Ignorer les appuis quand une autre application couvre l'écran",
- "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "Activé par défaut. Empêche une autre application de dessiner par-dessus et de vous faire appuyer sans le voir. Désactivez-le seulement si un filtre d'écran bloque vos boutons."
+ "Activado por defecto. Evita que otra aplicación dibuje encima y te haga pulsar sin verlo. Apágalo solo si un filtro de pantalla te bloquea los botones.": "Activé par défaut. Empêche une autre application de dessiner par-dessus et de vous faire appuyer sans le voir. Désactivez-le seulement si un filtre d'écran bloque vos boutons.",
+ "Desde tu servidor": "Depuis votre serveur",
+ "El servidor tiene una versión más nueva: %s": "Le serveur a une version plus récente : %s",
+ "No se pudo descargar la actualización del servidor.": "La mise à jour n'a pas pu être téléchargée depuis le serveur.",
+ "El archivo del servidor no pasó las comprobaciones: no se instala.": "Le fichier du serveur n'a pas passé les contrôles : il n'est pas installé.",
+ "Reloj: tiene la versión %s y el servidor la %s": "Montre : elle a la version %s et le serveur la %s",
+ "Enviando la actualización al reloj…": "Envoi de la mise à jour à la montre…",
+ "El reloj ya la tiene: pulsa Instalar en el reloj.": "La montre l'a reçue : appuyez sur Installer sur la montre.",
+ "No se pudo pasar la actualización al reloj.": "La mise à jour n'a pas pu être transmise à la montre.",
+ "Actualizar el reloj": "Mettre à jour la montre"
 }
