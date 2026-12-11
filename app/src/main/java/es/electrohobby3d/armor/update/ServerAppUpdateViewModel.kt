@@ -71,8 +71,8 @@ class ServerAppUpdateViewModel(application: Application) : AndroidViewModel(appl
             if (server != origin) return@launch
             val (phone, watch) = found
             mutableState.update { it.copy(phone = phone, watch = watch, noticeClosed = it.noticeClosed && it.phone == phone) }
-            // The watch is only spoken to while the person has the option of the watch on.
-            if (watch != null && WatchRelay.enabled(getApplication<Application>())) withContext(Dispatchers.IO) { updater.watches().forEach { updater.offer(it, watch) } }
+            // The watch is offered its newer app whether or not its alerts are on: updating it is not one of them.
+            if (watch != null) withContext(Dispatchers.IO) { updater.watches().forEach { updater.offer(it, watch) } }
         }
     }
 
