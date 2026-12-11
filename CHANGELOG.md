@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-- **The shared contracts in the app are current again:** the copies of the data classes, readers and ports now carry the messages that change the settings of a battery port of a solar node, so the checks against the shared contract pass.
+- **The shared contracts in the app are current again:** the copies of the data classes, readers and ports now carry the messages that change the settings of a battery port of a solar node, so the checks against the shared contract pass; the tables of alarm codes and of alarm facts are the ones of the shared contract again, with the alarm for a cut in the chain of a battery group.
 
 - **Updates from your own server, without GitHub:** when the app connects and the server holds a newer version of it, it says so; it downloads and installs only when you press the button, and only a file with the announced SHA-256, a higher version code and the same signing certificate as the installed app. A newer watch app held by the server can be passed to the Wear OS watch, whether or not the watch alerts are on,, which checks it again and installs it when you press there. The updates from GitHub stay as they were. The server has this switched off until an administrator turns it on. Not tried on a phone or a watch. iPhone apps cannot be updated this way: the system does not allow it.
 
