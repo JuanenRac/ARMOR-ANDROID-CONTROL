@@ -50,7 +50,15 @@ data class SolarInverterReading(
     val pvACalculated: Boolean = false,
     /** The required numbers the unit does not have (they are read as null: shown as —, never as 0). */
     val notReported: List<String> = emptyList(),
+    /** Which way the power flows at the grid (import, export, idle; "" when not told), the phases of a three-phase unit and whether the owner wrote the maker on the node. */
+    val gridDirection: String = "", val phases: List<SolarPhase> = emptyList(), val manufacturerConfigured: Boolean = false,
 )
+
+/** One phase of a three-phase inverter: only what it said of it. */
+data class SolarPhase(val number: Int, val voltageV: Double?, val currentA: Double?, val va: Double?)
+
+/** The voltages of a cell the node's port warns and alarms at. */
+data class PortCellLimits(val lowAlarmV: Double, val lowWarnV: Double, val highWarnV: Double, val highAlarmV: Double)
 
 /** The energy an inverter counts, in watt-hours: of its panels and of its load, today, this month, this year and in all. */
 data class EnergyCounters(
@@ -101,6 +109,8 @@ data class SolarModule(
     val sensors: List<TemperatureSensor> = emptyList(), val temperatureLowC: Double? = null, val temperatureHighC: Double? = null,
     /** What the shared rules tell from the model and the serial number; null when nothing. */
     val hardware: ModuleHardware? = null,
+    /** The node port whose console it answers on, the date it was made and the date and time of its own clock. */
+    val consolePort: Int? = null, val manufactureDate: String = "", val batteryTime: String = "", val manufacturerConfigured: Boolean = false,
 )
 
 /** A temperature sensor of a module: bms, cells (label 1-5...), mos, ambient or probe, its reading and the battery's own word for it. */
@@ -132,6 +142,8 @@ data class SolarBatteryReading(
     val absent: List<Int> = emptyList(), val modulesAbsent: Int = 0,
     /** What the shared rules say is wrong with the mix of modules (cells_mismatch, family_mismatch, master_older, voltage_mismatch). */
     val mixNotes: List<String> = emptyList(),
+    /** The chemistry of the node's port (lfp, lto, li-ion; "" when it is the usual one and not told), its nominal voltage and its cell limits. */
+    val chemistry: String = "", val nominalV: Int? = null, val cellLimits: PortCellLimits? = null, val manufacturerConfigured: Boolean = false,
 ) {
     /** Watts at the battery: positive while charging. */
     val powerW: Double? get() = if (voltageV != null && currentA != null) voltageV * currentA else null
@@ -261,6 +273,9 @@ object SolarParser {
         reportedMode = r.optStr("reported_mode").takeIf { it in setOf("bypass", "charging", "hybrid", "eco", "battery_test") } ?: "",
         outA = r.number("out_a"), gridA = r.number("grid_a"), gridW = r.number("grid_w"), batteryW = r.number("battery_w"),
         pv3V = r.number("pv3_v"), pv3A = r.number("pv3_a"), pv3W = r.number("pv3_w"), pvACalculated = r.optStr("pv_a_source") == "calculated", notReported = notReported,
+        gridDirection = r.optStr("grid_direction").takeIf { it in setOf("import", "export", "idle") } ?: "",
+        phases = r.optJSONArray("phases").objects().map { SolarPhase(it.optInt("n"), it.number("voltage_v"), it.number("current_a"), it.number("va")) }.filter { it.number in 1..3 },
+        manufacturerConfigured = r.optStr("manufacturer_source") == "configured",
     )
 
     private fun energy(r: JSONObject): EnergyCounters? {
@@ -296,6 +311,8 @@ object SolarParser {
             if (c == null || s.optStr("kind") !in setOf("bms", "cells", "mos", "ambient", "probe")) null else TemperatureSensor(s.optStr("kind"), s.optStr("label"), c, s.optStr("state"))
         },
         temperatureLowC = m.number("temperature_low_c"), temperatureHighC = m.number("temperature_high_c"),
+        consolePort = m.whole("console_port")?.takeIf { it in 1..10 }, manufactureDate = m.optStr("manufacture_date"), batteryTime = m.optStr("battery_time"),
+        manufacturerConfigured = m.optStr("manufacturer_source") == "configured",
         hardware = m.optJSONObject("hardware")?.let { h -> ModuleHardware(h.whole("year"), h.optStr("plant"), h.optStr("revision"), h.optStr("board"), h.optStr("part"), h.whole("cells_series")) },
     )
 
@@ -312,6 +329,12 @@ object SolarParser {
             stackSays = stackSays(r.optJSONObject("bms_system")),
             details = SolarDetail.battery(r), absent = SolarDetail.absent(r), modulesAbsent = r.optInt("modules_absent"),
             mixNotes = r.optJSONArray("mix_notes").strings().filter { it in setOf("cells_mismatch", "family_mismatch", "master_older", "voltage_mismatch") },
+            chemistry = r.optStr("chemistry").takeIf { it in setOf("lfp", "lto", "li-ion") } ?: "", nominalV = r.whole("nominal_v"),
+            cellLimits = r.optJSONObject("cell_limits")?.let { l ->
+                val v = listOf("low_alarm_v", "low_warn_v", "high_warn_v", "high_alarm_v").map { l.number(it) }
+                if (v.any { it == null } || v[3]!! <= v[0]!!) null else PortCellLimits(v[0]!!, v[1]!!, v[2]!!, v[3]!!)
+            },
+            manufacturerConfigured = r.optStr("manufacturer_source") == "configured",
         )
     }
 }

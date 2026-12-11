@@ -123,8 +123,11 @@ object SolarCells {
 
     /** The whole bank: its worst module, a fault when the battery itself says a protection is acting, and the extremes of all its cells. */
     fun bank(deviceModel: String, reading: SolarBatteryReading, settings: SolarViewSettings): BankView {
+        // the limits of the node's port (LTO, Li-ion or the owner's own) judge the cells whatever the make of the battery
+        val own = reading.cellLimits
+        val judged = if (own == null) settings else settings.copy(cell = CellLimits(own.lowAlarmV, own.highAlarmV, own.lowWarnV, own.highWarnV, own.lowAlarmV, own.highAlarmV))
         val modules = reading.stack.map { item ->
-            val view = module(item, isLfp(deviceModel, item.model.ifBlank { reading.model }), settings)
+            val view = module(item, own != null || isLfp(deviceModel, item.model.ifBlank { reading.model }), judged)
             if (sheetUnanswered(item, reading.stack)) view.copy(trouble = view.trouble.copy(noSheet = true)) else view
         }
         val level = if (reading.alarm) CellLevel.FAULT else modules.maxOfOrNull { it.level } ?: CellLevel.OK

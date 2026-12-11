@@ -224,12 +224,14 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
                 }
                 Column(horizontalAlignment = Alignment.End) { Marks(device) }
             }
-            if (r.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(r.manufacturer, r.manufacturerDeduced))
+            if (r.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(r.manufacturer, r.manufacturerDeduced, r.manufacturerConfigured))
             val ac = SolarSupply.hasAcSide(r)
             Line(tr("La casa se alimenta de"), SolarSupply.text(SolarSupply.house(r, device.stale)))
             Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
             if (r.reportedMode.isNotBlank()) Line(tr("Modo que informa"), SolarText.reportedMode(r.reportedMode))
             Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.amps(r.gridA)} · ${SolarText.watts(r.gridW)} · ${SolarText.hertz(r.gridHz)}" else "—")
+            if (r.gridDirection.isNotBlank()) Line(tr("Sentido de la red"), gridDirectionText(r.gridDirection))
+            r.phases.forEach { phase -> Line(trf("Fase %s", phase.number), "${SolarText.volts(phase.voltageV)} · ${SolarText.amps(phase.currentA)}${phase.va?.let { " · ${it.toInt()} VA" } ?: ""}") }
             Line(tr("Salida AC"), if (ac) "${SolarText.volts(r.outV)} · ${SolarText.amps(r.outA)} · ${SolarText.hertz(r.outHz)}" else "—")
             Line(tr("Consumo"), "${SolarText.watts(r.outW)} · ${SolarText.percent(r.loadPercent)}")
             SolarSupply.pvFields(r).forEach { field ->
@@ -283,7 +285,7 @@ private fun BatteryCard(device: SolarDevice, r: SolarBatteryReading, settings: S
                 Column(Modifier.weight(1f)) {
                     Text(device.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOf(SolarText.batteryState(r.state), (SolarText.model(device.model).ifBlank { r.model }), makerText(r.manufacturer, r.manufacturerDeduced)).filter { it.isNotBlank() }.joinToString(" · "),
+                        listOf(SolarText.batteryState(r.state), (SolarText.model(device.model).ifBlank { r.model }), makerText(r.manufacturer, r.manufacturerDeduced, r.manufacturerConfigured), chemistryText(r)).filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted,
                     )
                 }
@@ -415,7 +417,10 @@ private fun ModuleSection(device: SolarDevice, view: ModuleView, settings: Solar
         }
         if (details) {
             if (module.model.isNotBlank()) Line(tr("Modelo"), module.model)
-            if (module.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(module.manufacturer, module.manufacturerDeduced))
+            if (module.manufacturer.isNotBlank()) Line(tr("Fabricante"), makerText(module.manufacturer, module.manufacturerDeduced, module.manufacturerConfigured))
+            module.consolePort?.let { Line(tr("Puerto de consola del nodo"), it.toString()) }
+            if (module.manufactureDate.isNotBlank()) Line(tr("Fecha de fabricación"), module.manufactureDate)
+            if (module.batteryTime.isNotBlank()) Line(tr("Reloj de la batería"), module.batteryTime)
             if (module.serial.isNotBlank()) Line(tr("Número de serie"), module.serial)
             when (module.chip) {
                 // the chip by its name, not the word of the message
@@ -464,7 +469,15 @@ private fun SilencedList(silenced: List<es.electrohobby3d.armor.model.SilencedBa
 }
 
 /** "Pylon" or "Daly (deducido)"; "" when the maker is not known. */
-private fun makerText(maker: String, deduced: Boolean): String = if (maker.isBlank()) "" else if (deduced) "$maker (${tr("deducido")})" else maker
+private fun makerText(maker: String, deduced: Boolean, configured: Boolean): String =
+    if (maker.isBlank()) "" else if (deduced) "$maker (${tr("deducido")})" else if (configured) "$maker (${tr("puesto en el nodo")})" else maker
+
+private fun chemistryText(r: es.electrohobby3d.armor.model.SolarBatteryReading): String {
+    val name = when (r.chemistry) { "lfp" -> "LiFePO4"; "lto" -> "LTO"; "li-ion" -> "Li-ion"; else -> return "" }
+    return listOfNotNull(name, r.nominalV?.let { "$it V" }, r.cellLimits?.let { String.format(java.util.Locale.US, "%.2f – %.2f V", it.lowAlarmV, it.highAlarmV) }).joinToString(" · ")
+}
+
+private fun gridDirectionText(direction: String): String = when (direction) { "import" -> tr("Tomando de la red"); "export" -> tr("Entregando a la red"); else -> tr("En reposo") }
 
 /** One entry of a battery's own event log, as the console prints it: the numbers and the mnemonics are shown unchanged. */
 @Composable

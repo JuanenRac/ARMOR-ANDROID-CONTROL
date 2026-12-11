@@ -59,6 +59,13 @@ data class SolarInverterUnits(
     val charging_a: Double? = null
 )
 
+data class SolarInverterPhases(
+    val n: Long,
+    val voltage_v: Double? = null,
+    val current_a: Double? = null,
+    val va: Double? = null
+)
+
 data class SolarInverterRatings(
     val grid_rating_v: Double? = null,
     val out_rating_v: Double? = null,
@@ -167,6 +174,7 @@ data class SolarInverter(
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
     val firmware: String? = null,
+    val phases: List<SolarInverterPhases>? = null,
     val pv_energy_total_wh: Double? = null,
     val ratings: SolarInverterRatings? = null,
     val energy: SolarInverterEnergy? = null,
@@ -258,6 +266,9 @@ data class SolarModule(
     val chip: String? = null,
     val console_port: Long? = null,
     val hardware: SolarModuleHardware? = null,
+    val manufacture_date: String? = null,
+    val battery_time: String? = null,
+    val cells_capacity_mah: List<Long>? = null,
     val specification: String? = null,
     val boot_version: String? = null,
     val comm_version: String? = null,
@@ -265,6 +276,13 @@ data class SolarModule(
     val board_version: String? = null,
     val main_soft_version: String? = null,
     val soft_version: String? = null
+)
+
+data class SolarBatteryCellLimits(
+    val low_alarm_v: Double,
+    val low_warn_v: Double,
+    val high_warn_v: Double,
+    val high_alarm_v: Double
 )
 
 data class SolarBatteryBmsSystem(
@@ -303,6 +321,9 @@ data class SolarBattery(
     val stack: List<SolarModule>,
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
+    val chemistry: String? = null,
+    val nominal_v: Long? = null,
+    val cell_limits: SolarBatteryCellLimits? = null,
     val mix_notes: List<String>? = null,
     val model: String? = null,
     val capacity_ah: Double? = null,
