@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1.6] - Battery maintenance mode on the phone, notices to the watch and updates from your own server
+
 - **The contract copies in the app carry the move of a battery, the conflict of serials and the reserved key:** the data classes and readers now have the cases `move_out` and `move_in` with `link_session_id`, the outcomes `moved_out` and `moved_in`, the question `serial_conflict`, the `synthetic` flag of a key made up by the owner (prefix `SYN-`), and the table of phases used by the tests is the shared one.
 
 - **The watch is told of every event of the battery service mode:** while the option of the watch is on, the phone follows the sessions of the mode (in the background watch and whenever the screen reads them) and sends the watch an alert for each event, written in the language of the person and never asking for a confirmation: a session opened, closed or cancelled, a question of the node waiting for an answer, a new battery to register, a serial, count or voltage that does not match, the time over, a group that stops reading because of the maintenance, an order that was refused, and the alarm for a cut in the chain of a group, which is the strongest. Each one has an id that starts with `svc-`, which is how the watch raises its notification (soft for every event, stronger for the questions and the time over, the strongest for the cut); nothing in the shared message contract changed. Switching the option off and on again does not tell what changed in between.
