@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The voice keeps hidden text to itself:** with the text of the notices hidden on the lock screen, the voice of the alarms says only that there is a new notice, in the language of the app.
+- **Every inverter at a glance:** the Solar screen opens with each inverter's mode, the finer mode it reports, its AC output and the voltage and current of each panel field, and bypass is highlighted wherever the reported mode is shown. Display only.
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 ## [0.8.1.6] - Battery maintenance mode on the phone, notices to the watch and updates from your own server

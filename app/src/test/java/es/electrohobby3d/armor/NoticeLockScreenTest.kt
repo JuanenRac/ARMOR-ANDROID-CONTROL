@@ -17,5 +17,7 @@ class NoticeLockScreenTest {
     @Test fun `a public version with no text is attached only when hiding`() {
         assertTrue(NoticeLockScreen.needsPublicVersion(true))
         assertFalse(NoticeLockScreen.needsPublicVersion(false))
+        assertEquals("New notice", NoticeLockScreen.spoken(true, "Smoke", "Kitchen", "New notice"))
+        assertEquals("Smoke. Kitchen", NoticeLockScreen.spoken(false, "Smoke", "Kitchen", "New notice"))
     }
 }

@@ -77,6 +77,7 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
         }
         if (data.isEmpty) item { EmptySolar() }
         if (data.devices.isNotEmpty()) item { TotalsPanel(data.totals) }
+        if (data.devices.any { it.inverter != null }) item(key = "inverter-summary") { InverterSummary(data.devices) }
         if (energy != null) item(key = "energy-accounting") { EnergyAccountingSection(energy) }
         if (topology != null) item(key = "energy-topology") { EnergyTopologySection(topology) }
         val silenced = extras?.silenced.orEmpty()
@@ -158,6 +159,32 @@ private fun TotalsPanel(totals: SolarTotals) {
     }
 }
 
+/** Every inverter at a glance: the mode it reports, its output and each panel field. Display only. */
+@Composable
+private fun InverterSummary(devices: List<SolarDevice>) {
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            devices.forEach { device ->
+                val r = device.inverter ?: return@forEach
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(device.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(SolarText.mode(r.mode), style = MaterialTheme.typography.bodySmall, color = if (r.mode == "fault") ArmorColors.Alert else ArmorColors.Muted)
+                    Marks(device)
+                }
+                if (r.reportedMode.isNotBlank()) ReportedModeLine(r.reportedMode)
+                Line(tr("Salida AC"), if (SolarSupply.hasAcSide(r)) "${SolarText.volts(r.outV)} · ${SolarText.amps(r.outA)} · ${SolarText.hertz(r.outHz)}" else "—")
+                SolarSupply.pvFields(r).forEach { field -> Line(trf("Campo FV %s", field.field), "${SolarText.volts(field.volts)} · ${SolarText.amps(field.amps)}") }
+            }
+        }
+    }
+}
+
+/** The finer mode the inverter reports; bypass stands out. */
+@Composable
+private fun ReportedModeLine(mode: String) {
+    Line(tr("Modo que informa"), SolarText.reportedMode(mode), if (mode == "bypass") ArmorColors.Amber else ArmorColors.Text)
+}
+
 @Composable
 private fun BankSummary(level: CellLevel, modules: Int, faults: Int, warnings: Int, settings: SolarViewSettings) {
     Panel(Modifier.fillMaxWidth(), tint = if (level == CellLevel.OK) null else levelColor(level)) {
@@ -228,7 +255,7 @@ private fun InverterCard(device: SolarDevice, r: SolarInverterReading, history: 
             val ac = SolarSupply.hasAcSide(r)
             Line(tr("La casa se alimenta de"), SolarSupply.text(SolarSupply.house(r, device.stale)))
             Line(tr("Prioridad de la fuente de salida"), SolarDetail.choice(r.outputPriority.ifEmpty { null }) ?: "—")
-            if (r.reportedMode.isNotBlank()) Line(tr("Modo que informa"), SolarText.reportedMode(r.reportedMode))
+            if (r.reportedMode.isNotBlank()) ReportedModeLine(r.reportedMode)
             Line(tr("Entrada de red"), if (ac) "${SolarText.volts(r.gridV)} · ${SolarText.amps(r.gridA)} · ${SolarText.watts(r.gridW)} · ${SolarText.hertz(r.gridHz)}" else "—")
             if (r.gridDirection.isNotBlank()) Line(tr("Sentido de la red"), gridDirectionText(r.gridDirection))
             r.phases.forEach { phase -> Line(trf("Fase %s", phase.number), "${SolarText.volts(phase.voltageV)} · ${SolarText.amps(phase.currentA)}${phase.va?.let { " · ${it.toInt()} VA" } ?: ""}") }
