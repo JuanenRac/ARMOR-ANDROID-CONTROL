@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 ## [0.8.1.6] - Battery maintenance mode on the phone, notices to the watch and updates from your own server
 
 - **The contract copies in the app carry the move of a battery, the conflict of serials and the reserved key:** the data classes and readers now have the cases `move_out` and `move_in` with `link_session_id`, the outcomes `moved_out` and `moved_in`, the question `serial_conflict`, the `synthetic` flag of a key made up by the owner (prefix `SYN-`), and the table of phases used by the tests is the shared one.
