@@ -172,6 +172,10 @@ interface ArmorApi {
     fun nodePanelTicket(origin: String, nodeId: String): es.electrohobby3d.armor.OpenedPanel?
     /** Tells the server only the word "home" or "away" for the signed-in person (PUT /api/v1/presence/me, behind the option presence.by_user). The position of the phone is never sent. */
     fun setPresence(origin: String, state: String)
+    /** The minimum notice level of the signed-in person (GET /api/v1/notices/me). */
+    fun noticeLevels(origin: String): es.electrohobby3d.armor.NoticeLevels = throw UnsupportedOperationException()
+    /** Chooses it (PUT /api/v1/notices/me); null goes back to the one of the server. */
+    fun setNoticeLevel(origin: String, level: Int?): es.electrohobby3d.armor.NoticeLevels = throw UnsupportedOperationException()
     /** The still picture of a camera right now (GET /api/v1/cameras/{id}/snapshot, an operator): the bytes of a JPEG, read up to [limit]; a bigger one fails like a lost connection. */
     fun cameraStill(origin: String, cameraId: String, limit: Int = 1_500_000): ByteArray
     /** Whether this install has the voice gateway, so written and spoken commands work. */

@@ -154,6 +154,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     var restoring by rememberSaveable { mutableStateOf(true) }   // trying the session kept from last time, before the sign-in is shown
     var nodeSetup by rememberSaveable { mutableStateOf(false) }   // configuring a field node over Bluetooth, with or without a server
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val noticeLevels by viewModel.noticeLevels.collectAsStateWithLifecycle()
     val voiceState by viewModel.voice.collectAsStateWithLifecycle()
     val spokenState by viewModel.spoken.collectAsStateWithLifecycle()
     val securityState by viewModel.security.collectAsStateWithLifecycle()
@@ -710,6 +711,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                             TrustPins.schemeMemory()?.forget(runCatching { URI(endpoint.origin).host }.getOrNull().orEmpty())
                                             origin = endpoint.origin; preferences.edit().putString("origin", endpoint.origin).apply(); viewModel.refresh(endpoint.origin) } },
                                         watching = watching, onWatching = { on -> watching = on; setWatching(context, preferences, on) { notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) } },
+                                        noticeLevels = noticeLevels, onLoadNoticeLevels = { viewModel.loadNoticeLevels(currentOrigin, context.applicationContext) }, onNoticeLevel = { level -> viewModel.setNoticeLevel(currentOrigin, context.applicationContext, level) },
                                     )
                                 }
                                 MoreTab.Updates -> SubScreen(Icons.Filled.SystemUpdate, tr("Actualizaciones"), onBack = { moreTab = null }) {

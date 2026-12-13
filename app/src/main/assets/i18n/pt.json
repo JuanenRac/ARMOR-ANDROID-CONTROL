@@ -2067,5 +2067,10 @@
  "Salieron de un grupo y ninguno las ha recibido. La segunda sesión las pone en el destino; el libro las sigue por su serie.": "Saíram de um grupo e nenhum as recebeu. A segunda sessão coloca-as no destino; o livro segue-as pela série.",
  "Grupo de destino": "Grupo de destino",
  "Dirección en el bus (la de la pegatina del hueco)": "Endereço no barramento (o da etiqueta do compartimento)",
- "Leer el QR de la batería": "Ler o QR da bateria"
+ "Leer el QR de la batería": "Ler o QR da bateria",
+"%s avisos de %s equipos: %s": "%s avisos de %s equipamentos: %s",
+"Nivel mínimo de aviso": "Nível mínimo de aviso",
+"Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "Cada alarme tem um nível de 1 a 10 (10 é o mais grave). Este telemóvel só avisa a partir do nível escolhido; os críticos e o pânico avisam sempre.",
+"El del servidor (%s)": "O do servidor (%s)",
+"No se pudo guardar el nivel de aviso.": "Não foi possível guardar o nível de aviso."
 }

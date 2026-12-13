@@ -24,6 +24,13 @@ data class ArmorEvent(
     val field: String? = null,
     /** A raised alarm the server says must not be announced ("known", "silenced"). */
     val quiet: String? = null,
+    /** The notice level, 1 to 10 (10 the most serious); null from a server without notice levels. */
+    val level: Int? = null,
+    /** Why the server did not tell it at once: "level", "muted" or "grouped". */
+    val held: String? = null,
+    /** A summary of repeated alarms: how many, and from how many places. */
+    val count: Int? = null,
+    val devices: Int? = null,
 )
 
 /** Reachability of a camera as seen by the server's watchdog: "unknown", "online" or "offline". */
@@ -47,10 +54,12 @@ object EventParser {
         }
         if (type != "mode" && subject.isBlank()) return null
         fun text(key: String): String? = if (json.isNull(key) || !json.has(key)) null else json.opt(key)?.toString()?.ifBlank { null }
+        fun number(key: String): Int? = if (json.isNull(key) || !json.has(key)) null else json.optInt(key, 0).takeIf { it > 0 }
         return when (type) {
             "alarm" -> ArmorEvent(
                 id = id, at = json.optStr("at"), type = type, subject = subject, from = null, to = text("state"), targets = null, mode = null,
                 severity = text("severity"), code = text("code"), sourceType = text("source_type"), quiet = text("quiet"),
+                level = number("level"), held = text("held"), count = number("count"), devices = number("devices"),
             )
             "device" -> ArmorEvent(
                 id = id, at = json.optStr("at"), type = type, subject = subject, from = text("from"), to = text("to"), targets = null, mode = null,
@@ -60,7 +69,7 @@ object EventParser {
                 id = id, at = json.optStr("at"), type = type, subject = subject,
                 from = text("from"), to = text("to"),
                 targets = if (json.has("targets")) json.optInt("targets") else null,
-                mode = text("mode"),
+                mode = text("mode"), quiet = text("quiet"), level = number("level"), held = text("held"),
             )
         }
     }

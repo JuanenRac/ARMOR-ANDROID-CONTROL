@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Notice levels (1 to 10):** Settings lets each person choose the minimum level this phone is told about, or follow the server's; events under it stay in the history without a notification, repeated alarms arrive as one summary with their counts, and critical alarms and the panic button always notify. Needs a server with notice levels.
 - **The voice keeps hidden text to itself:** with the text of the notices hidden on the lock screen, the voice of the alarms says only that there is a new notice, in the language of the app.
 - **Every inverter at a glance:** the Solar screen opens with each inverter's mode, the finer mode it reports, its AC output and the voltage and current of each panel field, and bypass is highlighted wherever the reported mode is shown. Display only.
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.

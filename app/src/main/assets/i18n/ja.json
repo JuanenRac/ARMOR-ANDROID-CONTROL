@@ -2067,5 +2067,10 @@
  "Salieron de un grupo y ninguno las ha recibido. La segunda sesión las pone en el destino; el libro las sigue por su serie.": "グループから取り外され、どこにも受け入れられていません。2つ目のセッションで移動先に入れ、台帳がシリアルで追跡します。",
  "Grupo de destino": "移動先のグループ",
  "Dirección en el bus (la de la pegatina del hueco)": "バス上のアドレス（スロットのステッカーのもの）",
- "Leer el QR de la batería": "バッテリーのQRを読み取る"
+ "Leer el QR de la batería": "バッテリーのQRを読み取る",
+"%s avisos de %s equipos: %s": "%2$s 台の機器から %1$s 件: %3$s",
+"Nivel mínimo de aviso": "通知の最低レベル",
+"Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "すべてのアラームには 1 から 10 のレベルがあります（10 が最も重大）。このスマートフォンは選んだレベル以上だけを通知します。重大アラームとパニックは常に通知します。",
+"El del servidor (%s)": "サーバーと同じ（%s）",
+"No se pudo guardar el nivel de aviso.": "通知レベルを保存できませんでした。"
 }

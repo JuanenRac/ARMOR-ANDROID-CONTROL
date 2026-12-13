@@ -111,6 +111,8 @@ data class MonitorUiState(
 class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val weatherClient: WeatherApiClient = WeatherApiClient()) : ViewModel() {
     private val _state = MutableStateFlow(MonitorUiState())
     val state: StateFlow<MonitorUiState> = _state.asStateFlow()
+    private val _noticeLevels = MutableStateFlow<NoticeLevels?>(null)
+    val noticeLevels: StateFlow<NoticeLevels?> = _noticeLevels.asStateFlow()
 
     private val _voice = MutableStateFlow(VoiceUiState())
     /** The conversation of the Assistant screen (written and spoken commands). */
@@ -485,6 +487,19 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     /** Forgets a node the server still lists although it was taken away, and reads the health of the nodes again. */
     fun forgetNode(origin: String, id: String) = mutating(origin, tr("Nodo olvidado")) { client.forgetNode(origin, id); pollNodeHealth(origin) }
 
+    /** The notice levels of the signed-in person, for the settings; null when the server has none. */
+    fun loadNoticeLevels(origin: String, app: Context) { viewModelScope.launch {
+        val levels = runCatching { withContext(Dispatchers.IO) { client.noticeLevels(origin) } }.getOrNull()
+        if (levels != null) NoticeLevelStore.keep(app, origin, levels.effective)
+        _noticeLevels.value = levels
+    } }
+    /** Chooses the minimum of this person's phones (null: the one of the server). A viewer may too: it is their own phone. */
+    fun setNoticeLevel(origin: String, app: Context, level: Int?) { viewModelScope.launch {
+        runCatching { withContext(Dispatchers.IO) { client.setNoticeLevel(origin, level) } }
+            .onSuccess { NoticeLevelStore.keep(app, origin, it.effective); _noticeLevels.value = it }
+            .onFailure { _state.update { state -> state.copy(message = tr("No se pudo guardar el nivel de aviso.")) } }
+    } }
+
     /** Looks for a place by name (Open-Meteo's geocoding); empty for fewer than two characters. */
     fun searchPlaces(query: String) {
         val ticket = ++placeTicket
@@ -839,7 +854,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             val health = client.cameraStatus(origin).associate { it.id to it.status }
             val tracker = AlarmNotifier.tracker(app)
             val news = freshEvents(tracker.last(origin), window, { after -> client.history(origin, limit = 200, after = after) })
-            tracker.claim(origin, news, status.mode == "armed").forEach { AlarmNotifier.post(app, it) }
+            tracker.claim(origin, news, status.mode == "armed", NoticeLevelStore.current(app, client, origin)).forEach { AlarmNotifier.post(app, it) }
             // An older server has neither: keep what was there rather than failing the whole pass.
             val alarms = runCatching { client.alarms(origin) }.getOrNull()
             val devices = runCatching { client.devices(origin) }.getOrNull()

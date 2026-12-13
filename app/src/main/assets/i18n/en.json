@@ -2067,5 +2067,10 @@
  "Salieron de un grupo y ninguno las ha recibido. La segunda sesión las pone en el destino; el libro las sigue por su serie.": "They left a group and none has taken them in. The second session puts them in the destination; the book follows them by serial.",
  "Grupo de destino": "Destination group",
  "Dirección en el bus (la de la pegatina del hueco)": "Address on the bus (the one on the slot's sticker)",
- "Leer el QR de la batería": "Read the battery's QR"
+ "Leer el QR de la batería": "Read the battery's QR",
+"%s avisos de %s equipos: %s": "%s notices from %s devices: %s",
+"Nivel mínimo de aviso": "Minimum notice level",
+"Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "Every alarm has a level from 1 to 10 (10 is the most serious). This phone only tells you from the level you choose; critical alarms and panic always do.",
+"El del servidor (%s)": "Same as the server (%s)",
+"No se pudo guardar el nivel de aviso.": "The notice level could not be saved."
 }

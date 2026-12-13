@@ -444,6 +444,11 @@ class ArmorApiClient : ArmorApi {
         sendJson(origin, "/api/v1/presence/me", "PUT", JSONObject().put("state", state), setOf(200))
     }
 
+    override fun noticeLevels(origin: String): es.electrohobby3d.armor.NoticeLevels =
+        es.electrohobby3d.armor.NoticeLevels.parse(getJson(origin, "/api/v1/notices/me"))
+    override fun setNoticeLevel(origin: String, level: Int?): es.electrohobby3d.armor.NoticeLevels =
+        es.electrohobby3d.armor.NoticeLevels.parse(sendJson(origin, "/api/v1/notices/me", "PUT", JSONObject().put("min_level", level ?: JSONObject.NULL), setOf(200)))
+
     /** The still picture of a camera right now, as the bytes the server gives (nothing is saved on the server). */
     override fun cameraStill(origin: String, cameraId: String, limit: Int): ByteArray {
         val connection = request(origin, "/api/v1/cameras/${part(cameraId)}/snapshot", "GET", mapOf("Accept" to "image/jpeg"), null, setOf(200))

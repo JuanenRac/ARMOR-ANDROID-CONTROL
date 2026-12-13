@@ -2067,5 +2067,10 @@
  "Salieron de un grupo y ninguno las ha recibido. La segunda sesión las pone en el destino; el libro las sigue por su serie.": "它们已离开某个组，尚无组接收。第二个会话将其放入目标组；台账按序列号跟踪。",
  "Grupo de destino": "目标组",
  "Dirección en el bus (la de la pegatina del hueco)": "总线地址（槽位标签上的地址）",
- "Leer el QR de la batería": "扫描电池的二维码"
+ "Leer el QR de la batería": "扫描电池的二维码",
+"%s avisos de %s equipos: %s": "来自 %2$s 台设备的 %1$s 条通知：%3$s",
+"Nivel mínimo de aviso": "通知最低级别",
+"Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "每条告警都有 1 到 10 的级别（10 最严重）。本机只从所选级别开始通知；严重告警和紧急求助始终通知。",
+"El del servidor (%s)": "与服务器相同（%s）",
+"No se pudo guardar el nivel de aviso.": "无法保存通知级别。"
 }

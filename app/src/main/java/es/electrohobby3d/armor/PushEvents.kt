@@ -27,6 +27,7 @@ object PushEvents {
         return ArmorEvent(
             id = id, at = data["at"].orEmpty(), type = type, subject = subject, from = text("from"), to = text("to"), targets = data["targets"]?.toIntOrNull(), mode = text("mode"),
             severity = text("severity"), code = text("code"), sourceType = text("source_type"), field = text("field"),
+            level = data["level"]?.toIntOrNull(), count = data["count"]?.toIntOrNull(), devices = data["devices"]?.toIntOrNull(),
         )
     }
 

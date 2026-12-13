@@ -2067,5 +2067,10 @@
  "Salieron de un grupo y ninguno las ha recibido. La segunda sesión las pone en el destino; el libro las sigue por su serie.": "Sie haben eine Gruppe verlassen und keine hat sie aufgenommen. Die zweite Sitzung setzt sie ins Ziel; das Buch verfolgt sie anhand der Seriennummer.",
  "Grupo de destino": "Zielgruppe",
  "Dirección en el bus (la de la pegatina del hueco)": "Adresse am Bus (die auf dem Aufkleber des Platzes)",
- "Leer el QR de la batería": "QR der Batterie lesen"
+ "Leer el QR de la batería": "QR der Batterie lesen",
+"%s avisos de %s equipos: %s": "%s Meldungen von %s Geräten: %s",
+"Nivel mínimo de aviso": "Mindeststufe der Meldungen",
+"Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "Jeder Alarm hat eine Stufe von 1 bis 10 (10 ist am schwersten). Dieses Telefon meldet erst ab der gewählten Stufe; kritische Alarme und Panik immer.",
+"El del servidor (%s)": "Wie der Server (%s)",
+"No se pudo guardar el nivel de aviso.": "Die Meldestufe konnte nicht gespeichert werden."
 }

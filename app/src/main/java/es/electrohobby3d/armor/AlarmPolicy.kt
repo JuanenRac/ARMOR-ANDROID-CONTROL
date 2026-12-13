@@ -21,6 +21,21 @@ object AlarmPolicy {
     /** The alarm is a discreet battery notice: the server keeps it to a mark, unless it is a fault of the electronics. */
     fun isDiscreet(quiet: String?, code: String?): Boolean = quiet != null && !isElectronicsFault(code)
 
+    /** Told whatever the minimum: a critical alarm and the panic button. */
+    private fun alwaysTold(event: ArmorEvent): Boolean = event.severity == "critical" || event.code == "panic"
+
+    /**
+     * Whether the notice level leaves the event out. A summary replaces the alarms held to be told together, a silenced device raises no notice and an event under [minLevel] (the
+     * minimum of this person) is not told. An event the server held only for its own minimum is told when this person asked for a lower one.
+     */
+    fun leftOut(event: ArmorEvent, minLevel: Int?): Boolean {
+        if (event.held == "muted" || event.held == "grouped") return true
+        val under = event.level != null && minLevel != null && event.level < minLevel && !alwaysTold(event)
+        if (under) return true
+        if (event.held == "level" && minLevel != null) return false
+        return isDiscreet(event.quiet, event.code)
+    }
+
     /**
      * The events worth a notification, oldest first: a node reaching HIGH, a camera that stops
      * answering, and (only while the system is armed) a node that goes offline or silent, because
@@ -29,19 +44,22 @@ object AlarmPolicy {
      * protecting itself, equipment that went silent: the server raises each once until it clears) or by an electrical node (a meter's alarm, the mains out of range, the grid lost, a node that went silent) or by the panel of an alarm node (sounding, a zone in tamper, locked out, gone quiet) or by a network node (the internet or the local network down, a device that was never seen, two machines for one address, a port that opened). Alarms of nodes and cameras are not announced a second
      * time: their own events above already were. Everything else stays in the history.
      */
-    fun notices(events: List<ArmorEvent>, armed: Boolean): List<AlarmNotice> = events.sortedBy { it.id }.mapNotNull { event ->
+    fun notices(events: List<ArmorEvent>, armed: Boolean, minLevel: Int? = null): List<AlarmNotice> = events.sortedBy { it.id }.mapNotNull { event ->
         when {
             isSilent(event.code) -> null   // the alarm of a duress PIN is never announced on a phone: whoever forced the person to disarm may be looking at it
-            AlarmPolicy.isDiscreet(event.quiet, event.code) -> null   // a battery problem told before, or silenced: it is in the history and on the screens, not announced again
+            leftOut(event, minLevel) -> null   // told before, silenced or under the minimum: it is in the history and on the screens, not announced
             event.type == "alert" && event.to == "high" -> AlarmNotice(event.id, tr("ALERTA ALTA"), trf("%s: %s objetivos", event.subject, event.targets ?: 0), kind = "alert")
             event.type == "camera" && event.to == "offline" -> AlarmNotice(event.id, tr("Cámara sin respuesta"), event.subject, kind = "camera")
             event.type == "node" && armed && event.to == "offline" -> AlarmNotice(event.id, tr("Nodo fuera de línea"), event.subject, kind = "node")
             event.type == "node" && armed && event.to == "stale" -> AlarmNotice(event.id, tr("Nodo en silencio"), event.subject, kind = "node")
             event.type == "alarm" && event.to == "raised" && (event.sourceType == "device" || event.sourceType == "solar" || event.sourceType == "electrical" || event.sourceType == "network" || event.sourceType == "alarm") ->
-                AlarmNotice(event.id, trf("ALARMA %s", DeviceText.severityLabel(event.severity ?: "warning")), "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject}", event.severity ?: "warning", NoticeKinds.ofAlarm(event.sourceType), code = event.code)
+                AlarmNotice(event.id, trf("ALARMA %s", DeviceText.severityLabel(event.severity ?: "warning")), if ((event.count ?: 1) > 1) summary(event) else "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject}", event.severity ?: "warning", NoticeKinds.ofAlarm(event.sourceType), code = event.code)
             else -> null
         }
     }
+
+    /** What a summary of repeated alarms says: how many, from how many places and about what. */
+    private fun summary(event: ArmorEvent): String = trf("%s avisos de %s equipos: %s", event.count ?: 1, event.devices ?: 1, DeviceText.alarmText(event.code.orEmpty()))
 
     private fun level(value: String?) = when (value) { "normal" -> "normal"; "review" -> tr("revisar"); "high" -> tr("ALTA"); else -> value.orEmpty() }
     private fun status(value: String?) = when (value) { "online" -> tr("en línea"); "offline" -> tr("fuera de línea"); "stale" -> tr("en silencio"); "unknown" -> tr("desconocido"); else -> value.orEmpty() }
@@ -57,7 +75,7 @@ object AlarmPolicy {
         "mode" -> if (event.mode == "armed") tr("Sistema ARMADO") else tr("Sistema DESARMADO")
         "alert" -> trf("%s: %s → %s (%s objetivos)", event.subject, level(event.from), level(event.to), event.targets ?: 0)
         "camera" -> "${event.subject}: ${status(event.from)} → ${status(event.to)}"
-        "alarm" -> "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject} · ${alarmState(event.to)}"
+        "alarm" -> if ((event.count ?: 1) > 1) summary(event) else "${DeviceText.alarmText(event.code.orEmpty())} · ${event.subject} · ${alarmState(event.to)}"
         "device" -> "${event.subject}: ${fieldLabel(event.field)} ${event.from?.let { value(it) + " → " }.orEmpty()}${value(event.to)}"
         else -> "${event.subject}: ${event.from?.let { status(it) + " → " }.orEmpty()}${status(event.to)}"
     }
@@ -77,15 +95,15 @@ class AlarmTracker(private val load: (String) -> Long, private val save: (String
      * opened after days, or a service that was asleep), and a server whose numbering started again (a new database, another machine at the same address) is read from its start.
      */
     @Synchronized
-    fun claim(origin: String, events: List<ArmorEvent>, armed: Boolean): List<AlarmNotice> {
+    fun claim(origin: String, events: List<ArmorEvent>, armed: Boolean, minLevel: Int? = null): List<AlarmNotice> {
         if (events.isEmpty()) return emptyList()
         val newest = events.maxOf { it.id }
         val last = load(origin)
         if (last < 0) { save(origin, newest); return emptyList() }
-        if (newest < last) { save(origin, newest); return once(origin, AlarmPolicy.notices(recent(events), armed)) }
+        if (newest < last) { save(origin, newest); return once(origin, AlarmPolicy.notices(recent(events), armed, minLevel)) }
         val fresh = events.filter { it.id > last }
         if (newest > last) save(origin, newest)
-        return once(origin, AlarmPolicy.notices(recent(fresh), armed))
+        return once(origin, AlarmPolicy.notices(recent(fresh), armed, minLevel))
     }
 
     /** What a push message already announced is not announced again by the watch, and the other way round. */

@@ -149,7 +149,7 @@ object AlarmNotifier {
         val window = client.history(origin, limit = 50)
         val events = freshEvents(tracker.last(origin), window, { after -> client.history(origin, limit = 200, after = after) })
         val armed = client.status(origin).mode == "armed"
-        val notices = tracker.claim(origin, events, armed)
+        val notices = tracker.claim(origin, events, armed, NoticeLevelStore.current(context, client, origin))
         notices.forEach { post(context, it) }
         // An event the push should have brought long ago and that only the watch found: the push cannot be trusted for a while, and the watch goes back to the fast pace.
         val health = WatchPace.health(context, origin)

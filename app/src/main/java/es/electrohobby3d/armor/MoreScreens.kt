@@ -274,6 +274,7 @@ private fun ReleaseNotesDialog(update: es.electrohobby3d.armor.update.AvailableU
 fun SettingsScreen(
     origin: String, authenticated: Boolean, onConnect: (String) -> Unit,
     watching: Boolean, onWatching: (Boolean) -> Unit,
+    noticeLevels: NoticeLevels? = null, onLoadNoticeLevels: () -> Unit = {}, onNoticeLevel: (Int?) -> Unit = {},
 ) {
     // What is typed here is a draft: the address the app talks to changes only when the person taps "Conectar" (it used to change with every key, restarting the polling against a half-typed address).
     var draft by rememberSaveable(origin) { mutableStateOf(origin) }
@@ -306,6 +307,7 @@ fun SettingsScreen(
         }
 
         WatchPaceSection()
+        if (authenticated) NoticeLevelSection(origin, noticeLevels, onLoadNoticeLevels, onNoticeLevel)
         NoticeSettingsSection()
         Panel(Modifier.fillMaxWidth()) {
             val languageContext = androidx.compose.ui.platform.LocalContext.current
@@ -350,6 +352,30 @@ private fun WatchPaceSection() {
                     val label = trf("%s s", choice)
                     if (choice == seconds) Button(onClick = {}, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(label) }
                     else OutlinedButton(onClick = { WatchPace.setSlowSeconds(context, choice); seconds = choice }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(label) }
+                }
+            }
+        }
+    }
+}
+
+/** The minimum notice level of this person's phones; hidden while the server has no notice levels. */
+@Composable
+private fun NoticeLevelSection(origin: String, levels: NoticeLevels?, onLoad: () -> Unit, onChoose: (Int?) -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(origin) { onLoad() }
+    if (levels == null) return
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Nivel mínimo de aviso"), fontWeight = FontWeight.SemiBold)
+            Text(tr("Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
+            val server = trf("El del servidor (%s)", levels.server)
+            if (levels.own == null) Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(server) }
+            else OutlinedButton(onClick = { onChoose(null) }, modifier = Modifier.fillMaxWidth()) { Text(server) }
+            (1..10).chunked(5).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { choice ->
+                        if (levels.own == choice) Button(onClick = {}, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)) { Text("$choice") }
+                        else OutlinedButton(onClick = { onChoose(choice) }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)) { Text("$choice") }
+                    }
                 }
             }
         }
