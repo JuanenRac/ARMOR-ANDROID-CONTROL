@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Figures of the repository structure refreshed.
+
 ## [0.8.1.7] - Notice levels per phone, quieter voice and every inverter at a glance
 
 - **Notice levels (1 to 10):** Settings lets each person choose the minimum level this phone is told about, or follow the server's; events under it stay in the history without a notification, repeated alarms arrive as one summary with their counts, and critical alarms and the panic button always notify. Needs a server with notice levels.
