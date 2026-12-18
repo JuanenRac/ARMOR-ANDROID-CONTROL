@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1.8] - HTTPS only by default, watch confirmations need the phone unlocked and battery make in watch warnings
+
 - The README in the eight languages states the current number of unit tests.
 - Figures of the repository structure refreshed.
 - **Plain HTTP is refused by default:** the normal build now talks only HTTPS (the system authorities, plus the pin of the installation paired with the QR code); the old behaviour is a bench build made with `-Parmor.cleartext=true`, which the emulator jobs use for their test server. Until the HTTPS profile of the installation is proven, an installation that is still plain HTTP needs that bench build.
