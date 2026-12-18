@@ -27,7 +27,15 @@ object ServiceWatch {
 
     fun isServiceAlert(alertId: String) = alertId.startsWith(ID_PREFIX)
 
-    private fun place(s: ServiceSession) = "${s.node}/${s.device}"
+    /** The make of a battery as it is read to the person: its id ("turbo-energy") with each word in capitals ("Turbo Energy"); null when it is not known. */
+    fun brandName(id: String?): String? {
+        val words = (id ?: "").trim().split(Regex("[-_\\s]+")).filter { it.isNotEmpty() }
+        if (words.isEmpty() || words.singleOrNull().equals("unknown", ignoreCase = true)) return null
+        return words.joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } }
+    }
+
+    /** The group, with the make of the battery of the session when the server says it ("solar-1/battery-1 (Pylontech)"): the wrist shows whose battery the warning is about. */
+    private fun place(s: ServiceSession) = "${s.node}/${s.device}" + (brandName(s.batteryBrand)?.let { " ($it)" } ?: "")
     private fun cut(text: String, max: Int) = text.trim().take(max)
 
     private fun event(kind: String, id: String, title: String, text: String, severity: String, ttl: Int, clears: List<String> = emptyList()) =

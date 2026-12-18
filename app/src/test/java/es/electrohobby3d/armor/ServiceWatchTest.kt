@@ -74,6 +74,22 @@ class ServiceWatchTest {
         assertEquals(listOf("discrepancy"), volt.map { it.kind }); assertTrue(volt[0].text.contains("620"))
     }
 
+    @Test fun theMakeOfTheBatteryIsNamedInTheTextOfTheWarningWhenTheServerSaysIt() {
+        val opened = primed().update(board(s(phase = "preparing")))
+        assertTrue(opened[0].text.contains("solar-1/battery-1 (Pylontech)"))
+        val withoutBrand = ServiceSession("solar-1", "battery-1", "c3c3c3c312345678", "short", "preparing", "reading", null, 100, 3600, false, "none", null, "ana", 1, "phone", null, false, null, false, "S4", null, 4, null, null, emptyList(), emptyList(), emptyList(), null)
+        assertFalse(primed().update(board(withoutBrand))[0].text.contains("("))
+        assertFalse(primed().update(board(withoutBrand.copy(batteryBrand = "unknown")))[0].text.contains("("))
+        val question = primed(s()).update(board(s(phase = "awaiting_answer", question = "serial_new").copy(batteryBrand = "turbo-energy")))
+        assertTrue(question[0].text.contains("(Turbo Energy)"))
+        assertTrue(question[0].text.length <= WatchRelay.TEXT_MAX)
+    }
+
+    @Test fun theMakeIsReadAsWordsAndNothingIsInventedForAnEmptyOne() {
+        assertEquals("Pylontech", ServiceWatch.brandName("pylontech")); assertEquals("Turbo Energy", ServiceWatch.brandName("turbo-energy"))
+        assertEquals("Ant", ServiceWatch.brandName("ant")); assertNull(ServiceWatch.brandName(null)); assertNull(ServiceWatch.brandName("")); assertNull(ServiceWatch.brandName("unknown")); assertNull(ServiceWatch.brandName("--"))
+    }
+
     @Test fun aGroupThatStopsReadingBecauseOfTheMaintenanceIsToldSoftlyAndTakenOffWhenItReads() {
         val tracker = primed(s(phase = "preparing"))
         val none = tracker.update(board(s(phase = "group_off", groupData = "none")))
