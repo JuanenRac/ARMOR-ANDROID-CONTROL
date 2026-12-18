@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README in the eight languages states the current number of unit tests.
 - Figures of the repository structure refreshed.
 - **Plain HTTP is refused by default:** the normal build now talks only HTTPS (the system authorities, plus the pin of the installation paired with the QR code); the old behaviour is a bench build made with `-Parmor.cleartext=true`, which the emulator jobs use for their test server. Until the HTTPS profile of the installation is proven, an installation that is still plain HTTP needs that bench build.
 - **A confirmation sent from the watch asks for the phone to be unlocked:** while the phone is locked and "Confirm alarms only with the phone unlocked" is on (it is by default), the phone does not acknowledge the alarm and the alarm stays open to be confirmed on the phone. This replaces the known limit noted before. Before Android 12 the system cannot ask for the unlock on the Confirm action of a notice, and the app does not try to hide other windows there; both stay as they were.
