@@ -80,6 +80,7 @@ class BatteryServiceClientTest {
         model.giveServiceOrder(origin, ServiceOrders.step("solar-1", "battery-1", sessionA, "group_off"))
         until("the order") { model.service.value.lastOrder != null }
         assertEquals("step", model.service.value.lastOrder!!.op)
+        until("the call is over") { !model.service.value.busy }   // the order is stored before the board is read again and the call closes
         assertFalse(model.service.value.busy)
     }
 
