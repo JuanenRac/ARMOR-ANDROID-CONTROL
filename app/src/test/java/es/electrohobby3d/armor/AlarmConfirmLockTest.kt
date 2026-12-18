@@ -16,4 +16,18 @@ class AlarmConfirmLockTest {
         assertFalse(AlarmConfirmLock.enforced(required = false, sdk = 35))
         assertFalse(AlarmConfirmLock.enforced(required = true, sdk = 30))
     }
+
+    @Test fun `a confirmation from the watch is refused only while the phone is locked and the unlock is wanted`() {
+        assertTrue(AlarmConfirmLock.watchConfirmRefused(required = true, phoneLocked = true))
+        assertFalse(AlarmConfirmLock.watchConfirmRefused(required = true, phoneLocked = false))
+        assertFalse(AlarmConfirmLock.watchConfirmRefused(required = false, phoneLocked = true))
+        assertFalse(AlarmConfirmLock.watchConfirmRefused(required = false, phoneLocked = false))
+    }
+
+    @Test fun `the watch service asks the lock before it acknowledges and before Android 12 no window is hidden`() {
+        val service = java.io.File("src/main/java/es/electrohobby3d/armor/WatchDataLayer.kt").readText(Charsets.UTF_8)
+        assertTrue(service.indexOf("watchConfirmRefused") in 0 until service.indexOf("AlarmActionReceiver.acknowledge"))
+        val policy = java.io.File("src/main/java/es/electrohobby3d/armor/ObscuredTouchPolicy.kt").readText(Charsets.UTF_8)
+        assertTrue(policy.contains("if (Build.VERSION.SDK_INT >= 31) window.setHideOverlayWindows(enabled)"))
+    }
 }
