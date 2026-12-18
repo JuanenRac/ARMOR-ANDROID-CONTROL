@@ -42,6 +42,10 @@ class WatchAckService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
         if (event.path != WatchRelay.PATH_TO_PHONE) return
         val (alertId, alarm) = WatchRelay.alarmToAcknowledge(WatchRelay.enabled(this), String(event.data, Charsets.UTF_8)) ?: return
+        if (AlarmConfirmLock.watchConfirmRefused(AlarmConfirmLock.required(this), AlarmConfirmLock.phoneLocked(this))) {
+            WatchRelay.sent.remember(alertId, alarm, WatchRelay.OTHER_TTL_S)   // the phone is locked and the person asked for the unlock: nothing is acknowledged, the alarm stays open to be confirmed on the phone
+            return
+        }
         val done = try { AlarmActionReceiver.acknowledge(applicationContext, alarm) } catch (_: Exception) { false }
         if (done) DataLayerTransport.of(this).send(WatchRelay.PATH_TO_WATCH, WatchRelay.clearMessage(alertId))
         else WatchRelay.sent.remember(alertId, alarm, WatchRelay.OTHER_TTL_S)   // the server did not take it: the watch may ask again

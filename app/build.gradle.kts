@@ -23,9 +23,9 @@ android { namespace = "es.electrohobby3d.armor"; compileSdk = 37
         buildConfigField("String", "FCM_SENDER_ID", "\"${firebase["sender"] ?: ""}\"")
         buildConfigField("String", "FCM_APP_ID", "\"${firebase["app"] ?: ""}\"")
         buildConfigField("String", "FCM_API_KEY", "\"${firebase["key"] ?: ""}\"")
-        // The switch of plain HTTP (-Parmor.cleartext=false): the default keeps it allowed, because the CM5 serves http on the home network until its HTTPS profile is proven there. "false" builds
-        // an app that only talks HTTPS (network_security_config_https_only.xml); see docs/BENCH_TESTS.md.
-        val cleartext = (providers.gradleProperty("armor.cleartext").orNull ?: "true") != "false"
+        // The switch of plain HTTP (-Parmor.cleartext=true): the default refuses it everywhere (network_security_config_https_only.xml) until the HTTPS profile of the CM5 is proven; only the bench build
+        // made with "true" allows it (network_security_config.xml), for the home network of a bench and the emulator tests; see docs/BENCH_TESTS.md.
+        val cleartext = (providers.gradleProperty("armor.cleartext").orNull ?: "false") == "true"
         manifestPlaceholders["networkSecurityConfig"] = if (cleartext) "@xml/network_security_config" else "@xml/network_security_config_https_only"
         manifestPlaceholders["usesCleartextTraffic"] = cleartext.toString()
     }

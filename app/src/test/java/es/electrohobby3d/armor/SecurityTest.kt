@@ -57,7 +57,7 @@ class SecurityTest {
         assertEquals("[Interface]", SecurityParser.peerConfig(JSONObject("""{"name":"phone","config":"[Interface]"}""")).config)
     }
 
-    @Test fun plainHttpStaysAllowedByDefaultAndOnlyTheSwitchTurnsItOff() {
+    @Test fun plainHttpIsRefusedByDefaultAndOnlyTheBenchSwitchAllowsIt() {
         val open = java.io.File("src/main/res/xml/network_security_config.xml").readText(Charsets.UTF_8)
         val strict = java.io.File("src/main/res/xml/network_security_config_https_only.xml").readText(Charsets.UTF_8)
         assertTrue(open.contains("cleartextTrafficPermitted=\"true\""))
@@ -68,6 +68,8 @@ class SecurityTest {
         val manifest = java.io.File("src/main/AndroidManifest.xml").readText(Charsets.UTF_8)
         assertTrue(manifest.contains("\${networkSecurityConfig}") && manifest.contains("\${usesCleartextTraffic}"))
         val gradle = java.io.File("build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("\"armor.cleartext\"") && gradle.contains("?: \"true\""))
+        assertTrue(gradle.contains("\"armor.cleartext\"") && gradle.contains("?: \"false\") == \"true\""))
+        // the emulator jobs talk to a plain-HTTP test server: they are the bench build and say so
+        for (workflow in listOf("android-emulator.yml", "android-screenshots.yml")) assertTrue(java.io.File("../.github/workflows/$workflow").readText(Charsets.UTF_8).contains("-Parmor.cleartext=true"))
     }
 }

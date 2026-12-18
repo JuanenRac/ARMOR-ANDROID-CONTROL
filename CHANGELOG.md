@@ -5,6 +5,8 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - Figures of the repository structure refreshed.
+- **Plain HTTP is refused by default:** the normal build now talks only HTTPS (the system authorities, plus the pin of the installation paired with the QR code); the old behaviour is a bench build made with `-Parmor.cleartext=true`, which the emulator jobs use for their test server. Until the HTTPS profile of the installation is proven, an installation that is still plain HTTP needs that bench build.
+- **A confirmation sent from the watch asks for the phone to be unlocked:** while the phone is locked and "Confirm alarms only with the phone unlocked" is on (it is by default), the phone does not acknowledge the alarm and the alarm stays open to be confirmed on the phone. This replaces the known limit noted before. Before Android 12 the system cannot ask for the unlock on the Confirm action of a notice, and the app does not try to hide other windows there; both stay as they were.
 - A test of the battery service state no longer fails at random: it now waits for the order call to close before checking that the screen is not busy.
 - **The warnings of the battery service mode that go to the watch name the make of the battery:** when the server says the make of the battery of the session, the group in the text of the alert reads "node/group (Pylontech)"; with no make, or an unknown one, the text is as before. The text is written by the phone, so the watch contract does not change and no new sentence needs translating.
 

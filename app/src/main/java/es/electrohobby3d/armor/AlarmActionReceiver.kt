@@ -2,6 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor
 
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -16,6 +17,12 @@ object AlarmConfirmLock {
 
     /** The action needs the phone unlocked when the person asked for it and the system can enforce it (it can from Android 12). */
     fun enforced(required: Boolean, sdk: Int): Boolean = required && sdk >= 31
+
+    /** A confirmation that comes from the watch is refused while the phone is locked and the person asked for the unlock (in every Android version: the phone itself checks the lock). */
+    fun watchConfirmRefused(required: Boolean, phoneLocked: Boolean): Boolean = required && phoneLocked
+
+    /** True while the phone is locked with a secure lock (PIN, pattern, password or biometrics); a phone with no lock is never locked. */
+    fun phoneLocked(context: Context): Boolean = context.getSystemService(KeyguardManager::class.java)?.isDeviceLocked ?: false
 }
 
 class AlarmActionReceiver : BroadcastReceiver() {
