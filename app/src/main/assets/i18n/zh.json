@@ -596,6 +596,7 @@
  "La última versión publicada en GitHub no tiene una etiqueta estable MAYOR.MENOR.PARCHE.": "GitHub 上发布的最新版本没有稳定的 MAJOR.MINOR.PATCH 标签。",
  "Las alarmas críticas suenan como una alarma, las altas como un aviso fuerte y los avisos como una notificación. Cada gravedad tiene su propio canal: puedes elegir su sonido, su vibración o silenciarla en los ajustes del móvil.": "严重报警像警报一样响，高级报警像强提示，警告像普通通知。每种严重程度都有独立渠道：可在手机设置中选择其声音、振动或静音。",
  "Las celdas de una batería están desequilibradas": "有电池的电芯不平衡",
+ "Una celda de batería lleva demasiado tiempo balanceándose": "电池电芯均衡时间过长",
  "Las direcciones solo las ven los administradores.": "地址只显示给管理员。",
  "Las dos fuentes cerradas": "两个电源均已闭合",
  "Las fotos y vídeos que hagas con las cámaras aparecerán aquí.": "用摄像头拍摄的照片和视频会显示在这里。",
