@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1.9] - Words and help for a cell that balances too long
+
 - **A cell balancing for too long has its own words and help** (`solar_cells_balancing_long`), in the eight languages.
 
 ## [0.8.1.8] - HTTPS only by default, watch confirmations need the phone unlocked and battery make in watch warnings
