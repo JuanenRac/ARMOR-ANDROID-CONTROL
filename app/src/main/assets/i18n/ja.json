@@ -596,6 +596,7 @@
  "La última versión publicada en GitHub no tiene una etiqueta estable MAYOR.MENOR.PARCHE.": "GitHubで最後に公開されたバージョンに、安定した MAJOR.MINOR.PATCH タグがありません。",
  "Las alarmas críticas suenan como una alarma, las altas como un aviso fuerte y los avisos como una notificación. Cada gravedad tiene su propio canal: puedes elegir su sonido, su vibración o silenciarla en los ajustes del móvil.": "重大アラームはアラームとして、高レベルは強い通知として、警告は通常の通知として鳴ります。重大度ごとに専用チャンネルがあり、音・振動・消音はスマホの設定で選べます。",
  "Las celdas de una batería están desequilibradas": "バッテリーのセルが不均衡です",
+ "Una celda de batería lleva demasiado tiempo balanceándose": "バッテリーのセルのバランス調整が長く続きすぎています",
  "Las direcciones solo las ven los administradores.": "アドレスは管理者にだけ表示されます。",
  "Las dos fuentes cerradas": "両方の電源が閉じています",
  "Las fotos y vídeos que hagas con las cámaras aparecerán aquí.": "カメラで撮った写真や動画がここに表示されます。",

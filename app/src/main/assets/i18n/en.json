@@ -596,6 +596,7 @@
  "La última versión publicada en GitHub no tiene una etiqueta estable MAYOR.MENOR.PARCHE.": "The latest version published on GitHub has no stable MAJOR.MINOR.PATCH tag.",
  "Las alarmas críticas suenan como una alarma, las altas como un aviso fuerte y los avisos como una notificación. Cada gravedad tiene su propio canal: puedes elegir su sonido, su vibración o silenciarla en los ajustes del móvil.": "Critical alarms sound like an alarm, high ones like a strong notice and warnings like a notification. Each severity has its own channel: you can choose its sound, its vibration or silence it in the phone's settings.",
  "Las celdas de una batería están desequilibradas": "The cells of a battery are unbalanced",
+ "Una celda de batería lleva demasiado tiempo balanceándose": "A battery cell has been balancing for too long",
  "Las direcciones solo las ven los administradores.": "Addresses are shown to administrators only.",
  "Las dos fuentes cerradas": "Both sources closed",
  "Las fotos y vídeos que hagas con las cámaras aparecerán aquí.": "The photos and videos you make with the cameras will appear here.",
