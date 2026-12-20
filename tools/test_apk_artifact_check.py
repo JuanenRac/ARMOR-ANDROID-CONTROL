@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The checks of the unsigned APK of Actions and of the signed APK made from it, with small zip files made for the test (no key and no Android tools)."""
 import hashlib
 import json

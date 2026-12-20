@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The name and e-mail of the author are now in the file headers and at the start of the README.
+
 ## [0.8.1.9] - Words and help for a cell that balances too long
 
 - **A cell balancing for too long has its own words and help** (`solar_cells_balancing_long`), in the eight languages.
