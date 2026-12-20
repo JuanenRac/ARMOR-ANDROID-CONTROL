@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ARMOR-ANDROID-CONTROL - check the unsigned APK that Actions built, and the signed APK made from it, on the maintainer's machine.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python tools/apk_artifact_check.py unsigned DIR       # DIR = the downloaded artifact (APK, SHA256SUMS, build-manifest.json): hashes, manifest, version and commit
     python tools/apk_artifact_check.py signed UNSIGNED.apk SIGNED.apk   # the signed APK carries exactly the contents of the unsigned one (only META-INF differs)
