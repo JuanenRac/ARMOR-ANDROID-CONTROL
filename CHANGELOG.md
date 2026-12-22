@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
+- The build now measures the coverage of the unit tests of the debug build (JaCoCo of the Android plugin): the totals are printed in the log of the build and a report per file is written to `app/build/reports/coverage/test/debug`. No floor is set yet.
 
 ## [0.8.1.9] - Words and help for a cell that balances too long
 

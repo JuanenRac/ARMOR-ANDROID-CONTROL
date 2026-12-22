@@ -32,7 +32,9 @@ android { namespace = "es.electrohobby3d.armor"; compileSdk = 37
     buildFeatures { compose = true; buildConfig = true }
     // The release is shrunk and obfuscated (R8): smaller, and the code that is not used is gone. The rules are in proguard-rules.pro; Firebase and the coroutines bring their own.
     // Signing is not done here: the APK is signed afterwards with the maintainer's own key, kept outside the repository.
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
+    // The unit tests of the debug build are measured for coverage (JaCoCo of the Android plugin); see the task at the end of this file.
+    buildTypes { debug { enableUnitTestCoverage = true }
+        release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     // Lint is part of the check: a warning stops the build, so the list of them does not grow back. What is deliberate is written down in lint.xml with its reason.
     lint { warningsAsErrors = true; abortOnError = true; checkDependencies = false; lintConfig = file("lint.xml") }
 }
@@ -76,4 +78,24 @@ dependencies {
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Coverage of the unit tests: measured after the debug tests and printed in the log of the build, with a report per file (app/build/reports/coverage/test/debug). There is no floor yet.
+afterEvaluate {
+    tasks.named("testDebugUnitTest") { finalizedBy("createDebugUnitTestCoverageReport") }
+    tasks.named("createDebugUnitTestCoverageReport") {
+        doLast {
+            val report = fileTree(layout.buildDirectory.dir("reports/coverage")) { include("**/report.xml") }.files.firstOrNull()
+                ?: throw GradleException("the coverage report (report.xml) was not written under app/build/reports/coverage")
+            val xml = report.readText()
+            val totals = listOf("LINE", "BRANCH", "METHOD").joinToString(" ") { type ->
+                // the counters of the whole report are the last ones of the file, after those of every package
+                val last = Regex("""<counter type="$type" missed="(\d+)" covered="(\d+)"/>""").findAll(xml).last()
+                val (missed, covered) = last.destructured
+                val all = missed.toInt() + covered.toInt()
+                "${type.lowercase()}=" + (if (all == 0) "n/a" else "%.2f%%".format(100.0 * covered.toInt() / all))
+            }
+            println("COVERAGE $totals")
+        }
+    }
 }
