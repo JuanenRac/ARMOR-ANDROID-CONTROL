@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/NodeControl.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - controlling the nodes from the phone, as the server reports it: the orders given (restart, pause, resume, standby, identify, diagnostics, maintenance), for one node or for
 // every node, and the line of each node (sent, acknowledged, applied, back...). The token that moves an order never reaches the phone. No operation erases settings or credentials or puts a node
 // to deep sleep: the list below is the whole contract. See ARMOR-SERVER src/node_control.ts.

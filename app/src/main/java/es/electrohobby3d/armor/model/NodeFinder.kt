@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/NodeFinder.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - finding nodes on the network, for the Solar, Electrical and Radar screens: what the network node has found that looks like an ARMOR
 // node (a host name starting with "armor-", which is what a node calls itself, or an Espressif maker) and that is not yet known here. Mirrors ARMOR-STUDIO's
 // NodeFinder component.

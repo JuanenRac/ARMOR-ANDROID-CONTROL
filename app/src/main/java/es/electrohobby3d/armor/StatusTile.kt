@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/StatusTile.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the tile of Quick Settings: it shows whether the system is armed, read from the own server with the saved session, and a touch opens the app. It never arms or disarms:
 // a tile can be touched from the lock screen, so the order stays inside the app, behind the lock of the person. The person adds the tile to the panel on purpose; nothing is shown before.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

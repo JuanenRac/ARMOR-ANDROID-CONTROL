@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/PresenceReminder.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the reminder on leaving home: when the phone leaves the place the person saved as home and the alarm is not armed, a notice says so. Off until the person turns it on.
 // Everything stays on the phone: the place is kept in the app's own preferences and is never sent to the server; the only thing asked of the server is whether the system is armed.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

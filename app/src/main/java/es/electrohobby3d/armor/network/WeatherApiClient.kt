@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/network/WeatherApiClient.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - talks to Open-Meteo directly (no key, CC BY 4.0), never to ARMOR-SERVER: the forecast, the air quality and a place search by name. Nothing is asked
 // until the person chooses a place in the Weather screen, and only that place's coordinates (or the text they typed, for a search) leave the phone.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

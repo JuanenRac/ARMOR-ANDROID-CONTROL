@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/MachineUpdate.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - updating the programs of the machine that runs the server, from the phone, as the server reports it: whether the switch is on (here and on the maintenance helper), the
 // programs the helper can update, the preview of one of them (what is installed against the newest release, and a plan that is good once for a few minutes) and the job that the apply starts.
 // Nothing here runs a command: the phone only asks, and the server and the helper decide. Only a signed release is ever put in place. See ARMOR-SERVER src/routes/machine_update.ts.

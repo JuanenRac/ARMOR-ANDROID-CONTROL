@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/NoticePhoto.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the picture in the notice of a camera: when the person turned it on, the phone asks its own server for the still picture of that camera (GET /api/v1/cameras/{id}/snapshot,
 // with the saved session) and puts it in the notice as a big picture. It never goes through the push service of Google; off by default, and without a session or an answer the notice stays as it was.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

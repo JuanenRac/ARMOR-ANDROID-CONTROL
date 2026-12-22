@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/BatteryServiceScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - Battery service mode: a group of batteries is put in service while a module is taken away for a while, for good, replaced, added or moved to another group, so that the
 // group that stops reporting is not taken for broken. The person opens a session for a group (choosing the module from the list or by the sticker on it, read with the camera of the phone),
 // follows the phases step by step (switch the group off, take the module out, change the cables, switch it on, check), answers the questions of the node, registers a new battery only by

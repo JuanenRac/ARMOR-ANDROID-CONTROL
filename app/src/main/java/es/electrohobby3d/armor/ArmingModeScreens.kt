@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/ArmingModeScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the picker that arms the SERVER in a mode (Away, Home, Night), shown only while the server has the arming modes on. A mode that defends nothing asks to be
 // confirmed; a change to a mode that defends less than the one in force asks for the PIN, like a disarm (the server decides and says so; the picker never guesses which change lowers the
 // defence). Disarming keeps its own PIN question.

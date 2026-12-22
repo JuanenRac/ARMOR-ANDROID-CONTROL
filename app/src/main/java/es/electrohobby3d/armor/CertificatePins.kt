@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/CertificatePins.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - trust in the certificate of the server: the key of the installation's certificate authority (or of the server's own certificate) is remembered the first time (trust on first
 // use) or paired with the text of the QR code of Studio, and a different key is refused. The system's own checks still come first; the pin is added on top of them, never instead of the host name check.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

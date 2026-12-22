@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/NodeHealthScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the health of the nodes: the same report from every radar, solar, electrical, alarm and wall-panel node (uptime, why it restarted, memory, link, how often it lost the
 // broker, the last error) and the warnings the server raised about each. Reading only. Mirrors the health section of ARMOR-STUDIO's System menu.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

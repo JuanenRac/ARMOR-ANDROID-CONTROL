@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/SolarExtras.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - what the server says of the solar equipment beyond the readings: the cell gap at the last full charges (GET /api/v1/solar/full-charges), the state of the reader of an
 // inverter's Wi-Fi dongle (GET /api/v1/solar/dongle) and how long a battery has left, worked out on the phone from what it reports. Read only.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
