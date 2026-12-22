@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Tests
+
+- 49 new deterministic unit tests for the gaps of the energy accounting (the limits of each unit, figures that are missing, not numbers or not finite, the layout of the bars, the selector and its labels, answers that are not what they should be) and of the notice levels (the exact minimum, critical alarms and the panic button, muted and grouped events, the lines of the history, the memory of the events already told with its limits of age and capacity, and the gaps between two looks at the server).
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
