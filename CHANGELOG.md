@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A live notice whose version is not a whole number is ignored:** the version was read with `toLong()`, which cut 1.5 to 1 and turned a huge number into the largest whole number; only a JSON whole number is taken now, with a regression test.
+
 ### Tests
 
 - 49 new deterministic unit tests for the gaps of the energy accounting (the limits of each unit, figures that are missing, not numbers or not finite, the layout of the bars, the selector and its labels, answers that are not what they should be) and of the notice levels (the exact minimum, critical alarms and the panic button, muted and grouped events, the lines of the history, the memory of the events already told with its limits of age and capacity, and the gaps between two looks at the server).

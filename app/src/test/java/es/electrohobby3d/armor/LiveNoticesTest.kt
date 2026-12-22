@@ -25,6 +25,13 @@ class LiveNoticesTest {
         assertNull(LiveNotices.parse("x".repeat(2000)))
     }
 
+    @Test fun `a version that is not a whole number is ignored instead of being cut or saturated`() {
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":1.5}"""))
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":1e30}"""))
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":true}"""))
+        assertEquals(LiveNotice("alarm", "a", 5_000_000_000L), LiveNotices.parse("""{"type":"alarm","id":"a","version":5000000000}"""))
+    }
+
     @Test fun `the address of the channel follows the scheme of the server`() {
         assertEquals("ws://192.168.0.180:18080/api/v1/events", LiveNotices.url("http://192.168.0.180:18080"))
         assertEquals("wss://armor.example.org/api/v1/events", LiveNotices.url("https://armor.example.org/"))
