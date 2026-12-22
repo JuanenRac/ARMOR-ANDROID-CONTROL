@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/OpenCamera.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the action "Open camera" of a notice about a camera: the app opens on the Cameras place with that camera in full screen, once the person is recognised and the camera is known.
 // The request travels as an extra of the intent and is held here until the screen takes it; an id that is not a camera id of the server is never held.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

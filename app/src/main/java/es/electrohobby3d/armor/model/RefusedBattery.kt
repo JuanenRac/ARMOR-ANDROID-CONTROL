@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/RefusedBattery.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - a battery stack whose readings the server is refusing, from GET /api/v1/system/ingest (the same rule as Studio): the last thing it said of the topic is an
 // error, newer than the last reading it took, and the message was a battery's. Without it the stack only looks old or absent.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

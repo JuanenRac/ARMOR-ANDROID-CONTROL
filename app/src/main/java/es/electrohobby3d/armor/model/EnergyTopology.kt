@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/EnergyTopology.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the installation of the energy accounting as the server keeps it (GET /api/v1/energy/topology and /topology/check): battery groups, inverters and their paths, what is heard and
 // nobody owns, and what the inverters say of their battery against their groups. Read only: it is changed in Studio.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

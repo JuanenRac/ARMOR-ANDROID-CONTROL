@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 - The build now measures the coverage of the unit tests of the debug build (JaCoCo of the Android plugin): the totals are printed in the log of the build and a report per file is written to `app/build/reports/coverage/test/debug`. No floor is set yet.
 

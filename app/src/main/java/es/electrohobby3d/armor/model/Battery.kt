@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/Battery.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - writing to a Pylontech battery through its gateway node, as the server reports it: the operations that were ordered, how far each one is and how it ended.
 // The app offers only the simple operations; the limits, the firmware and the expert console are done in Studio. The service password of the battery is not here and never reaches the phone.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/ServiceWatch.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - what the watch is told about the battery service mode. The watch only warns (it never gives an order): the phone follows the sessions of the server and, for every event of
 // the mode, writes a short alert in the language of the person and hands it to the watch with the same messages as any other alert (needsAck is always false). The id of such an alert starts with
 // "svc-", which is how the watch knows it is an event of the mode and raises a notification with a soft vibration; the questions that wait for an answer and a cut in the chain are stronger.

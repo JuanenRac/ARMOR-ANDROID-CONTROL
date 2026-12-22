@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - tools/capture_fixtures.mjs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 /**
  * Captures the answers of a running ARMOR-SERVER that the app reads, to be the fixtures of the contract tests (app/src/test/resources/fixtures).
  * Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

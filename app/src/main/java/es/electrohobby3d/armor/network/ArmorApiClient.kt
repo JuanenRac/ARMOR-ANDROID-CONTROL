@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/network/ArmorApiClient.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - ARMOR-SERVER HTTP client.
 // Camera passwords and RTSP URLs never enter this client or the Android UI.
 package es.electrohobby3d.armor.network

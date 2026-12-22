@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/NoticeLevels.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the notice level (1 to 10, 10 the most serious) under which this phone is not told. The server keeps one minimum for the house and, for each person, their own;
 // the watch and the open app apply the same one the server applies to the push messages. A server without notice levels answers 404 and nothing is filtered.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

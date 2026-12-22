@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/network/ArmorApi.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - what the app asks of ARMOR-SERVER, as an interface: the screens and the view model depend on this, the HTTP client is one implementation, a test can be another.
 package es.electrohobby3d.armor.network
 

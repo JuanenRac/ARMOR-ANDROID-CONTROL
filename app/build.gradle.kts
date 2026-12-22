@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/build.gradle.kts
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
 
 // Push through Firebase is the installation's own: the build reads app/google-services.json (the file Firebase's console gives, which is NOT kept in the repository) and turns what the app needs into
