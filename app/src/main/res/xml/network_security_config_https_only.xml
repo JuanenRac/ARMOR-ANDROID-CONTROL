@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ARMOR-ANDROID-CONTROL - the configuration of the build made with -Parmor.cleartext=false: plain HTTP is refused everywhere; HTTPS is checked as in the default configuration
+<!-- ARMOR-ANDROID-CONTROL - the configuration of the build made with -Parmor.cleartext=false (not the published one): plain HTTP is refused everywhere; HTTPS is checked as in the default configuration
      (the system's authorities, and the installation's own through the pin paired with the QR code of Studio). -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

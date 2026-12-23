@@ -1033,7 +1033,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     // ---- the two addresses of the house: at home and away ----
 
     /** An answer of any kind from the server (even a refusal) means the address is the right one; only silence (no HTTP status) means it is not. */
-    private fun answers(origin: String): Boolean = try { client.sessionFacts(origin); true } catch (error: ArmorApiException) { error.code != null } catch (error: Exception) { false }
+    private fun answers(origin: String, failed: (Exception) -> Unit): Boolean = try { client.sessionFacts(origin); true }
+        catch (error: ArmorApiException) { if (error.code == null) failed(error); error.code != null } catch (error: Exception) { failed(error); false }
 
     /**
      * Chooses the address to use (the private one at home, the one for outside away, and the other when the chosen one is silent) and reports it. [pinMismatch] tells whether the rules of the
@@ -1042,7 +1043,10 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun reach(addresses: ServerAddresses, place: NetworkPlace, networkAvailable: Boolean, pinMismatch: () -> Boolean = { TrustPins.takeMismatch() }, done: (Selection) -> Unit) {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, message = null) }
-            val selection = withContext(Dispatchers.IO) { Connector.select(addresses, place, networkAvailable, pinMismatch) { endpoint -> answers(endpoint.origin) } }
+            var cause: ReachProblem? = null   // the first cause an error showed, so that the message says it instead of only "no answer"
+            val selection = withContext(Dispatchers.IO) {
+                Connector.select(addresses, place, networkAvailable, pinMismatch, { cause }) { endpoint -> answers(endpoint.origin) { error -> cause = cause ?: ReachProblem.causeOf(error) } }
+            }
             _state.update { it.copy(loading = false, message = (selection as? Selection.Failed)?.problem?.message) }
             done(selection)
         }
