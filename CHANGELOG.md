@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The pictures of the app are taken again:** they showed earlier screens; they are the app in an emulator against a server started for the purpose, with no private data.
+
 ## [0.8.2.0] - Sign-in on the home network works again, stricter version of live notices and more tests
 
 ### Fixed
