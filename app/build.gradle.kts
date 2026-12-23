@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/build.gradle.kts
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
 
 // Push through Firebase is the installation's own: the build reads app/google-services.json (the file Firebase's console gives, which is NOT kept in the repository) and turns what the app needs into
@@ -16,23 +21,25 @@ val firebase: Map<String, String> = run {
 }
 
 android { namespace = "es.electrohobby3d.armor"; compileSdk = 37
-    defaultConfig { applicationId = "es.electrohobby3d.armor"; minSdk = 26; targetSdk = 37; versionCode = 81; versionName = "0.8.1.9"
+    defaultConfig { applicationId = "es.electrohobby3d.armor"; minSdk = 26; targetSdk = 37; versionCode = 82; versionName = "0.8.2.0"
         // The instrumented tests run only in the emulator job of the workflow android-emulator.yml (never on a phone of the owner, never in the release).
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "FCM_PROJECT_ID", "\"${firebase["project"] ?: ""}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${firebase["sender"] ?: ""}\"")
         buildConfigField("String", "FCM_APP_ID", "\"${firebase["app"] ?: ""}\"")
         buildConfigField("String", "FCM_API_KEY", "\"${firebase["key"] ?: ""}\"")
-        // The switch of plain HTTP (-Parmor.cleartext=true): the default refuses it everywhere (network_security_config_https_only.xml) until the HTTPS profile of the CM5 is proven; only the bench build
-        // made with "true" allows it (network_security_config.xml), for the home network of a bench and the emulator tests; see docs/BENCH_TESTS.md.
-        val cleartext = (providers.gradleProperty("armor.cleartext").orNull ?: "false") == "true"
+        // The switch of plain HTTP (-Parmor.cleartext=false): the default, which is what is published, allows it, because an installation on the home network serves http (the app itself only
+        // lets it go to a private IPv4 address, see ServerEndpoint). "false" builds an app that only talks HTTPS (network_security_config_https_only.xml); see docs/BENCH_TESTS.md.
+        val cleartext = (providers.gradleProperty("armor.cleartext").orNull ?: "true") != "false"
         manifestPlaceholders["networkSecurityConfig"] = if (cleartext) "@xml/network_security_config" else "@xml/network_security_config_https_only"
         manifestPlaceholders["usesCleartextTraffic"] = cleartext.toString()
     }
     buildFeatures { compose = true; buildConfig = true }
     // The release is shrunk and obfuscated (R8): smaller, and the code that is not used is gone. The rules are in proguard-rules.pro; Firebase and the coroutines bring their own.
     // Signing is not done here: the APK is signed afterwards with the maintainer's own key, kept outside the repository.
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
+    // The unit tests of the debug build are measured for coverage (JaCoCo of the Android plugin); see the task at the end of this file.
+    buildTypes { debug { enableUnitTestCoverage = true }
+        release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     // Lint is part of the check: a warning stops the build, so the list of them does not grow back. What is deliberate is written down in lint.xml with its reason.
     lint { warningsAsErrors = true; abortOnError = true; checkDependencies = false; lintConfig = file("lint.xml") }
 }
@@ -76,4 +83,24 @@ dependencies {
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Coverage of the unit tests: measured after the debug tests and printed in the log of the build, with a report per file (app/build/reports/coverage/test/debug). There is no floor yet.
+afterEvaluate {
+    tasks.named("testDebugUnitTest") { finalizedBy("createDebugUnitTestCoverageReport") }
+    tasks.named("createDebugUnitTestCoverageReport") {
+        doLast {
+            val report = fileTree(layout.buildDirectory.dir("reports/coverage")) { include("**/report.xml") }.files.firstOrNull()
+                ?: throw GradleException("the coverage report (report.xml) was not written under app/build/reports/coverage")
+            val xml = report.readText()
+            val totals = listOf("LINE", "BRANCH", "METHOD").joinToString(" ") { type ->
+                // the counters of the whole report are the last ones of the file, after those of every package
+                val last = Regex("""<counter type="$type" missed="(\d+)" covered="(\d+)"/>""").findAll(xml).last()
+                val (missed, covered) = last.destructured
+                val all = missed.toInt() + covered.toInt()
+                "${type.lowercase()}=" + (if (all == 0) "n/a" else "%.2f%%".format(100.0 * covered.toInt() / all))
+            }
+            println("COVERAGE $totals")
+        }
+    }
 }

@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/NetworkScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the local network: whether the internet is there, the devices on it and what changed. Reading only.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor

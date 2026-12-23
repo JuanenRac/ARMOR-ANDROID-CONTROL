@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/StatusWidget.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the widget of the home screen: whether the system is armed, read from the own server with the saved session every half hour, and a touch opens the app. Like the tile of Quick
 // Settings it only shows: it never arms or disarms, and the person adds it to the home screen on purpose; nothing is shown before.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

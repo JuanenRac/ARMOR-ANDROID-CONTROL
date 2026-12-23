@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/LiveNotices.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the small live notices of the server (WebSocket /api/v1/events).
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor
@@ -33,11 +38,13 @@ object LiveNotices {
         val json = try { JSONObject(text) } catch (_: Exception) { return null }
         val type = json.optString("type", "")
         val id = json.opt("id") as? String ?: return null
-        val version = json.opt("version") as? Number ?: return null
+        val version = when (val raw = json.opt("version")) {   // a whole number only: 1.5 or 1e30 would be cut or saturated by toLong()
+            is Int -> raw.toLong()
+            is Long -> raw
+            else -> return null
+        }
         if (type !in TYPES || id.length > MAX_ID) return null
-        val number = version.toDouble()
-        if (number.isNaN() || number.isInfinite()) return null
-        return LiveNotice(type, id, version.toLong())
+        return LiveNotice(type, id, version)
     }
 
     /** How long to wait before the next try after [failures] failed ones: two seconds, doubling, one minute at most. */

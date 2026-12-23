@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/Friendly.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - what the person reads: the messages of the server and the network in plain words, with no codes.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor
@@ -20,6 +25,7 @@ object Friendly {
             code != null && code >= 500 -> tr("El servidor tiene un problema. Inténtalo de nuevo en un momento.")
             code != null -> tr("El servidor no ha aceptado la petición.")
             "reached over https before" in lower -> tr("Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.")
+            "cleartext" in lower -> ReachProblem.CleartextBlocked.message
             "answered something else" in lower -> tr("El servidor contestó algo que la app no entiende.")
             "unable to resolve host" in lower || "failed to connect" in lower || "connectexception" in lower || "timeout" in lower || "timed out" in lower ||
                 "no route to host" in lower || "connection refused" in lower || "econnrefused" in lower || "unknownhost" in lower ->

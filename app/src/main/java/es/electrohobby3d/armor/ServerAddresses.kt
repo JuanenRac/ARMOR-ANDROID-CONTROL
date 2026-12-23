@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/ServerAddresses.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the two addresses of an installation (at home and away from home), which one to use now, and what to tell the person when the house cannot be reached.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor
@@ -58,23 +63,41 @@ data class ServerAddresses(val home: ServerEndpoint?, val away: ServerEndpoint?)
 
 /** Why the house could not be reached, in words. */
 enum class ReachProblem {
-    NoAddress, Offline, HomeUnreachableNoRemote, RemoteUnreachable, BothUnreachable, CertificateChanged;
+    NoAddress, Offline, HomeUnreachableNoRemote, RemoteUnreachable, BothUnreachable, CertificateChanged, CleartextBlocked, HttpsRemembered, SecureFailed, ConnectionRefused;
 
     val message: String get() = when (this) {
         NoAddress -> tr("La dirección del servidor no es válida.")
         Offline -> tr("El teléfono no tiene conexión a Internet ni a la red de casa.")
-        HomeUnreachableNoRemote -> tr("No se puede llegar a casa. Si no estás en tu wifi, añade la dirección de fuera de casa (un nombre DNS o la VPN) en los ajustes del servidor.")
+        HomeUnreachableNoRemote -> tr("No se puede llegar a casa: el servidor no contesta. Comprueba que está encendido, que la dirección y el puerto son correctos y que el móvil está en la misma red (una red de invitados o una VPN lo impiden). Fuera de casa, añade la dirección de fuera (un nombre DNS o la VPN).")
         RemoteUnreachable -> tr("No se puede llegar a casa desde fuera. Comprueba que el servidor tiene el acceso remoto activo y que la dirección de fuera de casa es correcta.")
         BothUnreachable -> tr("No se puede llegar a casa ni por la red de casa ni desde fuera. Comprueba la wifi o los datos del teléfono, y que el servidor está encendido.")
         CertificateChanged -> tr("El certificado del servidor ha cambiado y no coincide con el que se guardó. Si lo has renovado, vuelve a emparejar el servidor desde los ajustes; si no, alguien podría estar interceptando la conexión.")
+        CleartextBlocked -> tr("Esta compilación de la app no permite conexiones sin cifrar (http): por eso no llega al servidor, aunque estés en la misma wifi. Usa https:// o instala la versión publicada de la app.")
+        HttpsRemembered -> tr("Este servidor ya se usó por https: no se usa http sin cifrar con él. Vuelve a usar https u olvida el servidor en los ajustes.")
+        SecureFailed -> tr("La conexión cifrada (https) con el servidor ha fallado. Si el servidor solo tiene http, quita https:// de la dirección; si usa un certificado propio, empareja el servidor con el código QR de Studio.")
+        ConnectionRefused -> tr("El equipo de esa dirección rechaza la conexión en ese puerto. Comprueba el puerto y que el servidor está en marcha.")
     }
 
     companion object {
-        /** What to say when the attempts failed: which addresses were tried, whether the phone has a network at all, and whether a certificate was refused. */
-        fun of(addresses: ServerAddresses, triedHome: Boolean, triedAway: Boolean, networkAvailable: Boolean, pinMismatch: Boolean): ReachProblem = when {
+        /** The cause that an error of the connection itself shows, or null when it only says that nothing answered. */
+        fun causeOf(error: Throwable): ReachProblem? {
+            val chain = generateSequence(error) { it.cause }.take(8).toList()
+            fun says(text: String) = chain.any { it.message.orEmpty().contains(text, ignoreCase = true) }
+            return when {
+                says("cleartext") -> CleartextBlocked   // Android: "Cleartext HTTP traffic to ... not permitted"
+                says("reached over https before") -> HttpsRemembered
+                chain.any { it is javax.net.ssl.SSLException } -> SecureFailed
+                says("ECONNREFUSED") || says("Connection refused") -> ConnectionRefused
+                else -> null
+            }
+        }
+
+        /** What to say when the attempts failed: which addresses were tried, whether the phone has a network at all, whether a certificate was refused, and the cause an error showed. */
+        fun of(addresses: ServerAddresses, triedHome: Boolean, triedAway: Boolean, networkAvailable: Boolean, pinMismatch: Boolean, cause: ReachProblem? = null): ReachProblem = when {
             pinMismatch -> CertificateChanged
             addresses.isEmpty -> NoAddress
             !networkAvailable -> Offline
+            cause != null -> cause
             triedHome && triedAway -> BothUnreachable
             triedAway -> RemoteUnreachable
             else -> HomeUnreachableNoRemote
@@ -91,6 +114,7 @@ sealed interface Selection {
 object Connector {
     fun select(
         addresses: ServerAddresses, place: NetworkPlace, networkAvailable: Boolean, pinMismatch: () -> Boolean = { false },
+        cause: () -> ReachProblem? = { null },
         answers: (ServerEndpoint) -> Boolean,
     ): Selection {
         val first = addresses.chosen(place) ?: return Selection.Failed(ReachProblem.of(addresses, false, false, networkAvailable, false))
@@ -104,6 +128,6 @@ object Connector {
             if (answers(other)) return Selection.Reached(other)
             if (pinMismatch()) return Selection.Failed(ReachProblem.CertificateChanged)
         }
-        return Selection.Failed(ReachProblem.of(addresses, triedHome, triedAway, networkAvailable, false))
+        return Selection.Failed(ReachProblem.of(addresses, triedHome, triedAway, networkAvailable, false, cause()))
     }
 }

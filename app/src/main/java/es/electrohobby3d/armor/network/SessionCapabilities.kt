@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/network/SessionCapabilities.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - what the signed-in person may do, from the `capabilities` field of the session (the same reading as ARMOR-STUDIO, so both show the same things).
 package es.electrohobby3d.armor.network
 

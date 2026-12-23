@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/EnergyAccounting.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the long-term energy accounting the server keeps (GET /api/v1/energy/subjects and /api/v1/energy/history): what a battery, an inverter or a grid meter took and gave per
 // period, with the coverage of readings and where each figure comes from. Read only. A figure nobody reported is null and is written as a dash, never as zero. The same rules as Studio.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

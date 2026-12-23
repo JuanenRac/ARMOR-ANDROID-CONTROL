@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/BatteryService.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the battery service mode as the phone needs it: the order of the phases (the table of the shared contract, the same one the node and the server follow), the two
 // stickers (the one on a battery and the one on the slot of a group), what the person is told before a module is taken away, the questions of the node and what may answer them, the book
 // of batteries by serial number and the move of a battery from a group to another as two linked sessions. Pure: tested on a computer. Nothing here talks to a battery.

@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/MachineUpdateScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - Update the programs of the machine that runs the server, for administrators: choose a program, see what is installed against the newest release (nothing changes), and
 // apply the update with the program's name typed again, a new proof of identity and the one-time code. Only a signed release is put in place; the switch is off at the server and on the
 // maintenance helper until the owner turns it on, and then this screen offers nothing. See ARMOR-SERVER src/routes/machine_update.ts.

@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/test/java/es/electrohobby3d/armor/LiveNoticesTest.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 package es.electrohobby3d.armor
 
 import org.junit.Assert.assertEquals
@@ -23,6 +28,13 @@ class LiveNoticesTest {
         assertNull(LiveNotices.parse("not json"))
         assertNull(LiveNotices.parse(null))
         assertNull(LiveNotices.parse("x".repeat(2000)))
+    }
+
+    @Test fun `a version that is not a whole number is ignored instead of being cut or saturated`() {
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":1.5}"""))
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":1e30}"""))
+        assertNull(LiveNotices.parse("""{"type":"alarm","id":"a","version":true}"""))
+        assertEquals(LiveNotice("alarm", "a", 5_000_000_000L), LiveNotices.parse("""{"type":"alarm","id":"a","version":5000000000}"""))
     }
 
     @Test fun `the address of the channel follows the scheme of the server`() {

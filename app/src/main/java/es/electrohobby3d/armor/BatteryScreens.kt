@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/BatteryScreens.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - Battery maintenance: the simple operations on a Pylontech battery (clock, counters, restart, charge capacity, outputs...) through its gateway node, for administrators.
 // Two steps with a pause between them: the server has the node read the battery and check everything, the screen shows exactly what will be done, and only then "Do it now" writes (with the
 // serial number typed again). The limits, the protections, the firmware and the expert console are done in Studio. See ARMOR-SERVER src/battery_write.ts.

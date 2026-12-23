@@ -8,7 +8,25 @@ All notable changes to this project are documented here.
 
 - **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
 
+- **The pictures of the app are taken again:** they showed earlier screens; they are the app in an emulator against a server started for the purpose, with no private data.
+
+## [0.8.2.0] - Sign-in on the home network works again, stricter version of live notices and more tests
+
+### Fixed
+
+- **Signing in to a server on the home network works again:** version 0.8.1.8 and 0.8.1.9 were published refusing plain HTTP, so an installation that serves `http://` could not be reached and the app blamed the Wi-Fi. The published build allows plain HTTP again, only to a private IPv4 address as before (a host reached over https is still refused over http); an HTTPS-only build is made with `-Parmor.cleartext=false`. The emulator jobs now sign in with the build as published.
+- **The sign-in says why it cannot reach the server:** unencrypted connections refused by the build, a server already used over https, a failed https connection or a refused port each have their own message, in the eight languages, and the message for no answer no longer suggests only that you are away from your Wi-Fi.
+- **A live notice whose version is not a whole number is ignored:** the version was read with `toLong()`, which cut 1.5 to 1 and turned a huge number into the largest whole number; only a JSON whole number is taken now, with a regression test.
+
+### Tests
+
+- 49 new deterministic unit tests for the gaps of the energy accounting (the limits of each unit, figures that are missing, not numbers or not finite, the layout of the bars, the selector and its labels, answers that are not what they should be) and of the notice levels (the exact minimum, critical alarms and the panic button, muted and grouped events, the lines of the history, the memory of the events already told with its limits of age and capacity, and the gaps between two looks at the server).
+
+### Changed
+
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
 - The name and e-mail of the author are now in the file headers and at the start of the README.
+- The build now measures the coverage of the unit tests of the debug build (JaCoCo of the Android plugin): the totals are printed in the log of the build and a report per file is written to `app/build/reports/coverage/test/debug`. No floor is set yet.
 
 ## [0.8.1.9] - Words and help for a cell that balances too long
 

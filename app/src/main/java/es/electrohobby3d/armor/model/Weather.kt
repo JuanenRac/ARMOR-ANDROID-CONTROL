@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-ANDROID-CONTROL - app/src/main/java/es/electrohobby3d/armor/model/Weather.kt
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // ARMOR-ANDROID-CONTROL - the weather of the place the person chooses, from Open-Meteo (no key; CC BY 4.0): now, the rain of the next hour, warnings the forecast
 // implies, 48 hours, ten days, the air and pollen, and the sun and the moon. Nothing is asked until a place is chosen, and only its coordinates leave the phone;
 // no ARMOR-SERVER call is involved. Mirrors the core of ARMOR-STUDIO's Weather menu (its live rain-and-cloud radar map is not reproduced here).
