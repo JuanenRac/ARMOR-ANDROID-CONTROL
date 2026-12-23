@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.0] - Sign-in on the home network works again, stricter version of live notices and more tests
+
 ### Fixed
 
 - **Signing in to a server on the home network works again:** version 0.8.1.8 and 0.8.1.9 were published refusing plain HTTP, so an installation that serves `http://` could not be reached and the app blamed the Wi-Fi. The published build allows plain HTTP again, only to a private IPv4 address as before (a host reached over https is still refused over http); an HTTPS-only build is made with `-Parmor.cleartext=false`. The emulator jobs now sign in with the build as published.
