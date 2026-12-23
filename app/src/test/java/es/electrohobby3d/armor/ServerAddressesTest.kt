@@ -80,6 +80,19 @@ class ServerAddressesTest {
         assertEquals(Selection.Failed(ReachProblem.CertificateChanged), select(NetworkPlace.Away, silent = setOf(away), mismatch = true))
     }
 
+    @Test fun `the message says the cause when the error shows one`() {
+        val refusedByTheApp = java.io.IOException("Cleartext HTTP traffic to 192.168.1.10 not permitted")
+        assertEquals(ReachProblem.CleartextBlocked, ReachProblem.causeOf(refusedByTheApp))
+        assertEquals(ReachProblem.CleartextBlocked, ReachProblem.causeOf(java.net.UnknownServiceException("CLEARTEXT communication to 192.168.1.10 not permitted by network security policy")))
+        assertEquals(ReachProblem.HttpsRemembered, ReachProblem.causeOf(IllegalStateException("This server was reached over https before: plain http to it is refused")))
+        assertEquals(ReachProblem.SecureFailed, ReachProblem.causeOf(javax.net.ssl.SSLHandshakeException("handshake failed")))
+        assertEquals(ReachProblem.ConnectionRefused, ReachProblem.causeOf(java.net.ConnectException("Failed to connect").apply { initCause(java.io.IOException("connect failed: ECONNREFUSED")) }))
+        assertEquals(null, ReachProblem.causeOf(java.net.SocketTimeoutException("timeout")))
+        val selection = Connector.select(both, NetworkPlace.Home, true, { false }, { ReachProblem.CleartextBlocked }) { false }
+        assertEquals(Selection.Failed(ReachProblem.CleartextBlocked), selection)
+        assertEquals(ReachProblem.Offline, ReachProblem.of(both, true, true, false, false, ReachProblem.CleartextBlocked))
+    }
+
     @Test fun `every problem has words`() {
         Tr.useTable("es", emptyMap())
         for (problem in ReachProblem.entries) assertTrue(problem.message.isNotBlank())

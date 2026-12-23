@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **Signing in to a server on the home network works again:** version 0.8.1.8 and 0.8.1.9 were published refusing plain HTTP, so an installation that serves `http://` could not be reached and the app blamed the Wi-Fi. The published build allows plain HTTP again, only to a private IPv4 address as before (a host reached over https is still refused over http); an HTTPS-only build is made with `-Parmor.cleartext=false`. The emulator jobs now sign in with the build as published.
+- **The sign-in says why it cannot reach the server:** unencrypted connections refused by the build, a server already used over https, a failed https connection or a refused port each have their own message, in the eight languages, and the message for no answer no longer suggests only that you are away from your Wi-Fi.
 - **A live notice whose version is not a whole number is ignored:** the version was read with `toLong()`, which cut 1.5 to 1 and turned a huge number into the largest whole number; only a JSON whole number is taken now, with a regression test.
 
 ### Tests
