@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The main workflow is generated again from the shared template.
+
 - **The pictures of the app are taken again:** they showed earlier screens; they are the app in an emulator against a server started for the purpose, with no private data.
 
 ## [0.8.2.0] - Sign-in on the home network works again, stricter version of live notices and more tests
