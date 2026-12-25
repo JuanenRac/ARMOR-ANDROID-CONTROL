@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The lock of the app counts the time the phone sleeps:** it used a clock that stops then, so an app left for hours could open, or take a sensitive action, without asking for the fingerprint or the PIN.
+
 ### Added
 
 - Workflow `Release APK starts` (`.github/workflows/release-smoke.yml`, with `tools/release_smoke.sh`): builds the release APK, signs it with a throwaway key made in the run, starts it twice in an emulator and fails when the app closes. It runs on pull requests that change the app or its build, and by hand. No release key is in it.

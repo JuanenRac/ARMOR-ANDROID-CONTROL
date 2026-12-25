@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 private class MemoryValues : KeyValueStore {
     val values = mutableMapOf<String, String>()
@@ -124,6 +125,9 @@ class DeviceLockTest {
     }
 
     @Test fun `the app locks again after the time away and not for a short look at another app`() {
+        // The time away includes the time the phone sleeps: a clock that stops then would open the app, hours later, without asking.
+        val activity = File("src/main/java/es/electrohobby3d/armor/ArmorActivity.kt").readText()
+        assertTrue(activity.contains("LockPolicy(lockSettings, phoneAuth::availability, SystemClock::elapsedRealtime)"))
         settings.openApp = true
         val rules = policy(FakePhone(LockAvailability.Biometric))
         rules.unlocked()
