@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.1] - The app lock counts the time the phone sleeps
+
 ### Fixed
 
 - **The lock of the app counts the time the phone sleeps:** it used a clock that stops then, so an app left for hours could open, or take a sensitive action, without asking for the fingerprint or the PIN.
