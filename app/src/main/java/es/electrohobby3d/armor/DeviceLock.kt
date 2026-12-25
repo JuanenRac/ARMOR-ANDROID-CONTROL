@@ -102,7 +102,9 @@ data class LockStatus(val availability: LockAvailability, val sensitiveOn: Boole
 }
 
 /** When the lock is asked for: the rules, with the clock and the phone's answer given from outside. */
-class LockPolicy(private val settings: LockSettings, private val availability: () -> LockAvailability, private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
+class LockPolicy(private val settings: LockSettings, private val availability: () -> LockAvailability,
+    /** Milliseconds that also count while the phone sleeps: the application gives `SystemClock::elapsedRealtime`. */
+    private val clock: () -> Long) {
     private var lastAuthAt: Long? = null
     private var leftAt: Long? = null
 

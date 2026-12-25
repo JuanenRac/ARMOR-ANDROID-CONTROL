@@ -10,6 +10,7 @@ package es.electrohobby3d.armor
 import es.electrohobby3d.armor.network.CapabilityAction
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -109,7 +110,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     // The lock of the phone: before the sensitive actions (on by default on a phone that has any lock) and, if the person or the server wants it, to open the app.
     val lockSettings = remember { LockSettings(PreferencesStore(context.getSharedPreferences("armor-control", Context.MODE_PRIVATE))) }
     val phoneAuth: DeviceAuth = remember { (context as? ArmorActivity)?.deviceAuth ?: NoDeviceAuth }
-    val lockPolicy = remember { LockPolicy(lockSettings, phoneAuth::availability) }
+    val lockPolicy = remember { LockPolicy(lockSettings, phoneAuth::availability, SystemClock::elapsedRealtime) }
     // A trusted phone (off until the person turns it on): a key that never leaves the phone renews the session by signing a challenge.
     val trustedSettings = remember { TrustedPhoneSettings(PreferencesStore(context.getSharedPreferences("armor-control", Context.MODE_PRIVATE))) }
     var trustedOn by remember { mutableStateOf(trustedSettings.enabled) }
