@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Controllo di onestà - cosa funziona oggi:** Le regole di sicurezza dell'indirizzo, di decisione degli allarmi, del guardiano degli allarmi, di traduzione e del ruolo di sola lettura sono coperte da 799 test unitari e l'app si compila (`gradlew testDebugUnitTest assembleDebug`). Gira su un telefono reale contro il banco di prova CM5: accesso, monitor delle telecamere, inserimento e allarmi, radar, batterie solari con le loro celle, notifiche push e aggiornamenti da GitHub sono in uso. Ciò che **non** è ancora provato: le schermate elettrica e delle centrali d'allarme con apparecchi reali, la configurazione Bluetooth di un nodo con un nodo reale e la sorveglianza degli allarmi in secondo piano con le regole sulla batteria di ogni produttore.
+**Controllo di onestà - cosa funziona oggi:** Le regole di sicurezza dell'indirizzo, di decisione degli allarmi, del guardiano degli allarmi, di traduzione e del ruolo di sola lettura sono coperte da 799 test unitari e l'app si compila (`gradlew testDebugUnitTest assembleDebug`). Gira su un telefono reale contro il banco di prova CM5: accesso, monitor delle telecamere, inserimento e allarmi, radar, batterie solari con le loro celle, notifiche push e aggiornamenti da GitHub sono in uso. Un nodo è stato configurato dal telefono via Bluetooth. Ciò che **non** è ancora provato: le schermate elettrica e delle centrali d'allarme con apparecchi reali e la sorveglianza degli allarmi in secondo piano con le regole sulla batteria di ogni produttore.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Test | 799 (`gradlew testDebugUnitTest`) |
 | Lingue | 8 (1757 frasi per lingua, ogni frase verificata in tutte le tabelle) |
 | Gira su | Un telefono con Android 8.0+ (minSdk 26) |
-| Su hardware reale | Usata su un vero telefono contro il banco di prova CM5; le schermate solare, elettrica e delle centrali d'allarme attendono nodi reali |
+| Su hardware reale | Usata su un vero telefono contro il banco di prova CM5; le schermate elettrica e delle centrali d'allarme attendono nodi reali |
 | Licenza | GPL-3.0-or-later |
 
 **Vai a:** [Panoramica](#-panoramica) · [Architettura](#-architettura) · [Sicurezza](#-sicurezza-e-protezione) · [Interfacce](#-interfacce) · [Configurazione](#-configurazione) · [Avvio rapido](#-avvio-rapido) · [Test](#-test) · [Problemi](#-risoluzione-dei-problemi) · [Struttura](#-struttura-del-repository) · [Correlati](#-progetti-correlati)
@@ -65,7 +65,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 |---|---|---|
 | Software | 🟢 | L'app compila (`gradlew testDebugUnitTest assembleDebug`) e gira su un telefono reale contro il banco di prova CM5. |
 | Test | 🟢 | Superano 799 test unitari (`gradlew testDebugUnitTest`): sicurezza degli indirizzi, decisione di allarme, sorvegliante degli allarmi, traduzioni e ruolo di sola lettura. |
-| Interfaccia | 🟡 | Accesso, monitor delle telecamere, inserimento e allarmi, radar e batterie solari sono in uso su un telefono reale; la configurazione Bluetooth di un nodo non è stata confermata con un nodo reale e le schermate elettrica e delle centrali d'allarme non hanno incontrato apparecchi reali. |
+| Interfaccia | 🟡 | Accesso, monitor delle telecamere, inserimento e allarmi, radar e batterie solari sono in uso su un telefono reale; un nodo è stato configurato via Bluetooth; le schermate elettrica e delle centrali d'allarme non hanno incontrato apparecchi reali. |
 | Hardware | 🟠 | Usata su un telefono reale contro il banco di prova CM5; la sorveglianza degli allarmi in background con le regole di batteria di ogni produttore non è provata. |
 | Sicurezza | 🟠 | Le regole di sicurezza degli indirizzi e del ruolo di sola lettura sono coperte da test unitari; non c'è stata una revisione indipendente. |
 | Aggiornamenti | 🟠 | Gli aggiornamenti da GitHub sono in uso sul telefono. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Limiti noti oggi**
 
 * Le schermate elettrica e delle centrali d'allarme non hanno incontrato apparecchi reali.
-* La configurazione Bluetooth di un nodo non è stata confermata con un nodo reale.
 * La sorveglianza degli allarmi in background con le regole di batteria di ogni produttore non è dimostrata.
 * Nessuna revisione di sicurezza indipendente.
 
 **Prossimi passi**
 
-* Provare le schermate di solare, elettrico e centrale di allarme con nodi reali, e la configurazione Bluetooth con un nodo reale.
+* Provare le schermate di solare, elettrico e centrale di allarme con nodi reali.
 * Provare il push via Firebase con il progetto proprio di un'installazione, e la sorveglianza degli allarmi su più produttori.
 
 ## 🌍 Lingue

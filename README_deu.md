@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlichkeitsprüfung - was heute läuft:** Die Regeln für Adresssicherheit, Alarmentscheidung, Alarmwächter, Übersetzung und die Nur-Lese-Rolle sind von 799 Unit-Tests abgedeckt, und die App baut (`gradlew testDebugUnitTest assembleDebug`). Sie läuft auf einem echten Handy gegen den CM5-Prüfstand: Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar, die Solarbatterien mit ihren Zellen, die Push-Meldungen und die Updates von GitHub sind in Benutzung. Noch **nicht** belegt: die Bildschirme für Elektrik und Alarmzentralen mit echten Geräten, die Bluetooth-Einrichtung eines Knotens an einem echten Knoten und die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers.
+**Ehrlichkeitsprüfung - was heute läuft:** Die Regeln für Adresssicherheit, Alarmentscheidung, Alarmwächter, Übersetzung und die Nur-Lese-Rolle sind von 799 Unit-Tests abgedeckt, und die App baut (`gradlew testDebugUnitTest assembleDebug`). Sie läuft auf einem echten Handy gegen den CM5-Prüfstand: Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar, die Solarbatterien mit ihren Zellen, die Push-Meldungen und die Updates von GitHub sind in Benutzung. Ein Knoten wurde vom Handy aus per Bluetooth eingerichtet. Noch **nicht** belegt: die Bildschirme für Elektrik und Alarmzentralen mit echten Geräten und die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 799 (`gradlew testDebugUnitTest`) |
 | Sprachen | 8 (1757 Sätze je Sprache, jeder Satz in allen Tabellen geprüft) |
 | Läuft auf | Ein Telefon mit Android 8.0+ (minSdk 26) |
-| Auf echter Hardware | Auf einem echten Telefon gegen den CM5-Testaufbau im Einsatz; die Solar-, Elektro- und Alarmzentralen-Bildschirme warten auf echte Knoten |
+| Auf echter Hardware | Auf einem echten Telefon gegen den CM5-Testaufbau im Einsatz; die Elektro- und Alarmzentralen-Bildschirme warten auf echte Knoten |
 | Lizenz | GPL-3.0-or-later |
 
 **Springe zu:** [Überblick](#-überblick) · [Architektur](#-architektur) · [Sicherheit](#-sicherheit-und-schutz) · [Schnittstellen](#-schnittstellen) · [Konfiguration](#-konfiguration) · [Schnellstart](#-schnellstart) · [Tests](#-tests) · [Probleme](#-fehlerbehebung) · [Struktur](#-struktur-des-repositorys) · [Verwandte](#-verwandte-projekte)
@@ -65,7 +65,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 |---|---|---|
 | Software | 🟢 | Die App wird gebaut (`gradlew testDebugUnitTest assembleDebug`) und läuft auf einem echten Telefon gegen den CM5-Prüfstand. |
 | Tests | 🟢 | 799 Unit-Tests bestehen (`gradlew testDebugUnitTest`): Adresssicherheit, Alarmentscheidung, Alarmüberwachung, Übersetzungen und die Nur-Lese-Rolle. |
-| Oberfläche | 🟡 | Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar und Solarbatterien sind auf einem echten Handy in Benutzung; die Bluetooth-Einrichtung eines Knotens ist nicht an einem echten Knoten bestätigt, und die Bildschirme für Elektrik und Alarmzentralen sind keinen echten Geräten begegnet. |
+| Oberfläche | 🟡 | Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar und Solarbatterien sind auf einem echten Handy in Benutzung; ein Knoten wurde per Bluetooth eingerichtet; die Bildschirme für Elektrik und Alarmzentralen sind keinen echten Geräten begegnet. |
 | Hardware | 🟠 | Auf einem echten Telefon gegen den CM5-Prüfstand genutzt; die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers ist nicht belegt. |
 | Sicherheit | 🟠 | Die Regeln für Adresssicherheit und die Nur-Lese-Rolle sind durch Unit-Tests abgedeckt; es gab keine unabhängige Prüfung. |
 | Aktualisierungen | 🟠 | Die Aktualisierungen von GitHub werden auf dem Telefon genutzt. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Bekannte Grenzen heute**
 
 * Die Bildschirme für Elektrik und Alarmzentralen sind keinen echten Geräten begegnet.
-* Die Bluetooth-Einrichtung eines Knotens ist nicht an einem echten Knoten bestätigt.
 * Die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers ist nicht erwiesen.
 * Keine unabhängige Sicherheitsprüfung.
 
 **Als Nächstes**
 
-* Die Bildschirme für Solar, Elektro und Alarmzentrale mit echten Knoten und die Bluetooth-Einrichtung mit einem echten Knoten erproben.
+* Die Bildschirme für Solar, Elektro und Alarmzentrale mit echten Knoten erproben.
 * Push über Firebase mit dem eigenen Projekt einer Installation und die Alarmüberwachung bei mehreren Herstellern erproben.
 
 ## 🌍 Sprachen

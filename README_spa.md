@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - qué funciona hoy:** Las reglas de seguridad de la dirección, de decisión de alarmas, del vigilante de alarmas, de traducción y del rol de solo lectura están cubiertas por 799 tests unitarios y la app compila (`gradlew testDebugUnitTest assembleDebug`). Corre en un móvil real contra el banco de pruebas CM5: el inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar, las baterías solares con sus celdas, los avisos push y las actualizaciones desde GitHub están en uso. Lo que **no** está probado todavía: las pantallas eléctrica y de centrales de alarma con equipos reales, la configuración Bluetooth de un nodo contra un nodo real y la vigilancia de alarmas en segundo plano con las reglas de batería de cada fabricante.
+**Comprobación de honestidad - qué funciona hoy:** Las reglas de seguridad de la dirección, de decisión de alarmas, del vigilante de alarmas, de traducción y del rol de solo lectura están cubiertas por 799 tests unitarios y la app compila (`gradlew testDebugUnitTest assembleDebug`). Corre en un móvil real contra el banco de pruebas CM5: el inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar, las baterías solares con sus celdas, los avisos push y las actualizaciones desde GitHub están en uso. Un nodo se ha configurado desde el móvil por Bluetooth. Lo que **no** está probado todavía: las pantallas eléctrica y de centrales de alarma con equipos reales y la vigilancia de alarmas en segundo plano con las reglas de batería de cada fabricante.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Pruebas | 799 (`gradlew testDebugUnitTest`) |
 | Idiomas | 8 (1757 frases por idioma, cada frase comprobada en todas las tablas) |
 | Funciona en | Un móvil con Android 8.0+ (minSdk 26) |
-| En hardware real | Usada en un móvil real contra el banco de pruebas de la CM5; las pantallas solar, eléctrica y de centrales de alarma esperan nodos reales |
+| En hardware real | Usada en un móvil real contra el banco de pruebas de la CM5; las pantallas eléctrica y de centrales de alarma esperan nodos reales |
 | Licencia | GPL-3.0-or-later |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Problemas](#-resolución-de-problemas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
@@ -65,7 +65,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 |---|---|---|
 | Software | 🟢 | La app compila (`gradlew testDebugUnitTest assembleDebug`) y funciona en un móvil real contra el banco de pruebas CM5. |
 | Pruebas | 🟢 | Pasan 799 pruebas unitarias (`gradlew testDebugUnitTest`): seguridad de las direcciones, decisión de alarma, vigilante de alarmas, traducciones y rol de solo lectura. |
-| Interfaz | 🟡 | El inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar y las baterías solares están en uso en un móvil real; la configuración Bluetooth de un nodo no se ha confirmado contra un nodo real, y las pantallas eléctrica y de centrales de alarma no se han encontrado con equipos reales. |
+| Interfaz | 🟡 | El inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar y las baterías solares están en uso en un móvil real; un nodo se ha configurado por Bluetooth; las pantallas eléctrica y de centrales de alarma no se han encontrado con equipos reales. |
 | Hardware | 🟠 | Se usa en un móvil real contra el banco de pruebas CM5; la vigilancia de alarmas en segundo plano bajo las reglas de batería de cada fabricante no está probada. |
 | Seguridad | 🟠 | Las reglas de seguridad de direcciones y de rol de solo lectura están cubiertas por pruebas unitarias; no ha habido una revisión independiente. |
 | Actualizaciones | 🟠 | Las actualizaciones desde GitHub se usan en el móvil. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Límites conocidos hoy**
 
 * Las pantallas eléctrica y de centrales de alarma no se han encontrado con equipos reales.
-* La configuración Bluetooth de un nodo no se ha confirmado contra un nodo real.
 * La vigilancia de alarmas en segundo plano bajo las reglas de batería de cada fabricante no está probada.
 * No hay revisión de seguridad independiente.
 
 **Lo siguiente**
 
-* Probar las pantallas de solar, eléctrico y panel de alarma con nodos reales, y la configuración Bluetooth con un nodo real.
+* Probar las pantallas de solar, eléctrico y panel de alarma con nodos reales.
 * Probar el push de Firebase con un proyecto propio de una instalación, y la vigilancia de alarmas en varios fabricantes.
 
 ## 🌍 Idiomas

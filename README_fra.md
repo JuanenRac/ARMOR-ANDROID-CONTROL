@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 799 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle tourne sur un vrai téléphone contre le banc d'essai CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, les batteries solaires avec leurs cellules, les notifications push et les mises à jour depuis GitHub sont en service. Ce qui n'est **pas** encore prouvé : les écrans électrique et des centrales d'alarme avec du matériel réel, la configuration Bluetooth d'un nœud avec un vrai nœud et la surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 799 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle tourne sur un vrai téléphone contre le banc d'essai CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, les batteries solaires avec leurs cellules, les notifications push et les mises à jour depuis GitHub sont en service. Un nœud a été configuré depuis le téléphone en Bluetooth. Ce qui n'est **pas** encore prouvé : les écrans électrique et des centrales d'alarme avec du matériel réel et la surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 799 (`gradlew testDebugUnitTest`) |
 | Langues | 8 (1757 phrases par langue, chaque phrase vérifiée dans toutes les tables) |
 | Fonctionne sur | Un téléphone Android 8.0+ (minSdk 26) |
-| Sur matériel réel | Utilisée sur un vrai téléphone contre le banc de test CM5 ; les écrans solaire, électrique et centrales d'alarme attendent de vrais nœuds |
+| Sur matériel réel | Utilisée sur un vrai téléphone contre le banc de test CM5 ; les écrans électrique et centrales d'alarme attendent de vrais nœuds |
 | Licence | GPL-3.0-or-later |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Dépannage](#-dépannage) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
@@ -65,7 +65,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 |---|---|---|
 | Logiciel | 🟢 | L'application compile (`gradlew testDebugUnitTest assembleDebug`) et tourne sur un vrai téléphone contre le banc d'essai CM5. |
 | Tests | 🟢 | 799 tests unitaires réussissent (`gradlew testDebugUnitTest`) : sécurité des adresses, décision d'alarme, veilleur d'alarmes, traductions et rôle en lecture seule. |
-| Interface | 🟡 | La connexion, le moniteur de caméras, l'armement et les alarmes, le radar et les batteries solaires sont en service sur un vrai téléphone ; la configuration Bluetooth d'un nœud n'a pas été confirmée avec un vrai nœud, et les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel. |
+| Interface | 🟡 | La connexion, le moniteur de caméras, l'armement et les alarmes, le radar et les batteries solaires sont en service sur un vrai téléphone ; un nœud a été configuré en Bluetooth ; les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel. |
 | Matériel | 🟠 | Utilisée sur un vrai téléphone contre le banc d'essai CM5 ; la veille d'alarmes en arrière-plan sous les règles de batterie de chaque fabricant n'est pas prouvée. |
 | Sécurité | 🟠 | Les règles de sécurité des adresses et du rôle en lecture seule sont couvertes par des tests unitaires ; il n'y a pas eu de revue indépendante. |
 | Mises à jour | 🟠 | Les mises à jour depuis GitHub sont utilisées sur le téléphone. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Limites connues aujourd'hui**
 
 * Les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel.
-* La configuration Bluetooth d'un nœud n'a pas été confirmée avec un vrai nœud.
 * La surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant n'est pas prouvée.
 * Pas de revue de sécurité indépendante.
 
 **Ensuite**
 
-* Essayer les écrans solaire, électrique et centrale d'alarme avec de vrais nœuds, et la configuration Bluetooth avec un vrai nœud.
+* Essayer les écrans solaire, électrique et centrale d'alarme avec de vrais nœuds.
 * Essayer le push via Firebase avec le projet propre d'une installation, et la surveillance des alarmes chez plusieurs fabricants.
 
 ## 🌍 Langues

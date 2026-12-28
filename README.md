@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 799 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the solar batteries with their cells, the push notices and the updates from GitHub are in use. What is **not** proven yet: the electrical and alarm-panel screens with real equipment, the Bluetooth set-up of a node against a real node and the background alarm watch under the battery rules of every phone maker.
+**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 799 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the solar batteries with their cells, the push notices and the updates from GitHub are in use. A node has been set up from the phone over Bluetooth. What is **not** proven yet: the electrical and alarm-panel screens with real equipment and the background alarm watch under the battery rules of every phone maker.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 799 (`gradlew testDebugUnitTest`) |
 | Languages | 8 (1757 phrases per language, every phrase checked in all tables) |
 | Runs on | An Android 8.0+ phone (minSdk 26) |
-| On real hardware | Used on a real phone against the CM5 test bench; the solar, electrical and alarm-panel screens wait for real nodes |
+| On real hardware | Used on a real phone against the CM5 test bench; the electrical and alarm-panel screens wait for real nodes |
 | License | GPL-3.0-or-later |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Troubleshooting](#-troubleshooting) · [Structure](#-repository-structure) · [Related](#-related-projects)
@@ -65,7 +65,7 @@ Each line is one part of this repository and the light says how far it is today.
 |---|---|---|
 | Software | 🟢 | The app builds (`gradlew testDebugUnitTest assembleDebug`) and runs on a real phone against the CM5 test bench. |
 | Tests | 🟢 | 799 unit tests pass (`gradlew testDebugUnitTest`): endpoint safety, alarm decision, alarm watcher, translations and the read-only role. |
-| Interface | 🟡 | Sign-in, the camera monitor, arming and alarms, the radar and the solar batteries are in use on a real phone; the Bluetooth set-up of a node has not been confirmed against a real node, and the electrical and alarm-panel screens have not met real equipment. |
+| Interface | 🟡 | Sign-in, the camera monitor, arming and alarms, the radar and the solar batteries are in use on a real phone; a node has been set up over Bluetooth; the electrical and alarm-panel screens have not met real equipment. |
 | Hardware | 🟠 | Used on a real phone against the CM5 test bench; the background alarm watch under the battery rules of every phone maker is not proven. |
 | Security | 🟠 | The endpoint-safety and read-only-role rules are covered by unit tests; there has been no independent review. |
 | Updates | 🟠 | The updates from GitHub are in use on the phone. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Known limits today**
 
 * The electrical and alarm-panel screens have not met real equipment.
-* The Bluetooth set-up of a node has not been confirmed against a real node.
 * The background alarm watch under the battery rules of every phone maker is not proven.
 * No independent security review.
 
 **Next**
 
-* Try the solar, electrical and alarm-panel screens with real nodes, and the Bluetooth set-up with a real node.
+* Try the solar, electrical and alarm-panel screens with real nodes.
 * Try push through Firebase with an installation's own project, and the alarm watch on several phone makers.
 
 ## 🌍 Languages

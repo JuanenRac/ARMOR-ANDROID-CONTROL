@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** As regras de segurança do endereço, de decisão de alarmes, do vigia de alarmes, de tradução e do papel só de leitura estão cobertas por 799 testes unitários e a aplicação compila (`gradlew testDebugUnitTest assembleDebug`). Corre num telemóvel real contra a bancada CM5: o início de sessão, o monitor de câmaras, o armar e os alarmes, o radar, as baterias solares com as suas células, as notificações push e as atualizações do GitHub estão em uso. O que ainda **não** está comprovado: os ecrãs elétrico e das centrais de alarme com equipamentos reais, a configuração Bluetooth de um nó com um nó real e a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante.
+**Verificação de honestidade - o que funciona hoje:** As regras de segurança do endereço, de decisão de alarmes, do vigia de alarmes, de tradução e do papel só de leitura estão cobertas por 799 testes unitários e a aplicação compila (`gradlew testDebugUnitTest assembleDebug`). Corre num telemóvel real contra a bancada CM5: o início de sessão, o monitor de câmaras, o armar e os alarmes, o radar, as baterias solares com as suas células, as notificações push e as atualizações do GitHub estão em uso. Um nó foi configurado a partir do telemóvel por Bluetooth. O que ainda **não** está comprovado: os ecrãs elétrico e das centrais de alarme com equipamentos reais e a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Testes | 799 (`gradlew testDebugUnitTest`) |
 | Línguas | 8 (1757 frases por língua, cada frase verificada em todas as tabelas) |
 | Funciona em | Um telemóvel com Android 8.0+ (minSdk 26) |
-| Em hardware real | Usada num telemóvel real contra a bancada de testes do CM5; os ecrãs solar, elétrico e de centrais de alarme esperam nós reais |
+| Em hardware real | Usada num telemóvel real contra a bancada de testes do CM5; os ecrãs elétrico e de centrais de alarme esperam nós reais |
 | Licença | GPL-3.0-or-later |
 
 **Ir para:** [Visão geral](#-visão-geral) · [Arquitetura](#-arquitetura) · [Segurança](#-segurança-e-proteção) · [Interfaces](#-interfaces) · [Configuração](#-configuração) · [Início rápido](#-início-rápido) · [Testes](#-testes) · [Problemas](#-resolução-de-problemas) · [Estrutura](#-estrutura-do-repositório) · [Relacionados](#-projetos-relacionados)
@@ -65,7 +65,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 |---|---|---|
 | Software | 🟢 | A app compila (`gradlew testDebugUnitTest assembleDebug`) e funciona num telemóvel real contra a bancada de testes CM5. |
 | Testes | 🟢 | Passam 799 testes unitários (`gradlew testDebugUnitTest`): segurança dos endereços, decisão de alarme, vigilante de alarmes, traduções e papel só de leitura. |
-| Interface | 🟡 | O início de sessão, o monitor de câmaras, o armar e os alarmes, o radar e as baterias solares estão em uso num telemóvel real; a configuração Bluetooth de um nó não foi confirmada com um nó real, e os ecrãs elétrico e das centrais de alarme não encontraram equipamentos reais. |
+| Interface | 🟡 | O início de sessão, o monitor de câmaras, o armar e os alarmes, o radar e as baterias solares estão em uso num telemóvel real; um nó foi configurado por Bluetooth; os ecrãs elétrico e das centrais de alarme não encontraram equipamentos reais. |
 | Hardware | 🟠 | Usada num telemóvel real contra a bancada de testes CM5; a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante não está provada. |
 | Segurança | 🟠 | As regras de segurança dos endereços e do papel só de leitura estão cobertas por testes unitários; não houve revisão independente. |
 | Atualizações | 🟠 | As atualizações a partir do GitHub estão em uso no telemóvel. |
@@ -250,13 +250,12 @@ ARMOR-ANDROID-CONTROL/
 **Limites conhecidos hoje**
 
 * Os ecrãs elétrico e das centrais de alarme não encontraram equipamentos reais.
-* A configuração Bluetooth de um nó não foi confirmada com um nó real.
 * A vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante não está provada.
 * Sem revisão de segurança independente.
 
 **A seguir**
 
-* Experimentar os ecrãs de solar, elétrico e painel de alarme com nós reais, e a configuração Bluetooth com um nó real.
+* Experimentar os ecrãs de solar, elétrico e painel de alarme com nós reais.
 * Experimentar o push via Firebase com o projeto próprio de uma instalação, e a vigilância de alarmes em vários fabricantes.
 
 ## 🌍 Idiomas
