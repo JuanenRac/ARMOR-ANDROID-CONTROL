@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 799 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle fonctionne sur un vrai téléphone contre le banc de test CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, la configuration d'un nœud en Bluetooth et les mises à jour depuis GitHub sont utilisés. Ce qui n'est **pas** encore prouvé : les écrans solaire, électrique et centrales d'alarme avec du vrai matériel, le push via Firebase (il est dans l'application et demande un projet Firebase propre ; il n'a pas encore été essayé sur un téléphone) et la veille d'alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 799 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle tourne sur un vrai téléphone contre le banc d'essai CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, les batteries solaires avec leurs cellules, les notifications push et les mises à jour depuis GitHub sont en service. Un nœud a été configuré depuis le téléphone en Bluetooth. Ce qui n'est **pas** encore prouvé : les écrans électrique et des centrales d'alarme avec du matériel réel et la surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 799 (`gradlew testDebugUnitTest`) |
 | Langues | 8 (1757 phrases par langue, chaque phrase vérifiée dans toutes les tables) |
 | Fonctionne sur | Un téléphone Android 8.0+ (minSdk 26) |
-| Sur matériel réel | Utilisée sur un vrai téléphone contre le banc de test CM5 ; les écrans solaire, électrique et centrales d'alarme attendent de vrais nœuds |
+| Sur matériel réel | Utilisée sur un vrai téléphone contre le banc de test CM5 ; les écrans électrique et centrales d'alarme attendent de vrais nœuds |
 | Licence | GPL-3.0-or-later |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Dépannage](#-dépannage) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
@@ -65,11 +65,11 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 |---|---|---|
 | Logiciel | 🟢 | L'application compile (`gradlew testDebugUnitTest assembleDebug`) et tourne sur un vrai téléphone contre le banc d'essai CM5. |
 | Tests | 🟢 | 799 tests unitaires réussissent (`gradlew testDebugUnitTest`) : sécurité des adresses, décision d'alarme, veilleur d'alarmes, traductions et rôle en lecture seule. |
-| Interface | 🟡 | La connexion, le moniteur de caméras, l'armement et les alarmes et le radar sont utilisés sur un vrai téléphone ; la configuration d'un nœud par Bluetooth n'a pas été confirmée avec un vrai nœud, et les écrans solaire, électrique et de centrale d'alarme n'ont pas vu de vrais équipements. |
+| Interface | 🟡 | La connexion, le moniteur de caméras, l'armement et les alarmes, le radar et les batteries solaires sont en service sur un vrai téléphone ; un nœud a été configuré en Bluetooth ; les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel. |
 | Matériel | 🟠 | Utilisée sur un vrai téléphone contre le banc d'essai CM5 ; la veille d'alarmes en arrière-plan sous les règles de batterie de chaque fabricant n'est pas prouvée. |
 | Sécurité | 🟠 | Les règles de sécurité des adresses et du rôle en lecture seule sont couvertes par des tests unitaires ; il n'y a pas eu de revue indépendante. |
 | Mises à jour | 🟠 | Les mises à jour depuis GitHub sont utilisées sur le téléphone. |
-| Intégration | 🟠 | Le push via Firebase est dans l'application mais demande un projet Firebase propre et n'a pas été essayé sur un téléphone. |
+| Intégration | 🟠 | Des notifications push par Firebase ont été reçues sur un vrai téléphone ; elles demandent un projet Firebase propre à l'installation. |
 | Documentation | 🟢 | Huit langues et le journal des modifications sont à jour. |
 
 ## 🎯 Présentation
@@ -249,14 +249,13 @@ ARMOR-ANDROID-CONTROL/
 
 **Limites connues aujourd'hui**
 
-* Les écrans solaire, électrique et centrale d'alarme n'ont pas connu de vrai matériel.
-* La configuration Bluetooth d'un nœud n'a pas été confirmée avec un vrai nœud, et le push via Firebase n'a pas été essayé sur un téléphone.
+* Les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel.
 * La surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant n'est pas prouvée.
 * Pas de revue de sécurité indépendante.
 
 **Ensuite**
 
-* Essayer les écrans solaire, électrique et centrale d'alarme avec de vrais nœuds, et la configuration Bluetooth avec un vrai nœud.
+* Essayer les écrans solaire, électrique et centrale d'alarme avec de vrais nœuds.
 * Essayer le push via Firebase avec le projet propre d'une installation, et la surveillance des alarmes chez plusieurs fabricants.
 
 ## 🌍 Langues
@@ -273,7 +272,7 @@ Le README et les textes existent en anglais, espagnol, français, italien, allem
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nœud électrique : compteurs, le message des mesures du réseau et les règles de commutation
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nœud et centrale d'alarme : zones, armement, temporisations, sirène et PIN, avec ou sans le serveur
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Panneau tactile : l'état du système sur un écran mural, armer et acquitter, et la maison de l'assistant vocal
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte ; la mise à jour par le réseau n'y a pas été essayée)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - Le réseau local : ses appareils, internet et ce qui change
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinateur central : télémétrie, alarmes, appareils, relevés solaires et caméras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Console web : caméras, radar, alarmes, énergie solaire et concepteur de site 2D/3D

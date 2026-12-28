@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Tried on the bench:** a node set up from the phone over Bluetooth; the README and the manifest say so.
+- **What has been proven on real hardware:** the manifest says bench evidence; push notices and the solar batteries with their cells are stated as proven on a real phone, and the Bluetooth set-up of a node is no longer listed as in use (not confirmed against a node).
+
 ## [0.8.2.1] - The app lock counts the time the phone sleeps
 
 ### Fixed
