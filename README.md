@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 799 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the set-up of a node over Bluetooth and the updates from GitHub are in use. What is **not** proven yet: the solar, electrical and alarm-panel screens with real equipment, push through Firebase (it is in the app and needs a Firebase project of its own; it has not been tried on a phone yet) and the background alarm watch under the battery rules of every phone maker.
+**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 799 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the solar batteries with their cells, the push notices and the updates from GitHub are in use. What is **not** proven yet: the electrical and alarm-panel screens with real equipment, the Bluetooth set-up of a node against a real node and the background alarm watch under the battery rules of every phone maker.
 
 ---
 
@@ -65,11 +65,11 @@ Each line is one part of this repository and the light says how far it is today.
 |---|---|---|
 | Software | 🟢 | The app builds (`gradlew testDebugUnitTest assembleDebug`) and runs on a real phone against the CM5 test bench. |
 | Tests | 🟢 | 799 unit tests pass (`gradlew testDebugUnitTest`): endpoint safety, alarm decision, alarm watcher, translations and the read-only role. |
-| Interface | 🟡 | Sign-in, the camera monitor, arming and alarms and the radar are in use on a real phone; the Bluetooth set-up of a node has not been confirmed against a real node, and the solar, electrical and alarm-panel screens have not met real equipment. |
+| Interface | 🟡 | Sign-in, the camera monitor, arming and alarms, the radar and the solar batteries are in use on a real phone; the Bluetooth set-up of a node has not been confirmed against a real node, and the electrical and alarm-panel screens have not met real equipment. |
 | Hardware | 🟠 | Used on a real phone against the CM5 test bench; the background alarm watch under the battery rules of every phone maker is not proven. |
 | Security | 🟠 | The endpoint-safety and read-only-role rules are covered by unit tests; there has been no independent review. |
 | Updates | 🟠 | The updates from GitHub are in use on the phone. |
-| Integration | 🟠 | Push through Firebase is in the app but needs a Firebase project of its own and has not been tried on a phone. |
+| Integration | 🟠 | Push notices through Firebase have been received on a real phone; they need a Firebase project of the installation's own. |
 | Documentation | 🟢 | Eight languages and the changelog are up to date. |
 
 ## 🎯 Overview
@@ -249,8 +249,8 @@ ARMOR-ANDROID-CONTROL/
 
 **Known limits today**
 
-* The solar, electrical and alarm-panel screens have not met real equipment.
-* The Bluetooth set-up of a node has not been confirmed against a real node, and push through Firebase has not been tried on a phone.
+* The electrical and alarm-panel screens have not met real equipment.
+* The Bluetooth set-up of a node has not been confirmed against a real node.
 * The background alarm watch under the battery rules of every phone maker is not proven.
 * No independent security review.
 
@@ -273,7 +273,7 @@ README and texts exist in English, Spanish, French, Italian, German, Chinese, Ja
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Electrical node: meters, the message of the network's readings and the rules for switching
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Alarm node and panel: zones, arming, delays, siren and PIN, with the server or without it
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Touch panel: the state of the system on a wall screen, arming and acknowledging, and the home of the voice assistant
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board; updates over the network not tried there)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - The local network: its devices, the internet and what changes
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Central coordinator: telemetry, alarms, devices, solar readings and cameras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Web console: cameras, radar, alarms, solar energy and the 2D/3D site designer

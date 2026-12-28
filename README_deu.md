@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlichkeitsprüfung - was heute läuft:** Die Regeln für Adresssicherheit, Alarmentscheidung, Alarmwächter, Übersetzung und die Nur-Lese-Rolle sind von 799 Unit-Tests abgedeckt, und die App baut (`gradlew testDebugUnitTest assembleDebug`). Sie läuft auf einem echten Telefon gegen den CM5-Testaufbau: Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar, die Einrichtung eines Knotens per Bluetooth und die Updates von GitHub sind im Einsatz. **Noch nicht** bewiesen: die Solar-, Elektro- und Alarmzentralen-Bildschirme mit echten Geräten, Push über Firebase (es ist in der App und braucht ein eigenes Firebase-Projekt; es wurde noch nicht auf einem Handy erprobt) und die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers.
+**Ehrlichkeitsprüfung - was heute läuft:** Die Regeln für Adresssicherheit, Alarmentscheidung, Alarmwächter, Übersetzung und die Nur-Lese-Rolle sind von 799 Unit-Tests abgedeckt, und die App baut (`gradlew testDebugUnitTest assembleDebug`). Sie läuft auf einem echten Handy gegen den CM5-Prüfstand: Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar, die Solarbatterien mit ihren Zellen, die Push-Meldungen und die Updates von GitHub sind in Benutzung. Noch **nicht** belegt: die Bildschirme für Elektrik und Alarmzentralen mit echten Geräten, die Bluetooth-Einrichtung eines Knotens an einem echten Knoten und die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers.
 
 ---
 
@@ -65,11 +65,11 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 |---|---|---|
 | Software | 🟢 | Die App wird gebaut (`gradlew testDebugUnitTest assembleDebug`) und läuft auf einem echten Telefon gegen den CM5-Prüfstand. |
 | Tests | 🟢 | 799 Unit-Tests bestehen (`gradlew testDebugUnitTest`): Adresssicherheit, Alarmentscheidung, Alarmüberwachung, Übersetzungen und die Nur-Lese-Rolle. |
-| Oberfläche | 🟡 | Anmeldung, Kameramonitor, Scharfschalten und Alarme sowie das Radar sind auf einem echten Telefon im Einsatz; die Bluetooth-Einrichtung eines Knotens ist an einem echten Knoten nicht bestätigt, und die Bildschirme für Solar, Elektrik und Alarmzentrale sind noch keinen echten Geräten begegnet. |
+| Oberfläche | 🟡 | Anmeldung, Kameramonitor, Scharfschalten und Alarme, Radar und Solarbatterien sind auf einem echten Handy in Benutzung; die Bluetooth-Einrichtung eines Knotens ist nicht an einem echten Knoten bestätigt, und die Bildschirme für Elektrik und Alarmzentralen sind keinen echten Geräten begegnet. |
 | Hardware | 🟠 | Auf einem echten Telefon gegen den CM5-Prüfstand genutzt; die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers ist nicht belegt. |
 | Sicherheit | 🟠 | Die Regeln für Adresssicherheit und die Nur-Lese-Rolle sind durch Unit-Tests abgedeckt; es gab keine unabhängige Prüfung. |
 | Aktualisierungen | 🟠 | Die Aktualisierungen von GitHub werden auf dem Telefon genutzt. |
-| Integration | 🟠 | Push über Firebase ist in der App, braucht aber ein eigenes Firebase-Projekt und wurde auf einem Telefon nicht erprobt. |
+| Integration | 🟠 | Push-Meldungen über Firebase sind auf einem echten Handy angekommen; sie brauchen ein eigenes Firebase-Projekt der Installation. |
 | Dokumentation | 🟢 | Acht Sprachen und das Änderungsprotokoll sind aktuell. |
 
 ## 🎯 Überblick
@@ -249,8 +249,8 @@ ARMOR-ANDROID-CONTROL/
 
 **Bekannte Grenzen heute**
 
-* Die Bildschirme für Solar, Elektro und Alarmzentrale kennen keine echte Ausrüstung.
-* Die Bluetooth-Einrichtung eines Knotens wurde nicht an einem echten Knoten bestätigt, und Push über Firebase wurde auf einem Telefon nicht erprobt.
+* Die Bildschirme für Elektrik und Alarmzentralen sind keinen echten Geräten begegnet.
+* Die Bluetooth-Einrichtung eines Knotens ist nicht an einem echten Knoten bestätigt.
 * Die Alarmüberwachung im Hintergrund unter den Akkuregeln jedes Herstellers ist nicht erwiesen.
 * Keine unabhängige Sicherheitsprüfung.
 
@@ -273,7 +273,7 @@ README und Texte gibt es auf Englisch, Spanisch, Französisch, Italienisch, Deut
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Elektroknoten: Zähler, die Nachricht der Netzmesswerte und die Regeln fürs Schalten
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Alarmknoten und Alarmzentrale: Zonen, Scharfschalten, Verzögerungen, Sirene und PIN, mit dem Server oder ohne ihn
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Touch-Panel: der Systemzustand auf einem Wandbildschirm, Scharf- und Quittieren sowie das Zuhause des Sprachassistenten
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar-Touchscreen: Batterien und Wechselrichter, wie ARMOR-SERVER sie kennt (läuft auf ihrer echten Platine; das Update über das Netz wurde dort nicht erprobt)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar-Touchscreen: Batterien und Wechselrichter, wie ARMOR-SERVER sie kennt (läuft auf ihrer echten Platine)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - Das lokale Netzwerk: seine Geräte, das Internet und was sich ändert
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Zentraler Koordinator: Telemetrie, Alarme, Geräte, Solarmesswerte und Kameras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Web-Konsole: Kameras, Radar, Alarme, Solarenergie und 2D/3D-Standortdesigner

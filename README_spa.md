@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - qué funciona hoy:** Las reglas de seguridad de la dirección, de decisión de alarmas, del vigilante de alarmas, de traducción y del rol de solo lectura están cubiertas por 799 tests unitarios y la app compila (`gradlew testDebugUnitTest assembleDebug`). Funciona en un móvil real contra el banco de pruebas de la CM5: el acceso, el monitor de cámaras, el armado y las alarmas, el radar, la configuración de un nodo por Bluetooth y las actualizaciones desde GitHub están en uso. Lo que **todavía no** está probado: las pantallas solar, eléctrica y de centrales de alarma con equipos reales, el push por Firebase (está en la app y necesita un proyecto Firebase propio; aún no se ha probado en un móvil) y la vigilancia de alarmas en segundo plano bajo las reglas de batería de cada fabricante.
+**Comprobación de honestidad - qué funciona hoy:** Las reglas de seguridad de la dirección, de decisión de alarmas, del vigilante de alarmas, de traducción y del rol de solo lectura están cubiertas por 799 tests unitarios y la app compila (`gradlew testDebugUnitTest assembleDebug`). Corre en un móvil real contra el banco de pruebas CM5: el inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar, las baterías solares con sus celdas, los avisos push y las actualizaciones desde GitHub están en uso. Lo que **no** está probado todavía: las pantallas eléctrica y de centrales de alarma con equipos reales, la configuración Bluetooth de un nodo contra un nodo real y la vigilancia de alarmas en segundo plano con las reglas de batería de cada fabricante.
 
 ---
 
@@ -65,11 +65,11 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 |---|---|---|
 | Software | 🟢 | La app compila (`gradlew testDebugUnitTest assembleDebug`) y funciona en un móvil real contra el banco de pruebas CM5. |
 | Pruebas | 🟢 | Pasan 799 pruebas unitarias (`gradlew testDebugUnitTest`): seguridad de las direcciones, decisión de alarma, vigilante de alarmas, traducciones y rol de solo lectura. |
-| Interfaz | 🟡 | El inicio de sesión, el monitor de cámaras, el armado y las alarmas y el radar se usan en un móvil real; la configuración de un nodo por Bluetooth no se ha confirmado con un nodo real, y las pantallas solar, eléctrica y de panel de alarma no han visto equipos reales. |
+| Interfaz | 🟡 | El inicio de sesión, el monitor de cámaras, el armado y las alarmas, el radar y las baterías solares están en uso en un móvil real; la configuración Bluetooth de un nodo no se ha confirmado contra un nodo real, y las pantallas eléctrica y de centrales de alarma no se han encontrado con equipos reales. |
 | Hardware | 🟠 | Se usa en un móvil real contra el banco de pruebas CM5; la vigilancia de alarmas en segundo plano bajo las reglas de batería de cada fabricante no está probada. |
 | Seguridad | 🟠 | Las reglas de seguridad de direcciones y de rol de solo lectura están cubiertas por pruebas unitarias; no ha habido una revisión independiente. |
 | Actualizaciones | 🟠 | Las actualizaciones desde GitHub se usan en el móvil. |
-| Integración | 🟠 | El push mediante Firebase está en la app pero necesita un proyecto Firebase propio y no se ha probado en un móvil. |
+| Integración | 🟠 | Los avisos push por Firebase se han recibido en un móvil real; necesitan un proyecto de Firebase propio de la instalación. |
 | Documentación | 🟢 | Ocho idiomas y el historial de cambios están al día. |
 
 ## 🎯 Resumen
@@ -249,8 +249,8 @@ ARMOR-ANDROID-CONTROL/
 
 **Límites conocidos hoy**
 
-* Las pantallas de solar, eléctrico y panel de alarma no han conocido equipo real.
-* La configuración Bluetooth de un nodo no se ha confirmado con un nodo real, y el push de Firebase no se ha probado en un móvil.
+* Las pantallas eléctrica y de centrales de alarma no se han encontrado con equipos reales.
+* La configuración Bluetooth de un nodo no se ha confirmado contra un nodo real.
 * La vigilancia de alarmas en segundo plano bajo las reglas de batería de cada fabricante no está probada.
 * No hay revisión de seguridad independiente.
 
@@ -273,7 +273,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo eléctrico: medidores, el mensaje de las lecturas de la red y las reglas de maniobra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo y panel de alarma: zonas, armado, retardos, sirena y PIN, con el servidor o sin él
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Panel táctil: el estado del sistema en una pantalla de pared, armar y reconocer, y el hogar del asistente de voz
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real; la actualización por red no se ha probado en ella)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - La red local: sus dispositivos, internet y lo que cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinador central: telemetría, alarmas, dispositivos, lecturas solares y cámaras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Consola web: cámaras, radar, alarmas, energía solar y el diseñador 2D/3D del emplazamiento
