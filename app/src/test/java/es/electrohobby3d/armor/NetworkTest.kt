@@ -24,9 +24,9 @@ class NetworkTest {
        "internet":{"state":"down","since_ms":1790000000000,"gateway_ok":true,"latency_ms":12.5,"loss_percent":100,"outages_24h":2,"downtime_24h_s":900,
          "probes":[{"target":"1.1.1.1:443","kind":"tcp","ok":false},{"target":"8.8.8.8","kind":"dns","ok":true,"latency_ms":14.2}]},
        "devices":[
-         {"id":"14:2e:5e:86:d9:62","ip":"192.168.0.1","mac":"14:2e:5e:86:d9:62","vendor":"Sercomm","hostname":"WFADevice","kind":"router","online":true,"first_seen_ms":1,"last_seen_ms":2,
+         {"id":"14:2e:5e:00:00:01","ip":"192.168.0.1","mac":"14:2e:5e:00:00:01","vendor":"Sercomm","hostname":"WFADevice","kind":"router","online":true,"first_seen_ms":1,"last_seen_ms":2,
           "ports":[{"port":80,"proto":"tcp","service":"http"}],"note":{"name":"Router del salón","trusted":true,"updated_at":"x"}},
-         {"id":"96:b3:ed:0b:1c:18","ip":"192.168.0.12","mac":"96:b3:ed:0b:1c:18","randomized_mac":true,"kind":"phone","online":false,"first_seen_ms":1,"last_seen_ms":2},
+         {"id":"96:00:00:00:00:12","ip":"192.168.0.12","mac":"96:00:00:00:00:12","randomized_mac":true,"kind":"phone","online":false,"first_seen_ms":1,"last_seen_ms":2},
          {"id":"00:bc:99:aa:bb:01","ip":"192.168.0.203","kind":"camera","online":true,"first_seen_ms":1,"last_seen_ms":2,"ports":[{"port":554,"proto":"tcp","service":"rtsp"},{"port":23,"proto":"tcp","service":"telnet","banner":"login:"}],"services":["_rtsp._tcp"]},
          {"id":"","ip":"192.168.0.99","online":true},
          {"id":"ip-1","online":true}
@@ -35,7 +35,7 @@ class NetworkTest {
       {"node_id":"network-2"}
     ],
     "totals":{"nodes":1,"stale":0,"devices":3,"online":2,"unknown":2,"internet":"down"},
-    "events":[{"id":"e1","node_id":"network-1","kind":"new_device","at_ms":5,"device_id":"96:b3:ed:0b:1c:18"},{"id":"e2","node_id":"network-1","kind":"internet_up","at_ms":6,"outage_s":200},{"id":"","kind":"x"}],
+    "events":[{"id":"e1","node_id":"network-1","kind":"new_device","at_ms":5,"device_id":"96:00:00:00:00:12"},{"id":"e2","node_id":"network-1","kind":"internet_up","at_ms":6,"outage_s":200},{"id":"","kind":"x"}],
     "outages":[{"node_id":"network-1","kind":"internet","started_ms":100,"ended_ms":400,"duration_s":300}]}
     """.trimIndent()
 
@@ -89,8 +89,8 @@ class NetworkTest {
         val overview = NetworkParser.overview(JSONObject(answer))
         val devices = overview.nodes[0].devices
         fun event(kind: String, deviceId: String? = null, port: Int? = null, outage: Int? = null, detail: String? = null) = NetworkEvent("e", "network-1", kind, 1, deviceId, port, outage, detail)
-        assertEquals("Ha aparecido un dispositivo que nunca se había visto: 192.168.0.12", NetworkText.event(event("new_device", "96:b3:ed:0b:1c:18"), devices))
-        assertEquals("Router del salón (192.168.0.1) ha abierto el puerto 23", NetworkText.event(event("port_opened", "14:2e:5e:86:d9:62", 23), devices))
+        assertEquals("Ha aparecido un dispositivo que nunca se había visto: 192.168.0.12", NetworkText.event(event("new_device", "96:00:00:00:00:12"), devices))
+        assertEquals("Router del salón (192.168.0.1) ha abierto el puerto 23", NetworkText.event(event("port_opened", "14:2e:5e:00:00:01", 23), devices))
         assertEquals("Vuelve internet tras 3 min", NetworkText.event(event("internet_up", outage = 200), devices))
         assertEquals("Se cayó internet", NetworkText.event(event("internet_down"), devices))
         assertEquals("gone ha dejado de responder", NetworkText.event(event("device_offline", "gone"), devices))
