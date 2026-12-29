@@ -123,6 +123,46 @@ O ARMOR-ANDROID-CONTROL é a janela do telemóvel para o mesmo [ARMOR-SERVER](ht
   <img src="images/architecture.svg" alt="Arquitetura de ARMOR-ANDROID-CONTROL: quem o chama, o que contém e de que depende" width="100%">
 </p>
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="Ecrã de início de sessão" width="100%">
+</p>
+
+<p align="center"><em>Início de sessão: ler o código de configuração ou escrever o endereço do servidor em casa e fora.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Ecrã de estado" width="100%">
+</p>
+
+<p align="center"><em>Estado: armamento, alarmes, câmaras, dispositivos e nós.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="Alarmes" width="100%">
+</p>
+
+<p align="center"><em>A secção de alarmes sem nada pendente.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="Radar" width="100%">
+</p>
+
+<p align="center"><em>A secção de radar antes de colocar qualquer radar na planta.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="Mais opções" width="100%">
+</p>
+
+<p align="center"><em>Configuração de nós, assistente, meteorologia, solar e manutenção de baterias.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="Gráficos das células" width="100%">
+</p>
+
+<p align="center"><em>Um pequeno gráfico por célula, com a célula fora do intervalo em destaque (valores de exemplo).</em></p>
+
 ## 🔒 Segurança e proteção
 
 | Ameaça | Defesa |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        os guias deste repositório
 ├── tools/                                       as verificações de CI partilhadas e as ferramentas do projeto
 ├── .github/                                     fluxo de CI e modelos de issues e pull requests
-├── images/                                      faixa, ícone e as duas imagens deste README
+├── images/                                      faixa, ícone, imagens e capturas do README
 ├── build.sh build.bat                           compilar pelo fluxo de projeto partilhado
 ├── test.sh test.bat                             executar os testes pelo fluxo partilhado
 ├── run.sh run.bat                               arrancar pelo fluxo de projeto partilhado

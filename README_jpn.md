@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL は [ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUD
   <img src="images/architecture.svg" alt="ARMOR-ANDROID-CONTROL のアーキテクチャ：呼び出し元、内部、依存先" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="サインイン画面" width="100%">
+</p>
+
+<p align="center"><em>サインイン：設定コードを読み取るか、自宅用と外出先用のサーバーアドレスを入力します。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="状態画面" width="100%">
+</p>
+
+<p align="center"><em>状態：警戒状態、アラーム、カメラ、デバイス、ノード。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="アラーム" width="100%">
+</p>
+
+<p align="center"><em>未対応のないアラーム画面。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="レーダー" width="100%">
+</p>
+
+<p align="center"><em>図面にレーダーを配置する前のレーダー画面。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="その他のオプション" width="100%">
+</p>
+
+<p align="center"><em>ノード設定、アシスタント、天気、ソーラー、バッテリー保守。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="セルのグラフ" width="100%">
+</p>
+
+<p align="center"><em>セルごとの小さなグラフ。範囲外のセルを強調表示（サンプル値）。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 対策 |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        このリポジトリのガイド
 ├── tools/                                       共通の CI チェックとプロジェクトツール
 ├── .github/                                     CI ワークフローと Issue・Pull Request のテンプレート
-├── images/                                      バナー、アイコン、この README の 2 つの図
+├── images/                                      バナー、アイコン、画像、スクリーンショット
 ├── build.sh build.bat                           共通のプロジェクトワークフローでビルド
 ├── test.sh test.bat                             共通のワークフローでテストを実行
 ├── run.sh run.bat                               共通のプロジェクトワークフローで起動

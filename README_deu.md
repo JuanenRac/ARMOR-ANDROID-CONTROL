@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL ist das Fenster des Telefons auf denselben [ARMOR-SERVER](
   <img src="images/architecture.svg" alt="Architektur von ARMOR-ANDROID-CONTROL: wer es aufruft, was es enthält und wovon es abhängt" width="100%">
 </p>
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="Anmeldebildschirm" width="100%">
+</p>
+
+<p align="center"><em>Anmeldung: Einrichtungscode scannen oder Serveradresse für zu Hause und unterwegs eingeben.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Statusbildschirm" width="100%">
+</p>
+
+<p align="center"><em>Status: Scharfschaltung, Alarme, Kameras, Geräte und Knoten.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="Alarme" width="100%">
+</p>
+
+<p align="center"><em>Der Bereich Alarme ohne offene Meldungen.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="Radar" width="100%">
+</p>
+
+<p align="center"><em>Der Radarbereich, bevor ein Radar im Plan platziert ist.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="Weitere Optionen" width="100%">
+</p>
+
+<p align="center"><em>Knoten einrichten, Assistent, Wetter, Solar und Batteriewartung.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="Zellendiagramme" width="100%">
+</p>
+
+<p align="center"><em>Ein kleines Diagramm je Batteriezelle, die auffällige Zelle hervorgehoben (Beispielwerte).</em></p>
+
 ## 🔒 Sicherheit und Schutz
 
 | Bedrohung | Abwehr |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        die Anleitungen dieses Repositorys
 ├── tools/                                       die gemeinsamen CI-Prüfungen und Projektwerkzeuge
 ├── .github/                                     CI-Workflow sowie Vorlagen für Issues und Pull Requests
-├── images/                                      Banner, Symbol und die zwei Bilder dieses READMEs
+├── images/                                      Banner, Symbol, README-Bilder und Screenshots
 ├── build.sh build.bat                           Build über den gemeinsamen Projekt-Workflow
 ├── test.sh test.bat                             Tests über den gemeinsamen Workflow ausführen
 ├── run.sh run.bat                               Start über den gemeinsamen Projekt-Workflow

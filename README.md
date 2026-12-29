@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL is the phone's window on the same [ARMOR-SERVER](https://g
   <img src="images/architecture.svg" alt="ARMOR-ANDROID-CONTROL architecture: who calls it, what it holds and what it depends on" width="100%">
 </p>
 
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="Sign-in screen" width="100%">
+</p>
+
+<p align="center"><em>Sign-in: scan the set-up code or type the server address at home and away.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Status screen" width="100%">
+</p>
+
+<p align="center"><em>Status: arming state, alarms, cameras, devices and nodes.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="Alarms" width="100%">
+</p>
+
+<p align="center"><em>The alarms section with nothing pending.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="Radar" width="100%">
+</p>
+
+<p align="center"><em>The radar section before any radar is placed in the plan.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="More options" width="100%">
+</p>
+
+<p align="center"><em>Node set-up, assistant, weather, solar and battery maintenance.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="Cell charts" width="100%">
+</p>
+
+<p align="center"><em>One small chart per battery cell, with the cell out of range highlighted (sample values).</em></p>
+
 ## 🔒 Security & Safety
 
 | Threat | Defence |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        the guides of this repository
 ├── tools/                                       the shared CI checks and project tooling
 ├── .github/                                     CI workflow, issue and pull-request templates
-├── images/                                      banner, icon and the two pictures of this README
+├── images/                                      banner, icon, README pictures and screenshots
 ├── build.sh build.bat                           build through the shared project workflow
 ├── test.sh test.bat                             run the tests through the shared workflow
 ├── run.sh run.bat                               start through the shared project workflow
