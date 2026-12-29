@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL 是手机上通往 [ARMOR-STUDIO](https://github.com/Juane
   <img src="images/architecture.svg" alt="ARMOR-ANDROID-CONTROL 的架构：谁调用它、它包含什么、它依赖什么" width="100%">
 </p>
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="登录界面" width="100%">
+</p>
+
+<p align="center"><em>登录：扫描配置码，或输入在家和外出时使用的服务器地址。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="状态界面" width="100%">
+</p>
+
+<p align="center"><em>状态：布防状态、警报、摄像头、设备和节点。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="警报" width="100%">
+</p>
+
+<p align="center"><em>没有待处理事项的警报页面。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="雷达" width="100%">
+</p>
+
+<p align="center"><em>在平面图中放置雷达之前的雷达页面。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="更多选项" width="100%">
+</p>
+
+<p align="center"><em>节点配置、助手、天气、太阳能和电池维护。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="电芯图表" width="100%">
+</p>
+
+<p align="center"><em>每个电芯一张小图，超出范围的电芯高亮显示（示例数值）。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        本仓库的指南
 ├── tools/                                       共享的 CI 检查和项目工具
 ├── .github/                                     CI 工作流以及 Issue 和 Pull Request 模板
-├── images/                                      横幅、图标和本 README 的两幅图
+├── images/                                      横幅图、图标、图片和屏幕截图
 ├── build.sh build.bat                           通过共享的项目工作流构建
 ├── test.sh test.bat                             通过共享工作流运行测试
 ├── run.sh run.bat                               通过共享的项目工作流启动

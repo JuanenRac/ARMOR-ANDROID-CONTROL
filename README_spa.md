@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL es la ventana del móvil al mismo [ARMOR-SERVER](https://g
   <img src="images/architecture.svg" alt="Arquitectura de ARMOR-ANDROID-CONTROL: quién lo llama, qué contiene y de qué depende" width="100%">
 </p>
 
+## 🖼️ Capturas de pantalla
+
+Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna instalación real detrás.
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="Pantalla de acceso" width="100%">
+</p>
+
+<p align="center"><em>Acceso: escanear el código de configuración o escribir la dirección del servidor en casa y fuera.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Pantalla de estado" width="100%">
+</p>
+
+<p align="center"><em>Estado: armado, alarmas, cámaras, dispositivos y nodos.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="Alarmas" width="100%">
+</p>
+
+<p align="center"><em>La sección de alarmas sin nada pendiente.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="Radar" width="100%">
+</p>
+
+<p align="center"><em>La sección de radar antes de colocar ningún radar en el plano.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="Más opciones" width="100%">
+</p>
+
+<p align="center"><em>Configuración de nodos, asistente, meteorología, solar y mantenimiento de baterías.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="Gráficas de celdas" width="100%">
+</p>
+
+<p align="center"><em>Una gráfica pequeña por cada celda, con la celda fuera de rango destacada (valores de ejemplo).</em></p>
+
 ## 🔒 Seguridad y protección
 
 | Amenaza | Defensa |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        las guías de este repositorio
 ├── tools/                                       las comprobaciones de CI compartidas y las herramientas del proyecto
 ├── .github/                                     flujo de CI y plantillas de issues y pull requests
-├── images/                                      banner, icono y las dos imágenes de este README
+├── images/                                      banner, icono, imágenes y capturas del README
 ├── build.sh build.bat                           compilar con el flujo de proyecto compartido
 ├── test.sh test.bat                             ejecutar las pruebas con el flujo compartido
 ├── run.sh run.bat                               arrancar con el flujo de proyecto compartido

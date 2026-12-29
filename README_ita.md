@@ -123,6 +123,46 @@ ARMOR-ANDROID-CONTROL è la finestra del telefono sullo stesso [ARMOR-SERVER](ht
   <img src="images/architecture.svg" alt="Architettura di ARMOR-ANDROID-CONTROL: chi lo chiama, cosa contiene e da cosa dipende" width="100%">
 </p>
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/login.png" alt="Schermata di accesso" width="100%">
+</p>
+
+<p align="center"><em>Accesso: scansionare il codice di configurazione o scrivere l'indirizzo del server in casa e fuori.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Schermata di stato" width="100%">
+</p>
+
+<p align="center"><em>Stato: inserimento, allarmi, telecamere, dispositivi e nodi.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-alarms.png" alt="Allarmi" width="100%">
+</p>
+
+<p align="center"><em>La sezione allarmi senza nulla in sospeso.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-radar.png" alt="Radar" width="100%">
+</p>
+
+<p align="center"><em>La sezione radar prima di posizionare un radar sulla pianta.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/section-more.png" alt="Altre opzioni" width="100%">
+</p>
+
+<p align="center"><em>Configurazione dei nodi, assistente, meteo, solare e manutenzione delle batterie.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/solar-charts-cells-small.png" alt="Grafici delle celle" width="100%">
+</p>
+
+<p align="center"><em>Un piccolo grafico per ogni cella, con la cella fuori soglia evidenziata (valori di esempio).</em></p>
+
 ## 🔒 Sicurezza e protezione
 
 | Minaccia | Difesa |
@@ -228,7 +268,7 @@ ARMOR-ANDROID-CONTROL/
 ├── docs/                                        le guide di questo repository
 ├── tools/                                       i controlli CI condivisi e gli strumenti del progetto
 ├── .github/                                     workflow CI e modelli per issue e pull request
-├── images/                                      banner, icona e le due immagini di questo README
+├── images/                                      banner, icona, immagini e schermate
 ├── build.sh build.bat                           build tramite il flusso di progetto condiviso
 ├── test.sh test.bat                             eseguire i test tramite il flusso condiviso
 ├── run.sh run.bat                               avvio tramite il flusso di progetto condiviso

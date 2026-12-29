@@ -1,0 +1,142 @@
+{
+  "screens": [
+    {
+      "file": "login.png",
+      "alt": {
+        "en": "Sign-in screen",
+        "es": "Pantalla de acceso",
+        "de": "Anmeldebildschirm",
+        "fr": "Écran de connexion",
+        "it": "Schermata di accesso",
+        "ja": "サインイン画面",
+        "zh": "登录界面",
+        "pt": "Ecrã de início de sessão"
+      },
+      "caption": {
+        "en": "Sign-in: scan the set-up code or type the server address at home and away.",
+        "es": "Acceso: escanear el código de configuración o escribir la dirección del servidor en casa y fuera.",
+        "de": "Anmeldung: Einrichtungscode scannen oder Serveradresse für zu Hause und unterwegs eingeben.",
+        "fr": "Connexion : scanner le code de configuration ou saisir l'adresse du serveur à la maison et à l'extérieur.",
+        "it": "Accesso: scansionare il codice di configurazione o scrivere l'indirizzo del server in casa e fuori.",
+        "ja": "サインイン：設定コードを読み取るか、自宅用と外出先用のサーバーアドレスを入力します。",
+        "zh": "登录：扫描配置码，或输入在家和外出时使用的服务器地址。",
+        "pt": "Início de sessão: ler o código de configuração ou escrever o endereço do servidor em casa e fora."
+      }
+    },
+    {
+      "file": "home.png",
+      "alt": {
+        "en": "Status screen",
+        "es": "Pantalla de estado",
+        "de": "Statusbildschirm",
+        "fr": "Écran d'état",
+        "it": "Schermata di stato",
+        "ja": "状態画面",
+        "zh": "状态界面",
+        "pt": "Ecrã de estado"
+      },
+      "caption": {
+        "en": "Status: arming state, alarms, cameras, devices and nodes.",
+        "es": "Estado: armado, alarmas, cámaras, dispositivos y nodos.",
+        "de": "Status: Scharfschaltung, Alarme, Kameras, Geräte und Knoten.",
+        "fr": "État : armement, alarmes, caméras, appareils et nœuds.",
+        "it": "Stato: inserimento, allarmi, telecamere, dispositivi e nodi.",
+        "ja": "状態：警戒状態、アラーム、カメラ、デバイス、ノード。",
+        "zh": "状态：布防状态、警报、摄像头、设备和节点。",
+        "pt": "Estado: armamento, alarmes, câmaras, dispositivos e nós."
+      }
+    },
+    {
+      "file": "section-alarms.png",
+      "alt": {
+        "en": "Alarms",
+        "es": "Alarmas",
+        "de": "Alarme",
+        "fr": "Alarmes",
+        "it": "Allarmi",
+        "ja": "アラーム",
+        "zh": "警报",
+        "pt": "Alarmes"
+      },
+      "caption": {
+        "en": "The alarms section with nothing pending.",
+        "es": "La sección de alarmas sin nada pendiente.",
+        "de": "Der Bereich Alarme ohne offene Meldungen.",
+        "fr": "La section des alarmes sans rien en attente.",
+        "it": "La sezione allarmi senza nulla in sospeso.",
+        "ja": "未対応のないアラーム画面。",
+        "zh": "没有待处理事项的警报页面。",
+        "pt": "A secção de alarmes sem nada pendente."
+      }
+    },
+    {
+      "file": "section-radar.png",
+      "alt": {
+        "en": "Radar",
+        "es": "Radar",
+        "de": "Radar",
+        "fr": "Radar",
+        "it": "Radar",
+        "ja": "レーダー",
+        "zh": "雷达",
+        "pt": "Radar"
+      },
+      "caption": {
+        "en": "The radar section before any radar is placed in the plan.",
+        "es": "La sección de radar antes de colocar ningún radar en el plano.",
+        "de": "Der Radarbereich, bevor ein Radar im Plan platziert ist.",
+        "fr": "La section radar avant qu'un radar soit placé sur le plan.",
+        "it": "La sezione radar prima di posizionare un radar sulla pianta.",
+        "ja": "図面にレーダーを配置する前のレーダー画面。",
+        "zh": "在平面图中放置雷达之前的雷达页面。",
+        "pt": "A secção de radar antes de colocar qualquer radar na planta."
+      }
+    },
+    {
+      "file": "section-more.png",
+      "alt": {
+        "en": "More options",
+        "es": "Más opciones",
+        "de": "Weitere Optionen",
+        "fr": "Plus d'options",
+        "it": "Altre opzioni",
+        "ja": "その他のオプション",
+        "zh": "更多选项",
+        "pt": "Mais opções"
+      },
+      "caption": {
+        "en": "Node set-up, assistant, weather, solar and battery maintenance.",
+        "es": "Configuración de nodos, asistente, meteorología, solar y mantenimiento de baterías.",
+        "de": "Knoten einrichten, Assistent, Wetter, Solar und Batteriewartung.",
+        "fr": "Configuration des nœuds, assistant, météo, solaire et entretien des batteries.",
+        "it": "Configurazione dei nodi, assistente, meteo, solare e manutenzione delle batterie.",
+        "ja": "ノード設定、アシスタント、天気、ソーラー、バッテリー保守。",
+        "zh": "节点配置、助手、天气、太阳能和电池维护。",
+        "pt": "Configuração de nós, assistente, meteorologia, solar e manutenção de baterias."
+      }
+    },
+    {
+      "file": "solar-charts-cells-small.png",
+      "alt": {
+        "en": "Cell charts",
+        "es": "Gráficas de celdas",
+        "de": "Zellendiagramme",
+        "fr": "Graphiques des cellules",
+        "it": "Grafici delle celle",
+        "ja": "セルのグラフ",
+        "zh": "电芯图表",
+        "pt": "Gráficos das células"
+      },
+      "caption": {
+        "en": "One small chart per battery cell, with the cell out of range highlighted (sample values).",
+        "es": "Una gráfica pequeña por cada celda, con la celda fuera de rango destacada (valores de ejemplo).",
+        "de": "Ein kleines Diagramm je Batteriezelle, die auffällige Zelle hervorgehoben (Beispielwerte).",
+        "fr": "Un petit graphique par cellule, la cellule hors plage mise en évidence (valeurs d'exemple).",
+        "it": "Un piccolo grafico per ogni cella, con la cella fuori soglia evidenziata (valori di esempio).",
+        "ja": "セルごとの小さなグラフ。範囲外のセルを強調表示（サンプル値）。",
+        "zh": "每个电芯一张小图，超出范围的电芯高亮显示（示例数值）。",
+        "pt": "Um pequeno gráfico por célula, com a célula fora do intervalo em destaque (valores de exemplo)."
+      }
+    }
+  ]
+}
