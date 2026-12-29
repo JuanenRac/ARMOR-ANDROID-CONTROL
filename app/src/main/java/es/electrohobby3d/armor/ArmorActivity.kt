@@ -178,6 +178,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     var recentNodes by remember { mutableStateOf((preferences.getString("recent_nodes", "") ?: "").split(",").mapNotNull { NodeAddress.parse(it) }) }
     var watching by rememberSaveable { mutableStateOf(preferences.getBoolean("watch", false)) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val localNetworkPermission = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     val lifecycleOwner = LocalLifecycleOwner.current
     val validOrigin = ServerEndpoint.parse(origin) != null
     val currentOrigin = ServerEndpoint.parse(origin)?.origin.orEmpty()
@@ -281,7 +282,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     }
     LaunchedEffect(state.authenticated) {
         if (state.authenticated && android.os.Build.VERSION.SDK_INT >= 33 && !AlarmNotifier.canNotify(context)) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        if (state.authenticated && watching) AlarmWatcherService.start(context) else if (!state.authenticated) AlarmWatcherService.stop(context)
+        if (WatchOnOpen.mustStart(state.authenticated, watching)) AlarmWatcherService.start(context)   // signing out and the switch are what stop it
+        if (android.os.Build.VERSION.SDK_INT >= 37 && context.checkSelfPermission(LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED) localNetworkPermission.launch(LOCAL_NETWORK)
     }
     // The Radar tab: the design of the site once, and the nodes' targets every second and a half while it is open and the app is on screen.
     LaunchedEffect(section, state.authenticated, currentOrigin) {
@@ -498,6 +500,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                     topBar = {
                         TopBar(
                             host = savedUri?.host.orEmpty(), armed = state.snapshot.mode == "armed", connected = state.authenticated,
+                            silent = state.silent, lastReadAt = state.lastReadAt,
                             where = if (addresses.home != null && addresses.away != null) ServerEndpoint.parse(origin)?.let { if (addresses.isAway(it)) tr("Fuera de casa") else tr("En casa") }.orEmpty() else "",
                             onProfile = { profile = true }, onAbout = { about = true }, onLogout = { confirmLogout = true },
                             onPanic = if (state.panicGesture && state.can(CapabilityAction.OPERATE)) ({ viewModel.panicGesture(origin) }) else null,
@@ -835,12 +838,24 @@ private fun setWatching(context: Context, preferences: android.content.SharedPre
     if (on) {
         if (android.os.Build.VERSION.SDK_INT >= 33 && !AlarmNotifier.canNotify(context)) askPermission()
         AlarmWatcherService.start(context)
+        askToStayAwake(context)
     } else AlarmWatcherService.stop(context)
+}
+
+private const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+
+/** In deep rest Android holds back the network and the waits of a watch: the person is asked, once per switching on, to leave the app out of battery saving. */
+private fun askToStayAwake(context: Context) {
+    val power = context.getSystemService(android.os.PowerManager::class.java) ?: return
+    if (power.isIgnoringBatteryOptimizations(context.packageName)) return
+    runCatching {
+        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + context.packageName)))
+    }
 }
 
 /** The mark and the name, the state of the system, and the three account icons: profile, about and sign out. */
 @Composable
-private fun TopBar(host: String, armed: Boolean, connected: Boolean, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null) {
+private fun TopBar(host: String, armed: Boolean, connected: Boolean, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null, silent: Boolean = false, lastReadAt: Long = 0L) {
     Column(Modifier.background(ArmorColors.Background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ArmorLogo(Modifier.panicGesture(onPanic), size = 34.dp)   // the hidden gesture: only while the server offers it
@@ -854,9 +869,10 @@ private fun TopBar(host: String, armed: Boolean, connected: Boolean, where: Stri
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(if (connected) ArmorColors.Ok else ArmorColors.Alert)
+            val link = LinkStatus.of(connected, silent)
+            StatusDot(when (link) { LinkStatus.Connected -> ArmorColors.Ok; LinkStatus.NotAnswering -> ArmorColors.Amber; LinkStatus.Disconnected -> ArmorColors.Alert })
             Spacer(Modifier.width(8.dp))
-            Text(if (connected) host.ifBlank { tr("Conectado") } + (if (where.isBlank()) "" else " · $where") else tr("Sin conexión"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(if (link == LinkStatus.NotAnswering) trf("Sin respuesta desde las %s", java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(lastReadAt))) else if (connected) host.ifBlank { tr("Conectado") } + (if (where.isBlank()) "" else " · $where") else tr("Sin conexión"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IconButton(onClick = onProfile) { Icon(Icons.Filled.Person, contentDescription = tr("Mi cuenta"), tint = ArmorColors.Cyan) }
             IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, contentDescription = tr("Acerca de"), tint = ArmorColors.Cyan) }
             IconButton(onClick = onLogout) { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = tr("Cerrar sesión"), tint = ArmorColors.Alert) }

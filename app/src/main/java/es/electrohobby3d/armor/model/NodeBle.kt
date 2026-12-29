@@ -206,8 +206,7 @@ object NodeSettingsPatch {
         val brokerUri: String = "",
         val brokerUser: String = "",
         val brokerPassword: String = "",
-        val bluetoothMode: String = "",   // "", "setup", "always" or "off"
-    )
+        val bluetoothMode: String = "",   // "", "setup", "always" or "off", val uplinkChosen: Boolean = false, val addressChosen: Boolean = false)
 
     private fun octets(text: String): List<Int>? {
         val parts = text.trim().split(".")
@@ -242,14 +241,15 @@ object NodeSettingsPatch {
     fun build(form: Form): JSONObject {
         val patch = JSONObject()
         if (form.name.isNotBlank()) patch.put("node", JSONObject().put("name", form.name.trim()))
-        patch.put("uplink", if (form.useWifi) "wifi" else "ethernet")
+        // the form starts with the cable and an automatic address without knowing what the node has: they are sent only when the person chose them
+        if (form.useWifi || form.uplinkChosen) patch.put("uplink", if (form.useWifi) "wifi" else "ethernet")
         if (form.useWifi) {
             patch.put("sta", JSONObject().put("enabled", true).put("ssid", form.wifiSsid).apply { if (form.wifiPassword.isNotEmpty()) put("password", form.wifiPassword) })
         }
         // DHCP or a fixed address, on whichever connection the node uses: the cable or the Wi-Fi station
         val ip = JSONObject().put("dhcp", !form.fixedAddress)
         if (form.fixedAddress) ip.put("address", form.address.trim()).put("netmask", form.netmask.trim()).put("gateway", form.gateway.trim()).put("dns1", form.dns.trim().ifEmpty { form.gateway.trim() })
-        patch.put("ip", ip)
+        if (form.fixedAddress || form.addressChosen) patch.put("ip", ip)
         if (form.brokerUri.isNotBlank()) {
             patch.put("mqtt", JSONObject().put("enabled", true).put("uri", form.brokerUri.trim()).apply {
                 if (form.brokerUser.isNotBlank()) put("username", form.brokerUser.trim())

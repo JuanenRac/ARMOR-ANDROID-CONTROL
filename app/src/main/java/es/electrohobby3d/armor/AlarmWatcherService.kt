@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 class AlarmWatcherService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
+    private var network: NetworkWatcher? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -55,6 +56,9 @@ class AlarmWatcherService : Service() {
     private suspend fun watch() {
         // The address is read again on every pass: the app moves it between the address of the house and the one for outside as the phone changes place.
         fun savedOrigin() = getSharedPreferences("armor-control", Context.MODE_PRIVATE).getString("origin", "").orEmpty()
+        // With the screen closed nobody else follows the place of the phone, so the watch does it itself.
+        val place = (network ?: NetworkWatcher(this).also { network = it; it.start() }).place
+        val addressStore = PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE))
         var origin = savedOrigin()
         if (ServerEndpoint.parse(origin) == null) { stopWith(tr("Configura el servidor en la app.")); return }
         TrustPins.install(PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE)))
@@ -64,18 +68,27 @@ class AlarmWatcherService : Service() {
         // With the key tied to the unlocking of the phone, the session can be read only after the person has unlocked it: until then the watch waits (and says so by hearing nothing).
         while (scope.isActive && vault.has() && !KeyBoxes.sessionBox(this).usable()) delay(WAIT_FOR_UNLOCK_MS)
         vault.load(origin)?.let { client.restoreSessionCookie(origin, it.name, it.value) }
+        // the session of an address: its own if one is kept, else the one of the address in use is carried over, as the app does when it moves
+        fun moveTo(next: String) {
+            val own = vault.load(next)
+            if (own != null) client.restoreSessionCookie(next, own.name, own.value)
+            else client.sessionCookie(origin)?.let { client.restoreSessionCookie(next, it.first, it.second) }
+            origin = next
+        }
         var failures = 0
         var firstFailureAt = 0L
         while (scope.isActive) {
             try {
-                savedOrigin().takeIf { ServerEndpoint.parse(it) != null }?.let { origin = it }
+                val wanted = WatchAddress.choose(ServerAddresses.load(addressStore), place.value, ServerEndpoint.parse(savedOrigin()), failures)
+                if (wanted != null && wanted.origin != origin) moveTo(wanted.origin)
                 AlarmNotifier.poll(this, client, origin)
                 WatchRelay.refreshSolar(this, client, origin)   // the very short solar view of a watch, every few minutes and only while its option is on
                 WatchRelay.refreshService(this, client, origin)   // the events of the battery service mode, only while the option of the watch is on
                 failures = 0
                 firstFailureAt = 0L
             } catch (error: ArmorApiException) {
-                if (error.code == 401) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
+                // the other address refusing the session is not the end of the watch: the one in use in the app decides that
+                if (error.code == 401 && origin == savedOrigin()) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
                 failures += 1
                 if (failures == 1) firstFailureAt = System.currentTimeMillis()
             } catch (error: Exception) {
@@ -107,7 +120,7 @@ class AlarmWatcherService : Service() {
     /** Android 15 ends a data-sync foreground service after a few hours; tell the operator instead of dying silently. */
     override fun onTimeout(startId: Int, fgsType: Int) { stopWith(tr("Android detuvo la vigilancia en segundo plano; vuelve a activarla en la app.")) }
 
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onDestroy() { scope.cancel(); network?.stop(); super.onDestroy() }
 
     companion object {
         private const val WAIT_FOR_UNLOCK_MS = 15_000L

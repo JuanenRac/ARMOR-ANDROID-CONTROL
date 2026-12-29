@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17 asks for this before an app talks to addresses of the house. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Asked when the background watch is switched on, so that deep rest does not stop it. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- From Android 12: no other app's window is drawn over this one (see ObscuredTouchPolicy). -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
     <!-- The question of the phone's lock (fingerprint, face, PIN) is asked through the system's biometric manager. -->
