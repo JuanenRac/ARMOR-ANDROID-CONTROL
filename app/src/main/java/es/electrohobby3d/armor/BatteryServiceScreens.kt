@@ -63,7 +63,8 @@ fun servicePhaseName(phase: String): String = when (phase) {
     "verifying" -> tr("Comprobando series")
     "awaiting_answer" -> tr("Espera tu respuesta")
     "closed" -> tr("Cerrada")
-    else -> tr("Cancelada")
+    "cancelled" -> tr("Cancelada")
+    else -> trf("Estado desconocido (%s)", phase)
 }
 
 fun serviceInstruction(phase: String): String = when (phase) {
@@ -127,7 +128,8 @@ fun serviceStatusName(status: String): String = when (status) {
     "installed" -> tr("Instalada")
     "in_service" -> tr("En mantenimiento")
     "in_transit" -> tr("En tránsito")
-    else -> tr("Retirada")
+    "retired" -> tr("Retirada")
+    else -> trf("Estado desconocido (%s)", status)
 }
 
 fun serviceEventName(kind: String): String = when (kind) {
@@ -146,7 +148,8 @@ fun serviceProblemText(problem: String): String = when (problem) {
     "slot_other_group" -> tr("La pegatina del hueco es de otro grupo.")
     "slot_other_position" -> tr("La pegatina del hueco es de otra posición.")
     "battery_other_serial" -> tr("La batería leída tiene otra serie que la elegida.")
-    else -> tr("La batería leída es de otra marca que la elegida.")
+    "battery_other_brand" -> tr("La batería leída es de otra marca que la elegida.")
+    else -> trf("Problema desconocido (%s).", problem)
 }
 
 fun serviceNewBatteryText(reason: String?): String = when (reason) {

@@ -296,6 +296,7 @@ fun SettingsScreen(
             }
         }
         CertificateSection(origin)
+        HomeWifiSection()
         val soundContext = androidx.compose.ui.platform.LocalContext.current
         AlarmSoundsSection()
         AlarmVoiceSection()

@@ -1135,11 +1135,13 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
      * The phone changed place and the address in use is not the one for it: the session is the server's, not the address's, so the cookie is copied to the new address and the session is
      * checked there; only if it holds is the new address taken. [done] gets the new origin, or null when the session could not be carried over (the old address stays).
      */
-    fun moveTo(old: String, new: String, done: (String?) -> Unit) {
+    fun moveTo(old: String, new: String, move: HomeWifi.Move = HomeWifi.Move.Carry, kept: Pair<String, String>? = null, done: (String?) -> Unit) {
         if (old == new || ServerEndpoint.parse(new) == null) return
+        if (move == HomeWifi.Move.Refuse) { done(null); return }
         viewModelScope.launch {
             val moved = withContext(Dispatchers.IO) {
-                client.sessionCookie(old)?.let { client.restoreSessionCookie(new, it.first, it.second) }
+                val session = if (move == HomeWifi.Move.Carry) client.sessionCookie(old) else kept
+                session?.let { client.restoreSessionCookie(new, it.first, it.second) }
                 runCatching { client.studioSessionActive(new) }.getOrDefault(false)
             }
             done(if (moved) new else null)

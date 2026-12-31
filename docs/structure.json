@@ -136,14 +136,14 @@
       "name": "app/src/test/",
       "span": 1,
       "tree": {
-        "en": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} tests and a fake server",
-        "es": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} pruebas y un servidor falso",
-        "de": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} Tests und ein Fake-Server",
-        "fr": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} tests et un faux serveur",
-        "it": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} test e un server finto",
-        "ja": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} 件のテストと擬似サーバー",
-        "zh": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} 个测试和一个模拟服务器",
-        "pt": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|824}} testes e um servidor falso"
+        "en": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} tests and a fake server",
+        "es": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} pruebas y un servidor falso",
+        "de": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} Tests und ein Fake-Server",
+        "fr": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} tests et un faux serveur",
+        "it": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} test e un server finto",
+        "ja": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} 件のテストと擬似サーバー",
+        "zh": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} 个测试和一个模拟服务器",
+        "pt": "{{fact:kotlin_tests:ARMOR-ANDROID-CONTROL|827}} testes e um servidor falso"
       },
       "rows": [
         {

@@ -2106,5 +2106,12 @@
  "Nodo con aviso": "Nodo con un avviso",
  "Nodo sin avisos": "Nodo senza avvisi",
  "Foto guardada": "Foto salvata",
- "No se sabe cómo acabó": "Non si sa come è finita"
+ "No se sabe cómo acabó": "Non si sa come è finita",
+ "Estado desconocido (%s)": "Stato sconosciuto (%s)",
+ "Problema desconocido (%s).": "Problema sconosciuto (%s).",
+ "Mi wifi de casa": "La mia Wi-Fi di casa",
+ "La sesión solo se copia a la dirección de casa en las wifi marcadas como tuyas. En otra wifi se usa la dirección de fuera. Para que también valga con la pantalla apagada, concede la ubicación «todo el tiempo».": "La sessione viene copiata all'indirizzo di casa solo sulle reti Wi-Fi che hai segnato come tue. Sulle altre si usa l'indirizzo esterno. Perché valga anche a schermo spento, consenti la posizione «sempre».",
+ "Ninguna wifi marcada.": "Nessuna Wi-Fi segnata.",
+ "Marcar esta wifi como mía": "Segna questa Wi-Fi come mia",
+ "No se puede leer el nombre de la wifi: conéctate a ella, da el permiso de ubicación y activa la ubicación.": "Impossibile leggere il nome della Wi-Fi: collegati, consenti la posizione e attivala."
 }
