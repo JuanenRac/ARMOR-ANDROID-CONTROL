@@ -223,7 +223,7 @@ class ArmorViewModelTest {
         assertTrue(model.security.value.elevationNeeded)
         assertNull("no error message while it waits for the proof", model.state.value.message)
         model.elevate(origin, "pw", "")
-        until("the action done again") { model.state.value.message == "Done" }
+        until("the action done again, with its own words") { model.state.value.message == tr("Sistema ARMADO") }
         assertFalse(model.security.value.elevationNeeded)
         assertEquals(2, posts("/api/v1/mode"))
         assertEquals(1, posts("/api/v1/studio/elevate"))

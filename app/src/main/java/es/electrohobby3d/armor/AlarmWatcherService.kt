@@ -60,6 +60,8 @@ class AlarmWatcherService : Service() {
         if (ServerEndpoint.parse(origin) == null) { stopWith(tr("Configura el servidor en la app.")); return }
         TrustPins.install(PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE)))
         val client = SharedFeed.api
+        SharedFeed.keepCookies(this)
+        val trusted = TrustedPhone(client, KeystoreSigner(), TrustedPhoneSettings(PreferencesStore(preferences))) { Build.MODEL.orEmpty() }
         // The phone may have closed the app's process: the watcher carries the session kept by the app.
         val vault = KeyBoxes.sessionVault(this)
         // With the key tied to the unlocking of the phone, the session can be read only after the person has unlocked it: until then the watch waits (and says so by hearing nothing).
@@ -92,7 +94,7 @@ class AlarmWatcherService : Service() {
                     }
                 }
             } catch (error: ArmorApiException) {
-                if (error.code == 401 && origin == answered) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
+                if (error.code == 401 && origin == answered && !runCatching { trusted.renew(origin) }.getOrDefault(false)) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
                 failures += 1
                 if (failures == 1) firstFailureAt = System.currentTimeMillis()
             } catch (error: Exception) {

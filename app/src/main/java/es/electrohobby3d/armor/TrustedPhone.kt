@@ -145,10 +145,17 @@ class TrustedPhone(private val api: ArmorApi, private val signer: DeviceSigner, 
     }
 
     /** The person turned it off, or signed out of this server: the server forgets the phone (when it can be asked) and so does the app. The key is kept for the other servers unless [dropKey]. */
-    fun end(origin: String, dropKey: Boolean = false) {
+    fun end(origin: String, dropKey: Boolean = false, keepIfRefused: Boolean = false): Boolean {
         val id = settings.id(origin)
-        if (id != null) runCatching { api.trustRemove(origin, id) }
-        settings.clear(origin)
+        var removed = true
+        if (id != null) {
+            removed = try { api.trustRemove(origin, id); true }
+                catch (error: ElevationRequiredException) { if (keepIfRefused) throw error else false }   // the screen asks for the password and tries again
+                catch (error: ArmorApiException) { error.code == 404 }
+                catch (_: java.io.IOException) { false }
+        }
+        if (removed || !keepIfRefused) settings.clear(origin)   // signing out always forgets it here, so that the app does not open itself again
         if (dropKey) signer.forget()
+        return removed
     }
 }

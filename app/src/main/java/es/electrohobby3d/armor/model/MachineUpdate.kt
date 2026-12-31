@@ -20,6 +20,21 @@ data class MachineUpdatePreview(
     val project: String, val installed: Boolean, val localVersion: String, val githubVersion: String, val state: String, val updateAvailable: Boolean, val planId: String, val expiresInS: Int,
 )
 
+/** What a preview with nothing to install says: only "up to date" is up to date. */
+enum class MachineVerdict { UP_TO_DATE, NOT_CHECKED, NOT_INSTALLED, AHEAD, CANNOT_INSTALL, UNKNOWN }
+
+fun machineVerdict(preview: MachineUpdatePreview): MachineVerdict {
+    val state = preview.state.lowercase()
+    return when {
+        preview.updateAvailable -> MachineVerdict.CANNOT_INSTALL
+        state == "up to date" -> MachineVerdict.UP_TO_DATE
+        "unknown" in state && "github" in state || "not checked" in state -> MachineVerdict.NOT_CHECKED
+        state.startsWith("not installed") -> MachineVerdict.NOT_INSTALLED
+        state.startsWith("ahead") -> MachineVerdict.AHEAD
+        else -> MachineVerdict.UNKNOWN
+    }
+}
+
 data class MachineJobStep(val id: String, val state: String, val percent: Double)
 
 /** The job an apply started, as the maintenance helper reports it: steps with a bar each, a total, the log from a point on and the error when it failed. */

@@ -98,4 +98,12 @@ class ServerAddressesTest {
         for (problem in ReachProblem.entries) assertTrue(problem.message.isNotBlank())
         assertTrue(ReachProblem.HomeUnreachableNoRemote.message.contains("No se puede llegar a casa"))
     }
+
+    @Test fun `picking a saved server keeps the other address only when it is one of the pair`() {
+        val pair = ServerAddresses(home, away)
+        assertEquals(pair, pair.afterPicking(away))
+        val other = ServerEndpoint.parse("http://192.168.1.50:8080")!!
+        assertEquals(other, pair.afterPicking(other).home)
+        assertEquals(null, pair.afterPicking(other).away)
+    }
 }

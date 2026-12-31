@@ -2081,5 +2081,17 @@
  "Armado (dato antiguo)": "警戒中（古いデータ）",
  "Desarmado (dato antiguo)": "解除中（古いデータ）",
  "Sin respuesta desde las %s": "%s から応答がありません",
- "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "ローカルネットワークの権限がないと自宅のサーバーに接続できません。アプリの設定で許可してください。"
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "ローカルネットワークの権限がないと自宅のサーバーに接続できません。アプリの設定で許可してください。",
+ "Todavía no se ha leído el estado del sistema.": "システムの状態はまだ読み取られていません。",
+ "El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.": "サーバーから応答がありません。命令が実行されたかどうかは不明です。繰り返す前に状態を確認してください。",
+ "No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder.": "周辺を確認できませんでした。開いているドアや応答しないノードがある可能性があります。",
+ "El servidor no ha quitado este teléfono: quítalo desde Studio o vuelve a intentarlo.": "サーバーはこの電話を削除しませんでした。Studio から削除するか、もう一度お試しください。",
+ "Imagen detenida: no llega vídeo nuevo": "映像停止：新しい映像が届いていません",
+ "Escribe otra vez el número de serie para confirmar": "確認のためシリアル番号をもう一度入力してください",
+ "Leído a las %s": "%s に読み取り",
+ "No se ha podido consultar GitHub: no se sabe si hay una versión nueva.": "GitHub に問い合わせできませんでした。新しいバージョンがあるかは不明です。",
+ "El programa no está instalado en el equipo.": "このプログラムは機器にインストールされていません。",
+ "La versión instalada es más nueva que la publicada.": "インストール済みのバージョンは公開版より新しいです。",
+ "Hay una versión nueva, pero ahora no se puede instalar desde aquí.": "新しいバージョンがありますが、現在ここからはインストールできません。",
+ "No se puede saber si está al día.": "最新かどうかを判断できません。"
 }

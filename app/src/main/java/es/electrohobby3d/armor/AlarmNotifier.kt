@@ -153,7 +153,9 @@ object AlarmNotifier {
         val tracker = tracker(context)
         val window = client.history(origin, limit = 50)
         val events = freshEvents(tracker.last(origin), window, { after -> client.history(origin, limit = 200, after = after) })
-        val armed = client.status(origin).mode == "armed"
+        val mode = client.status(origin).mode
+        val armed = mode == "armed"
+        refreshWidget(context, mode)
         val notices = tracker.claim(origin, events, armed, NoticeLevelStore.current(context, client, origin))
         notices.forEach { post(context, it) }
         // An event the push should have brought long ago and that only the watch found: the push cannot be trusted for a while, and the watch goes back to the fast pace.
@@ -161,6 +163,14 @@ object AlarmNotifier {
         val now = System.currentTimeMillis()
         if (notices.any { notice -> events.any { it.id == notice.id && WatchPace.isMiss(health, eventAgeMs(it.at, now), now) } }) WatchPace.markMiss(context, now)
         return notices.size
+    }
+
+    @Volatile private var widgetMode: String? = null
+    /** The widget is drawn again when the watch reads another state than the last time. */
+    private fun refreshWidget(context: Context, mode: String) {
+        if (mode == widgetMode) return
+        widgetMode = mode
+        kotlinx.coroutines.runBlocking { StatusWidget.refresh(context) }
     }
 
     /** How old an event is by its time (ISO 8601); unknown counts as new, so a time that cannot be read never makes the watch distrust the push. */

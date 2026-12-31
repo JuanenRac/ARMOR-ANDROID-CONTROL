@@ -23,6 +23,7 @@ object SavedServerSession {
         val vault = KeyBoxes.sessionVault(context)
         if (!vault.has() || !KeyBoxes.sessionBox(context).usable()) return null
         val client = SharedFeed.api
+        SharedFeed.keepCookies(context)
         vault.load(origin)?.let { client.restoreSessionCookie(origin, it.name, it.value) }
         return origin to client
     }

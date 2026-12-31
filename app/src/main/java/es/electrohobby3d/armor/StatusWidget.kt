@@ -20,6 +20,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -39,6 +40,11 @@ object WidgetLook {
 }
 
 class StatusWidget : GlanceAppWidget() {
+    companion object {
+        /** Draws the widgets of the home screen again (nothing happens when the person has none). */
+        suspend fun refresh(context: Context) { runCatching { StatusWidget().updateAll(context.applicationContext) } }
+    }
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext
         Tr.init(app)
@@ -48,6 +54,8 @@ class StatusWidget : GlanceAppWidget() {
         val open = Intent(app, ArmorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val title = "A.R.M.O.R."
         val state = tr(face.phrase)
+        // when it was read: the widget is renewed now and then, and an old answer must not pass for the state of now
+        val read = if (face == SystemFace.UNKNOWN) "" else trf("Leído a las %s", Friendly.clock(java.time.Instant.now().toString()))
         provideContent {
             Column(
                 modifier = GlanceModifier.fillMaxSize().background(ColorProvider(Color(WidgetLook.background(face)))).padding(12.dp).clickable(actionStartActivity(open)),
@@ -56,6 +64,7 @@ class StatusWidget : GlanceAppWidget() {
             ) {
                 Text(title, style = TextStyle(color = ColorProvider(Color(0xFF9AA4AF)), fontSize = 12.sp))
                 Text(state, style = TextStyle(color = ColorProvider(Color(WidgetLook.text(face))), fontSize = 20.sp, fontWeight = FontWeight.Bold))
+                if (read.isNotEmpty()) Text(read, style = TextStyle(color = ColorProvider(Color(0xFF9AA4AF)), fontSize = 11.sp))
             }
         }
     }

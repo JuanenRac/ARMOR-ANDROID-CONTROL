@@ -9,7 +9,8 @@ package es.electrohobby3d.armor.model
 
 data class FieldNode(val id: String, val online: Boolean, val lux: Double?, val tracks: Int, val alert: String, val stale: Boolean = false, val targets: List<LiveTarget> = emptyList())
 data class ArmorSnapshot(
-    val mode: String = "disarmed",
+    /** "armed" or "disarmed"; "unknown" until it has been read: the app never says "disarmed" on its own. */
+    val mode: String = "unknown",
     val revision: Long = 0,
     val updatedAt: String = "",
     val nodes: List<FieldNode> = emptyList(),

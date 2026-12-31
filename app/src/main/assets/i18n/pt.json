@@ -2081,5 +2081,17 @@
  "Armado (dato antiguo)": "Armado (dado antigo)",
  "Desarmado (dato antiguo)": "Desarmado (dado antigo)",
  "Sin respuesta desde las %s": "Sem resposta desde as %s",
- "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Sem a permissão de rede local não é possível chegar ao servidor de casa. Conceda-a nas definições da aplicação."
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Sem a permissão de rede local não é possível chegar ao servidor de casa. Conceda-a nas definições da aplicação.",
+ "Todavía no se ha leído el estado del sistema.": "O estado do sistema ainda não foi lido.",
+ "El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.": "O servidor não respondeu: não se sabe se a ordem foi cumprida. Verifica o estado antes de a repetir.",
+ "No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder.": "Não foi possível verificar o perímetro: pode haver portas abertas ou nós sem responder.",
+ "El servidor no ha quitado este teléfono: quítalo desde Studio o vuelve a intentarlo.": "O servidor não removeu este telemóvel: remove-o no Studio ou tenta outra vez.",
+ "Imagen detenida: no llega vídeo nuevo": "Imagem parada: não chega vídeo novo",
+ "Escribe otra vez el número de serie para confirmar": "Escreve outra vez o número de série para confirmar",
+ "Leído a las %s": "Lido às %s",
+ "No se ha podido consultar GitHub: no se sabe si hay una versión nueva.": "Não foi possível consultar o GitHub: não se sabe se há uma versão nova.",
+ "El programa no está instalado en el equipo.": "O programa não está instalado no equipamento.",
+ "La versión instalada es más nueva que la publicada.": "A versão instalada é mais recente do que a publicada.",
+ "Hay una versión nueva, pero ahora no se puede instalar desde aquí.": "Há uma versão nova, mas agora não se pode instalar a partir daqui.",
+ "No se puede saber si está al día.": "Não se pode saber se está atualizado."
 }

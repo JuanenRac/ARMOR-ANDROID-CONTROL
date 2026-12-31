@@ -2081,5 +2081,17 @@
  "Armado (dato antiguo)": "Armed (old data)",
  "Desarmado (dato antiguo)": "Disarmed (old data)",
  "Sin respuesta desde las %s": "No answer since %s",
- "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Without the local network permission the server at home cannot be reached. Grant it in the settings of the app."
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Without the local network permission the server at home cannot be reached. Grant it in the settings of the app.",
+ "Todavía no se ha leído el estado del sistema.": "The state of the system has not been read yet.",
+ "El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.": "The server did not answer: it is not known whether the order was carried out. Check the state before repeating it.",
+ "No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder.": "The perimeter could not be checked: there may be open doors or nodes that do not answer.",
+ "El servidor no ha quitado este teléfono: quítalo desde Studio o vuelve a intentarlo.": "The server did not remove this phone: remove it from Studio or try again.",
+ "Imagen detenida: no llega vídeo nuevo": "Picture stopped: no new video arrives",
+ "Escribe otra vez el número de serie para confirmar": "Type the serial number again to confirm",
+ "Leído a las %s": "Read at %s",
+ "No se ha podido consultar GitHub: no se sabe si hay una versión nueva.": "GitHub could not be asked: it is not known whether there is a new version.",
+ "El programa no está instalado en el equipo.": "The program is not installed on the machine.",
+ "La versión instalada es más nueva que la publicada.": "The installed version is newer than the published one.",
+ "Hay una versión nueva, pero ahora no se puede instalar desde aquí.": "There is a new version, but it cannot be installed from here now.",
+ "No se puede saber si está al día.": "It cannot be told whether it is up to date."
 }

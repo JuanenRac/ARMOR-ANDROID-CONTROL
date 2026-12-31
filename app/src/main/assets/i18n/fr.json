@@ -2081,5 +2081,17 @@
  "Armado (dato antiguo)": "Armé (donnée ancienne)",
  "Desarmado (dato antiguo)": "Désarmé (donnée ancienne)",
  "Sin respuesta desde las %s": "Sans réponse depuis %s",
- "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Sans l'autorisation du réseau local, le serveur de la maison est inaccessible. Accordez-la dans les réglages de l'application."
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "Sans l'autorisation du réseau local, le serveur de la maison est inaccessible. Accordez-la dans les réglages de l'application.",
+ "Todavía no se ha leído el estado del sistema.": "L'état du système n'a pas encore été lu.",
+ "El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.": "Le serveur n'a pas répondu : on ne sait pas si l'ordre a été exécuté. Vérifie l'état avant de le répéter.",
+ "No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder.": "Impossible de vérifier le périmètre : des portes sont peut-être ouvertes ou des nœuds ne répondent pas.",
+ "El servidor no ha quitado este teléfono: quítalo desde Studio o vuelve a intentarlo.": "Le serveur n'a pas retiré ce téléphone : retire-le depuis Studio ou réessaie.",
+ "Imagen detenida: no llega vídeo nuevo": "Image arrêtée : aucune nouvelle vidéo n'arrive",
+ "Escribe otra vez el número de serie para confirmar": "Saisis à nouveau le numéro de série pour confirmer",
+ "Leído a las %s": "Lu à %s",
+ "No se ha podido consultar GitHub: no se sabe si hay una versión nueva.": "Impossible d'interroger GitHub : on ne sait pas s'il y a une nouvelle version.",
+ "El programa no está instalado en el equipo.": "Le programme n'est pas installé sur la machine.",
+ "La versión instalada es más nueva que la publicada.": "La version installée est plus récente que celle publiée.",
+ "Hay una versión nueva, pero ahora no se puede instalar desde aquí.": "Il y a une nouvelle version, mais elle ne peut pas être installée d'ici pour le moment.",
+ "No se puede saber si está al día.": "Impossible de savoir s'il est à jour."
 }

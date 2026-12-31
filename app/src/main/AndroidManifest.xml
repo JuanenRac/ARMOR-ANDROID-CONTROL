@@ -83,7 +83,7 @@
         <receiver android:name=".PresenceReceiver" android:exported="false" />
         <receiver android:name=".AlarmActionReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
-            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
         <!-- Shares an APK held in the app cache with Android's package
              installer through a temporary content:// URI; no file:// URI or

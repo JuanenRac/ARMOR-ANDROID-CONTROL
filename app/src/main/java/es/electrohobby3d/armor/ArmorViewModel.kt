@@ -101,6 +101,10 @@ data class MonitorUiState(
     val site: es.electrohobby3d.armor.model.SiteDesign? = null,
     val siteLoaded: Boolean = false,
     val authenticated: Boolean = false,
+    /** Whether the server has told what this person may do; until it does, it is asked again on each pass. */
+    val factsKnown: Boolean = false,
+    /** Grows every few passes without an answer, so that the other address of the house is looked for again. */
+    val silentRound: Int = 0,
     /** The server has not answered at all for a few passes: the address in use may be the wrong one for where the phone is. */
     val silent: Boolean = false,
     /** When the server last answered a full reading (0: never), in milliseconds since 1970. */
@@ -116,6 +120,14 @@ data class MonitorUiState(
 }
 
 class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val weatherClient: WeatherApiClient = WeatherApiClient()) : ViewModel() {
+    /** Grows when an order is sent and when it ends: a reading that was under way meanwhile is older than the answer of the order and is not shown. */
+    private val orderEpoch = java.util.concurrent.atomic.AtomicInteger()
+
+    private inline fun <R> ordering(order: () -> R): R {
+        orderEpoch.incrementAndGet()
+        try { return order() } finally { orderEpoch.incrementAndGet() }
+    }
+
     private val _state = MutableStateFlow(MonitorUiState())
     val state: StateFlow<MonitorUiState> = _state.asStateFlow()
     private val _noticeLevels = MutableStateFlow<NoticeLevels?>(null)
@@ -199,7 +211,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val before = _voice.value.messages.map { if (it.pending != null) it.copy(pending = null) else it }
         _voice.value = _voice.value.copy(busy = true, messages = if (confirm == null) before + VoiceMessage(true, phrase) else before)
         viewModelScope.launch {
-            val answer = runCatching { withContext(Dispatchers.IO) { client.voiceCommand(origin, phrase, language, confirm?.token) } }
+            val answer = runCatching { withContext(Dispatchers.IO) { ordering { client.voiceCommand(origin, phrase, language, confirm?.token) } } }
             val message = answer.fold(
                 onSuccess = { reply ->
                     val pending = reply.confirmationToken?.let { PendingVoice(phrase, it) }
@@ -221,7 +233,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     /** Only the nodes' state, quickly, for the live radar: the targets move every second. A failure is ignored; the next pass tries again. */
     suspend fun pollRadar(origin: String) = withContext(Dispatchers.IO) {
-        runCatching { client.status(origin) }.onSuccess { value -> _state.update { it.copy(snapshot = value) } }
+        val epoch = orderEpoch.get()
+        runCatching { client.status(origin) }.onSuccess { value -> _state.update { if (epoch == orderEpoch.get()) it.copy(snapshot = value) else it } }
     }
 
     /** The solar equipment, quickly, while the Solar screen is open. A failure is ignored; the next pass tries again. */
@@ -252,7 +265,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same action by itself
-                        retryAfterElevation = { block() }
+                        retryAfterElevation = { batteryCall(block) }
                         _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                         _battery.update { it.copy(busy = false) }
                     } else _battery.update { it.copy(busy = false, message = batteryErrorText(error)) }
@@ -299,7 +312,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, then the same order by itself
-                        retryAfterElevation = { block() }
+                        retryAfterElevation = { serviceCall(block) }
                         _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                         _service.update { it.copy(busy = false) }
                     } else _service.update { it.copy(busy = false, message = serviceErrorText(error)) }
@@ -340,7 +353,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same order by itself
-                        retryAfterElevation = { block() }
+                        retryAfterElevation = { controlCall(block) }
                         _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                         _control.update { it.copy(busy = false) }
                     } else _control.update { it.copy(busy = false, message = controlErrorText(error)) }
@@ -381,7 +394,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same step by itself
-                        retryAfterElevation = { block() }
+                        retryAfterElevation = { machineCall(block) }
                         _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                         _machine.update { it.copy(busy = false) }
                     } else _machine.update { it.copy(busy = false, message = machineUpdateErrorText(error)) }
@@ -544,10 +557,15 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         return false
     }
 
-    /** Signed in: the role and what the server asks of the phone's lock come from one request to the session. */
-    private fun MonitorUiState.signedIn(origin: String): MonitorUiState {
-        val facts = runCatching { client.sessionFacts(origin) }.getOrDefault(SessionFacts())
-        return copy(authenticated = true, role = facts.role, capabilities = facts.capabilities, deviceLock = facts.deviceLock, trustedDevices = facts.trustedDevices, panicGesture = facts.panicGesture)
+    private fun MonitorUiState.withFacts(facts: SessionFacts?): MonitorUiState = if (facts == null) this
+        else copy(factsKnown = true, role = facts.role, capabilities = facts.capabilities, deviceLock = facts.deviceLock, trustedDevices = facts.trustedDevices, panicGesture = facts.panicGesture)
+
+    private fun askFacts(origin: String): SessionFacts? = runCatching { client.sessionFacts(origin) }.getOrNull()
+
+    /** Signed in: the role and what the server asks of the phone's lock come from one request to the session (asked again by the polling when it fails). */
+    private fun enter(origin: String) {
+        val facts = askFacts(origin)
+        _state.update { it.withFacts(facts).copy(authenticated = true) }
     }
 
     /** The trusted phone of the app (null in a test or a preview: then nothing is renewed). */
@@ -579,7 +597,9 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     /** The person turned the switch off: the server forgets this phone and so does the app. */
     fun untrustThisPhone(origin: String) {
         val phone = trusted ?: return
-        viewModelScope.launch(Dispatchers.IO) { phone.end(origin) }
+        securityCall(origin) {
+            if (!phone.end(origin, keepIfRefused = true)) _state.update { it.copy(message = tr("El servidor no ha quitado este teléfono: quítalo desde Studio o vuelve a intentarlo.")) }
+        }
     }
 
     /** Asked before an action that must be confirmed with the lock of the phone; the screen puts the real question here, a test a stand-in. Null: nothing is asked. */
@@ -595,7 +615,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     private fun mutating(origin: String, success: String, needs: String = CapabilityAction.OPERATE, operation: suspend () -> Unit) {
         if (viewerRefused(needs)) return
-        action(origin, success, operation)
+        action(origin, success, order = true, operation)
     }
 
     /** Shows a message on screen. */
@@ -605,9 +625,10 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun dismissMessage() { _state.update { it.copy(message = null) } }
 
     fun refresh(origin: String) = action(origin, "Connection refreshed") {
+        val epoch = orderEpoch.get()
         val status = client.status(origin)
         val cameras = client.cameraViews(origin)
-        _state.update { it.copy(snapshot = status, cameras = cameras) }
+        _state.update { it.copy(snapshot = if (epoch == orderEpoch.get()) status else it.snapshot, cameras = cameras) }
     }
 
     fun login(origin: String, username: String, password: String) = action(origin, "Session established") {
@@ -622,7 +643,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             if (code == "totp_setup_required") throw ArmorApiException(securityError(code), error.code)
             throw error
         }
-        _state.update { it.signedIn(origin) }
+        enter(origin)
         refreshInternal(origin, loadMedia = true)
     }
 
@@ -658,7 +679,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     private val _security = MutableStateFlow(SecurityUiState())
     val security: StateFlow<SecurityUiState> = _security.asStateFlow()
-    @Volatile private var retryAfterElevation: (suspend () -> Unit)? = null
+    @Volatile private var retryAfterElevation: (() -> Unit)? = null
 
     fun cancelCode() { _security.update { it.copy(loginChallenge = null, message = null) } }
 
@@ -669,8 +690,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching {
                 withContext(Dispatchers.IO) {
                     client.completeSignIn(origin, challenge, code.trim())
-                    _state.update { it.signedIn(origin) }
-                    refreshInternal(origin, loadMedia = true)
+                    enter(origin)
+                    runCatching { refreshInternal(origin, loadMedia = true) }   // what cannot be read yet shows as "no data"
                 }
             }.onSuccess { _security.update { it.copy(loginChallenge = null) }; _state.update { it.copy(loading = false, message = "Session established") } }
                 .onFailure { error ->
@@ -686,8 +707,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             _security.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
-                    if (error is ElevationRequiredException) { retryAfterElevation = { block() }; _security.update { it.copy(busy = false, elevationNeeded = true, elevationError = null) } }
-                    else _security.update { it.copy(busy = false, message = securityError(((error as? ArmorApiException)?.apiError?.code.orEmpty()))) }
+                    if (error is ElevationRequiredException) { retryAfterElevation = { securityCall(origin, block) }; _security.update { it.copy(busy = false, elevationNeeded = true, elevationError = null) } }
+                    else _security.update { it.copy(busy = false, message = if (unanswered(error)) unknownOutcome() else securityError(((error as? ArmorApiException)?.apiError?.code.orEmpty()))) }
                 }
                 .onSuccess { _security.update { it.copy(busy = false) } }
         }
@@ -698,37 +719,45 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val sessions = client.mySessions(origin)
         _security.update { it.copy(totp = totp, sessions = sessions) }
         // only an administrator is answered; for anybody else the cards of the VPN simply are not there
-        _security.update { it.copy(setup = runCatching { client.remoteSetup(origin) }.getOrNull(), peerConfig = null) }
+        val setup = runCatching { client.remoteSetup(origin) }.getOrNull()
+        _security.update { it.copy(setup = setup, peerConfig = null) }
     }
     fun addVpnDevice(origin: String, name: String, fullTunnel: Boolean) = securityCall(origin) {
         val config = client.vpnAddPeer(origin, name, fullTunnel)
-        _security.update { it.copy(peerConfig = config, setup = client.remoteSetup(origin)) }
+        val setup = client.remoteSetup(origin)
+        _security.update { it.copy(peerConfig = config, setup = setup) }
     }
-    fun showVpnDevice(origin: String, name: String) = securityCall(origin) { _security.update { it.copy(peerConfig = client.vpnShowPeer(origin, name)) } }
+    fun showVpnDevice(origin: String, name: String) = securityCall(origin) { val shown = client.vpnShowPeer(origin, name); _security.update { it.copy(peerConfig = shown) } }
     fun removeVpnDevice(origin: String, name: String) = securityCall(origin) {
         client.vpnRemovePeer(origin, name)
-        _security.update { it.copy(peerConfig = it.peerConfig?.takeUnless { shown -> shown.name == name }, setup = client.remoteSetup(origin)) }
+        val setup = client.remoteSetup(origin)
+        _security.update { it.copy(peerConfig = it.peerConfig?.takeUnless { shown -> shown.name == name }, setup = setup) }
     }
-    fun setupVpn(origin: String, endpoint: String, port: Int, lan: String, routeLan: String) = securityCall(origin) { _security.update { it.copy(setup = client.vpnSetup(origin, endpoint, port, lan, routeLan)) } }
+    fun setupVpn(origin: String, endpoint: String, port: Int, lan: String, routeLan: String) = securityCall(origin) { val value = client.vpnSetup(origin, endpoint, port, lan, routeLan); _security.update { it.copy(setup = value) } }
     fun closeVpnConfig() { _security.update { it.copy(peerConfig = null) } }
-    fun setupDdns(origin: String, provider: String, domain: String, token: String, zone: String, record: String, url: String) = securityCall(origin) { _security.update { it.copy(setup = client.ddnsSetup(origin, provider, domain, token, zone, record, url)) } }
-    fun updateDdns(origin: String) = securityCall(origin) { _security.update { it.copy(setup = client.ddnsUpdate(origin)) } }
-    fun stopDdns(origin: String) = securityCall(origin) { _security.update { it.copy(setup = client.ddnsRemove(origin)) } }
+    fun setupDdns(origin: String, provider: String, domain: String, token: String, zone: String, record: String, url: String) = securityCall(origin) { val value = client.ddnsSetup(origin, provider, domain, token, zone, record, url); _security.update { it.copy(setup = value) } }
+    fun updateDdns(origin: String) = securityCall(origin) { val value = client.ddnsUpdate(origin); _security.update { it.copy(setup = value) } }
+    fun stopDdns(origin: String) = securityCall(origin) { val value = client.ddnsRemove(origin); _security.update { it.copy(setup = value) } }
     fun startSecondFactor(origin: String, password: String) = securityCall(origin) {
         val (secret, uri) = client.totpSetup(origin, password)
         _security.update { it.copy(setupSecret = secret, setupUri = uri, recoveryCodes = emptyList()) }
     }
     fun enableSecondFactor(origin: String, code: String) = securityCall(origin) {
         val codes = client.totpEnable(origin, code)
-        _security.update { it.copy(setupSecret = null, setupUri = null, recoveryCodes = codes, totp = client.totpState(origin), sessions = client.mySessions(origin)) }
+        _security.update { it.copy(setupSecret = null, setupUri = null, recoveryCodes = codes) }   // the codes are shown once: kept even if what follows fails
+        val totp = client.totpState(origin)
+        val sessions = client.mySessions(origin)
+        _security.update { it.copy(totp = totp, sessions = sessions) }
     }
     fun disableSecondFactor(origin: String, password: String) = securityCall(origin) {
         client.totpDisable(origin, password)
-        _security.update { it.copy(recoveryCodes = emptyList(), setupSecret = null, setupUri = null, totp = client.totpState(origin), sessions = client.mySessions(origin)) }
+        val totp = client.totpState(origin)
+        val sessions = client.mySessions(origin)
+        _security.update { it.copy(recoveryCodes = emptyList(), setupSecret = null, setupUri = null, totp = totp, sessions = sessions) }
     }
-    fun endSession(origin: String, session: SessionInfo) = securityCall(origin) { client.endSession(origin, session.id); _security.update { it.copy(sessions = client.mySessions(origin)) } }
-    fun endOtherSessions(origin: String) = securityCall(origin) { client.endOtherSessions(origin); _security.update { it.copy(sessions = client.mySessions(origin)) } }
-    fun checkRemote(origin: String) = securityCall(origin) { _security.update { it.copy(remote = client.remoteCheck(origin)) } }
+    fun endSession(origin: String, session: SessionInfo) = securityCall(origin) { client.endSession(origin, session.id); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
+    fun endOtherSessions(origin: String) = securityCall(origin) { client.endOtherSessions(origin); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
+    fun checkRemote(origin: String) = securityCall(origin) { val remote = client.remoteCheck(origin); _security.update { it.copy(remote = remote) } }
 
     /** The password (or a code) for the critical action that was refused; when it is right, the action is tried again by itself. */
     fun elevate(origin: String, password: String, code: String) {
@@ -739,7 +768,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
                 .onSuccess {
                     _security.update { it.copy(busy = false, elevationNeeded = false) }
                     val retry = retryAfterElevation; retryAfterElevation = null
-                    if (retry != null) action(origin, "Done") { retry() }
+                    retry?.invoke()
                 }
         }
     }
@@ -764,18 +793,18 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         if (ServerEndpoint.parse(origin) == null) return@withContext false
         if (session == null) {   // nothing kept: a trusted phone can still open the session by signing
             if (!renewWithTrustedPhone(origin)) return@withContext false
-            _state.update { it.signedIn(origin) }
+            enter(origin)
             return@withContext try { refreshInternal(origin, loadMedia = true); true } catch (error: Exception) { _state.update { it.copy(authenticated = false) }; false }
         }
         client.restoreSessionCookie(origin, session.name, session.value)
         try {
             if (!client.studioSessionActive(origin) && !renewWithTrustedPhone(origin)) { refused(); return@withContext false }
-            _state.update { it.signedIn(origin) }
+            enter(origin)
             refreshInternal(origin, loadMedia = true)
             true
         } catch (error: ArmorApiException) {
             if ((error.code == 401 || error.code == 403) && renewWithTrustedPhone(origin)) {
-                return@withContext try { _state.update { it.signedIn(origin) }; refreshInternal(origin, loadMedia = true); true } catch (_: Exception) { _state.update { it.copy(authenticated = false) }; false }
+                return@withContext try { enter(origin); refreshInternal(origin, loadMedia = true); true } catch (_: Exception) { _state.update { it.copy(authenticated = false) }; false }
             }
             if (error.code == 401 || error.code == 403) refused()
             _state.update { it.copy(authenticated = false) }
@@ -788,7 +817,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     fun restoreSession(origin: String) = action(origin, "Session restored") {
         require(client.studioSessionActive(origin)) { "Sign in to ARMOR-SERVER" }
-        _state.update { it.signedIn(origin) }
+        enter(origin)
         refreshInternal(origin, loadMedia = true)
     }
 
@@ -800,26 +829,46 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
                 trusted?.end(origin)   // a signed-out phone is no longer trusted by the server
                 runCatching { client.closeStudioSession(origin) }; client.forgetSession(origin)
             }
-            _state.update { MonitorUiState(message = "Session closed") }
+            forgetScreens("Session closed")
         }
+    }
+
+    /** Nothing of the session that ended stays: not the data of its screens, its recovery codes or an order waiting for a proof. */
+    private fun forgetScreens(message: String) {
+        retryAfterElevation = null
+        silentPasses = 0
+        _security.value = SecurityUiState()
+        _battery.value = BatteryUiState()
+        _service.value = ServiceUiState()
+        _control.value = NodeControlUiState()
+        _machine.value = MachineUpdateUiState()
+        _reports.value = ReportsUiState()
+        _voice.value = VoiceUiState()
+        _spoken.value = SpokenTurnUiState()
+        _noticeLevels.value = null
+        _serverPanel.value = null
+        _state.value = MonitorUiState(message = message)
     }
 
     fun loadMedia(origin: String) = action(origin, "Evidence library refreshed") {
         require(_state.value.authenticated) { "Sign in first" }
-        _state.update { it.copy(media = client.media(origin)) }
+        val media = client.media(origin)
+        _state.update { it.copy(media = media) }
     }
 
     fun snapshot(origin: String, camera: CameraView) = mutating(origin, "Snapshot saved: ${camera.name}", CapabilityAction.CAMERA_CONTROL) {
         require(_state.value.authenticated) { "Sign in first" }
         client.snapshot(origin, camera.id)
-        _state.update { it.copy(media = client.media(origin)) }
+        val media = client.media(origin)
+        _state.update { it.copy(media = media) }
     }
 
     fun toggleRecording(origin: String, camera: CameraView) = mutating(origin, if (_state.value.media.activeCameraIds.contains(camera.id)) "Recording finalized: ${camera.name}" else "Recording started: ${camera.name}", CapabilityAction.CAMERA_CONTROL) {
         require(_state.value.authenticated) { "Sign in first" }
         val start = !_state.value.media.activeCameraIds.contains(camera.id)
         client.recording(origin, camera.id, start)
-        _state.update { it.copy(media = client.media(origin)) }
+        val media = client.media(origin)
+        _state.update { it.copy(media = media) }
     }
 
     // PTZ commands go out strictly in the order they were given (a "stop" must never overtake its move), and
@@ -843,7 +892,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             mutating(origin, "Evidence removed") {
                 require(_state.value.authenticated) { "Sign in first" }
                 client.deleteMedia(origin, item)
-                _state.update { it.copy(media = client.media(origin)) }
+                val media = client.media(origin)
+                _state.update { it.copy(media = media) }
             }
         }
     }
@@ -855,6 +905,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     suspend fun pollOnce(origin: String, app: Context) = withContext(Dispatchers.IO) {
         try {
             SharedFeed.appRead()   // the watch in the background leaves its turn to the app while the app is reading
+            if (_state.value.authenticated && !_state.value.factsKnown) askFacts(origin)?.let { facts -> _state.update { it.withFacts(facts) } }
+            val epoch = orderEpoch.get()
             val status = client.status(origin)
             val cameras = client.cameraViews(origin)
             val window = client.history(origin, limit = 50)
@@ -871,13 +923,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             val armingModes = runCatching { client.armingModes(origin) }.getOrNull()
             _state.update { it.copy(
                 solar = solar ?: it.solar, electrical = electrical ?: it.electrical, network = network ?: it.network, armingModes = armingModes ?: it.armingModes,
-                snapshot = status, cameras = cameras, events = mergeEvents(window, it.events), cameraHealth = health,
+                snapshot = if (epoch == orderEpoch.get()) status else it.snapshot, cameras = cameras, events = mergeEvents(window, it.events), cameraHealth = health,
                 alarms = alarms?.first ?: it.alarms, closedAlarms = alarms?.second ?: it.closedAlarms, devices = devices ?: it.devices, silent = false, lastReadAt = System.currentTimeMillis(),
             ) }
             silentPasses = 0
         } catch (error: ArmorApiException) {
-            if (error.code == 401) _state.update { MonitorUiState(message = tr("La sesión ha caducado: inicia sesión de nuevo")) }
-            else if (error.code == null) noteSilence()
+            val code = error.code
+            if (code == 401) forgetScreens(tr("La sesión ha caducado: inicia sesión de nuevo"))
+            else if (code == null || code >= 500 || code == 429) noteSilence()
         } catch (_: Exception) {
             // The server may be restarting or the network changing; the next pass tries again.
             noteSilence()
@@ -886,8 +939,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     private var silentPasses = 0
 
-    /** Three passes in a row without an answer of any kind: the screen is told, and it looks for the other address of the house. */
-    private fun noteSilence() { silentPasses += 1; if (silentPasses == 3) _state.update { it.copy(silent = true) } }
+    /** Every three passes in a row without a good answer: the screen is told, and it looks for the other address of the house again. */
+    private fun noteSilence() { silentPasses += 1; if (silentPasses % 3 == 0) _state.update { it.copy(silent = true, silentRound = it.silentRound + 1) } }
 
     /** The check before arming; null when the server cannot answer it (the person may still arm). */
     suspend fun preflight(origin: String): es.electrohobby3d.armor.model.Preflight? = withContext(Dispatchers.IO) { runCatching { client.preflight(origin) }.getOrNull() }
@@ -898,7 +951,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         confirmed(if (mode == "armed") tr("Armar el sistema") else tr("Desarmar el sistema")) {
             mutating(origin, if (mode == "armed") tr("Sistema ARMADO") else tr("Sistema DESARMADO")) {
                 require(_state.value.authenticated) { "Sign in first" }
-                _state.update { it.copy(snapshot = client.setMode(origin, mode, pin)) }
+                val after = ordering { client.setMode(origin, mode, pin) }
+                _state.update { it.copy(snapshot = after, silent = false, lastReadAt = System.currentTimeMillis()) }
             }
         }
     }
@@ -914,18 +968,23 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         return withContext(Dispatchers.IO) {
             try {
                 require(_state.value.authenticated) { "Sign in first" }
-                val snapshot = client.setArmingMode(origin, mode, pin, confirmUnassigned)
+                val snapshot = ordering { client.setArmingMode(origin, mode, pin, confirmUnassigned) }
                 val modes = runCatching { client.armingModes(origin) }.getOrNull()
-                _state.update { it.copy(snapshot = snapshot, armingModes = modes ?: it.armingModes, message = trf("Sistema armado: %s", es.electrohobby3d.armor.model.ArmingModeText.name(mode))) }
+                _state.update { it.copy(snapshot = snapshot, silent = false, lastReadAt = System.currentTimeMillis(), armingModes = modes ?: it.armingModes, message = trf("Sistema armado: %s", es.electrohobby3d.armor.model.ArmingModeText.name(mode))) }
                 null
             } catch (error: es.electrohobby3d.armor.model.ArmingModeException) {
                 error.reason to error.message.orEmpty()
             } catch (error: ElevationRequiredException) {   // from outside the house: the password again, then the same arming by itself
-                retryAfterElevation = { armInMode(origin, mode, pin, confirmUnassigned) }
+                retryAfterElevation = {
+                    viewModelScope.launch {
+                        val refusal = armInMode(origin, mode, pin, confirmUnassigned)
+                        if (refusal != null && refusal.first != "elevation") say(refusal.second)
+                    }
+                }
                 _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                 "elevation" to ""
             } catch (error: Exception) {
-                "failed" to (error.message ?: tr("No se pudo cambiar el modo."))
+                "failed" to (if (unanswered(error)) unknownOutcome() else error.message ?: tr("No se pudo cambiar el modo."))
             }
         }
     }
@@ -975,7 +1034,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val send = {
             mutating(origin, trf("%s: orden enviada", device.name)) {
                 client.commandDevice(origin, device.id, command, confirm)
-                _state.update { it.copy(devices = client.devices(origin)) }
+                val devices = client.devices(origin)
+                _state.update { it.copy(devices = devices) }
             }
         }
         // a lock, a circuit of the board and a critical device are not a click: they ask for the lock of the phone first
@@ -1006,17 +1066,23 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun openServerPanel(origin: String, nodeId: String) {
         val under = NodeServerPanel.address(origin, nodeId) ?: return
         val open: suspend () -> Unit = { _serverPanel.value = client.nodePanelTicket(origin, nodeId) ?: OpenedPanel(under, under) }
+        val again = { openServerPanel(origin, nodeId) }
         viewModelScope.launch {
             runCatching { withContext(Dispatchers.IO) { open() } }.onFailure { error ->
                 if (error is ElevationRequiredException) {
-                    retryAfterElevation = open
+                    retryAfterElevation = again
                     _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                 } else _state.update { it.copy(message = error.message ?: "Server operation failed") }
             }
         }
     }
 
-    private fun action(origin: String, success: String, operation: suspend () -> Unit) {
+    /** No answer at all, or a proxy that could not reach the server: an order sent this way may or may not have been carried out. */
+    private fun unanswered(error: Throwable): Boolean = error is java.io.IOException || (error as? ArmorApiException)?.code in 502..504
+
+    private fun unknownOutcome(): String = tr("El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.")
+
+    private fun action(origin: String, success: String, order: Boolean = false, operation: suspend () -> Unit) {
         if (ServerEndpoint.parse(origin) == null) { _state.update { it.copy(message = "Enter a valid HTTPS origin or a private-LAN HTTP origin") }; return }
         viewModelScope.launch {
             _state.update { it.copy(loading = true, message = null) }
@@ -1024,9 +1090,12 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
                 .onSuccess { _state.update { it.copy(loading = false, message = success) } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // from outside the house: the password again, then the same action by itself
-                        retryAfterElevation = operation
+                        retryAfterElevation = { action(origin, success, order, operation) }
                         _security.update { it.copy(elevationNeeded = true, elevationError = null) }
                         _state.update { it.copy(loading = false) }
+                    } else if (order && unanswered(error)) {
+                        _state.update { it.copy(loading = false, message = unknownOutcome(), silent = true) }   // what is on screen is old until the next reading
+                        runCatching { withContext(Dispatchers.IO) { refreshInternal(origin, false) } }
                     } else _state.update { it.copy(loading = false, message = error.message ?: "Server operation failed") }
                 }   // the error, not the (empty) message of the state: a wrong PIN, a lock and a refusal are told as they are
         }
@@ -1036,20 +1105,20 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     /** An answer of any kind from the server (even a refusal) means the address is the right one; only silence (no HTTP status) means it is not. */
     private fun answers(origin: String, failed: (Exception) -> Unit): Boolean = try { client.sessionFacts(origin); true }
-        catch (error: ArmorApiException) { if (error.code == null) failed(error); error.code != null } catch (error: Exception) { failed(error); false }
+        catch (error: ArmorApiException) { val silent = error.code == null || error.code in 502..504; if (silent) failed(error); !silent } catch (error: Exception) { failed(error); false }
 
     /**
      * Chooses the address to use (the private one at home, the one for outside away, and the other when the chosen one is silent) and reports it. [pinMismatch] tells whether the rules of the
      * certificate refused something meanwhile, so that the message can say the certificate changed instead of "unreachable".
      */
-    fun reach(addresses: ServerAddresses, place: NetworkPlace, networkAvailable: Boolean, pinMismatch: () -> Boolean = { TrustPins.takeMismatch() }, done: (Selection) -> Unit) {
+    fun reach(addresses: ServerAddresses, place: NetworkPlace, networkAvailable: Boolean, pinMismatch: () -> Boolean = { TrustPins.takeMismatch() }, quiet: Boolean = false, done: (Selection) -> Unit) {
         viewModelScope.launch {
-            _state.update { it.copy(loading = true, message = null) }
+            if (!quiet) _state.update { it.copy(loading = true, message = null) }
             var cause: ReachProblem? = null   // the first cause an error showed, so that the message says it instead of only "no answer"
             val selection = withContext(Dispatchers.IO) {
                 Connector.select(addresses, place, networkAvailable, pinMismatch, { cause }) { endpoint -> answers(endpoint.origin) { error -> cause = cause ?: ReachProblem.causeOf(error) } }
             }
-            _state.update { it.copy(loading = false, message = (selection as? Selection.Failed)?.problem?.message) }
+            if (!quiet) _state.update { it.copy(loading = false, message = (selection as? Selection.Failed)?.problem?.message) }
             done(selection)
         }
     }
@@ -1096,6 +1165,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     }
 
     private fun refreshInternal(origin: String, loadMedia: Boolean) {
+        val epoch = orderEpoch.get()
         val status = client.status(origin)
         val cameras = client.cameraViews(origin)
         val alarms = runCatching { client.alarms(origin) }.getOrNull()
@@ -1103,6 +1173,9 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val solar = runCatching { client.solar(origin) }.getOrNull()
         val electrical = runCatching { client.electrical(origin) }.getOrNull()
         val network = runCatching { client.network(origin) }.getOrNull()
-        _state.update { it.copy(solar = solar, electrical = electrical, network = network, snapshot = status, cameras = cameras, alarms = alarms?.first ?: emptyList(), closedAlarms = alarms?.second ?: emptyList(), devices = devices ?: emptyList(), media = if (loadMedia) client.media(origin) else it.media, silent = false, lastReadAt = System.currentTimeMillis()) }
+        val media = if (loadMedia) client.media(origin) else null
+        silentPasses = 0
+        // a reading that failed keeps what was there: a lost request must not empty the alarms or say that all is calm
+        _state.update { it.copy(solar = solar ?: it.solar, electrical = electrical ?: it.electrical, network = network ?: it.network, snapshot = if (epoch == orderEpoch.get()) status else it.snapshot, cameras = cameras, alarms = alarms?.first ?: it.alarms, closedAlarms = alarms?.second ?: it.closedAlarms, devices = devices ?: it.devices, media = media ?: it.media, silent = false, lastReadAt = System.currentTimeMillis()) }
     }
 }

@@ -16,8 +16,13 @@ import android.content.Intent
  * on and the app still holds a session for the server (without one it would only say, at once, that the session expired).
  */
 class BootReceiver : BroadcastReceiver() {
+    companion object {
+        /** The phone started, or a new version of the app was installed (which ends the watch). */
+        fun handles(action: String?): Boolean = action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (!handles(intent.action)) return
         val preferences = context.getSharedPreferences("armor-control", Context.MODE_PRIVATE)
         runCatching { PresenceGeofence.restore(context) }   // the circles around home are forgotten when the phone restarts
         if (!preferences.getBoolean("watch", false)) return

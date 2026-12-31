@@ -41,17 +41,17 @@ import kotlinx.coroutines.launch
 /** Where the picker is: choosing, showing what the check before arming found, asking to confirm a mode with nothing assigned, or asking for the PIN. */
 internal sealed interface ArmingStage {
     data object Pick : ArmingStage
-    data class Check(val mode: String, val check: Preflight) : ArmingStage
+    data class Check(val mode: String, val check: Preflight?) : ArmingStage   // null: the check could not be had
     data class Confirm(val mode: String) : ArmingStage
     data class Pin(val mode: String, val problem: String? = null) : ArmingStage
 }
 
 /**
  * The check before arming applies to an arm from disarmed, as to a plain arm (a switch between modes is not an arm): the picker shows what it found when it found something and goes straight
- * to the server when the perimeter is fine or the check could not be had. Null means: go on and arm.
+ * to the server when the perimeter is fine. A check that could not be had is shown too, so that the person arms knowing it. Null means: go on and arm.
  */
 internal fun checkStage(mode: String, systemArmed: Boolean, check: Preflight?): ArmingStage.Check? =
-    if (!systemArmed && check != null && check.issues.isNotEmpty()) ArmingStage.Check(mode, check) else null
+    if (!systemArmed && (check == null || check.issues.isNotEmpty())) ArmingStage.Check(mode, check) else null
 
 /**
  * The next stage after the server refused with [reason] while arming [mode]; null when the picker has nothing more to ask (the message is shown). [pinTyped] says that a PIN was already
@@ -100,17 +100,18 @@ internal fun ArmingModeDialog(
     when (val shown = stage) {
         is ArmingStage.Check -> AlertDialog(
             onDismissRequest = onDismiss, containerColor = ArmorColors.SurfaceRaised,
-            icon = { IconBadge(Icons.Filled.Shield, if (shown.check.ready) ArmorColors.Ok else ArmorColors.Amber, size = 56.dp) },
+            icon = { IconBadge(Icons.Filled.Shield, if (shown.check?.ready == true) ArmorColors.Ok else ArmorColors.Amber, size = 56.dp) },
             title = { Text(trf("Armar: %s", ArmingModeText.name(shown.mode))) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    shown.check.issues.forEach { issue ->
+                    if (shown.check == null) Text(tr("No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
+                    shown.check?.issues?.forEach { issue ->
                         Text((if (issue.blocks) "⛔ " else "⚠ ") + PreflightText.describe(issue), style = MaterialTheme.typography.bodySmall, color = if (issue.blocks) ArmorColors.Amber else ArmorColors.Muted)
                     }
                     problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = ArmorColors.Alert) }
                 }
             },
-            confirmButton = { Button(enabled = !busy, onClick = { attempt(shown.mode, null, false) }) { Text(if (shown.check.ready) tr("Armar") else tr("Armar igualmente")) } },
+            confirmButton = { Button(enabled = !busy, onClick = { attempt(shown.mode, null, false) }) { Text(if (shown.check?.ready == true) tr("Armar") else tr("Armar igualmente")) } },
             dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar")) } },
         )
         is ArmingStage.Pin -> AlertDialog(

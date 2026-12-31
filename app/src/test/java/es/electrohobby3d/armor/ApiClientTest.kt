@@ -60,7 +60,7 @@ class ApiClientTest {
         assertEquals(listOf(false, null, 0, "normal"), listOf(south.online, south.lux, south.tracks, south.alert))
         server.reply(200, "{}")
         val empty = client.status(origin)
-        assertEquals("disarmed", empty.mode)
+        assertEquals("a mode that is not said is unknown, not disarmed", "unknown", empty.mode)
         assertTrue(empty.nodes.isEmpty())
     }
 
