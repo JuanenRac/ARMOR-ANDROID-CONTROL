@@ -136,7 +136,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     var awayPort by rememberSaveable { mutableStateOf(if ((savedAway?.port ?: -1) in 1..65535) savedAway?.port.toString() else "443") }
     var addresses by remember { mutableStateOf(ServerAddresses.load(addressStore)) }
     var username by rememberSaveable { mutableStateOf(preferences.getString("user", "") ?: "") }
-    var password by remember { mutableStateOf("") }   // never handed to the saved state of the screen
+    var password by rememberTyped("signin.password")   // in memory only, through a rotation: never handed to the saved state of the screen
     var section by rememberSaveable { mutableStateOf(Section.Status) }
     var closedBanner by rememberSaveable { mutableStateOf<String?>(null) }
     var moreTab by rememberSaveable { mutableStateOf<MoreTab?>(null) }
@@ -845,7 +845,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                     ServerUpdateNotice(newerOnServer.versionName, onInstall = { serverUpdates.downloadAndInstall(); section = Section.More; moreTab = MoreTab.Updates }, onLater = { serverUpdates.closeNotice() })
                 }
             }
-            if (securityState.elevationNeeded && state.authenticated) ElevationDialog(securityState.elevationError, securityState.busy, onConfirm = { password, code -> viewModel.elevate(currentOrigin, password, code) }, onDismiss = { viewModel.dismissElevation() })
+            if (securityState.elevationNeeded && state.authenticated) ElevationDialog(securityState.elevationOrder, securityState.elevationError, securityState.busy, onConfirm = { password, code -> viewModel.elevate(currentOrigin, password, code) }, onDismiss = { viewModel.dismissElevation() })
             if (about) AboutDialog(onDismiss = { about = false }, origin = currentOrigin, role = state.role)
         }
     }

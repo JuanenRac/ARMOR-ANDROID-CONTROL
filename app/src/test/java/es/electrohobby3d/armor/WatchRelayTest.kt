@@ -142,6 +142,19 @@ class WatchRelayTest {
     }
 
     @Test
+    fun `the watch is told whether its confirmation was carried out`() {
+        val done = WatchRelay.answers("al-1", true).map { JSONObject(it) }
+        assertEquals(listOf("alert_result", "alert_clear"), done.map { it.getString("type") })
+        assertEquals(true, done[0].getBoolean("done"))
+        assertEquals("al-1", done[0].getString("alertId"))
+        val failed = WatchRelay.answers("al-1", false).map { JSONObject(it) }
+        assertEquals(listOf("alert_result"), failed.map { it.getString("type") })
+        assertEquals(false, failed[0].getBoolean("done"))
+        val types = contract().getJSONObject("types").getJSONArray("toWatch")
+        assertEquals(true, (0 until types.length()).any { types.getString(it) == "alert_result" })
+    }
+
+    @Test
     fun `the messages the phone writes are accepted by the contract`() {
         val valid = contract().getJSONArray("valid")
         val relays = (0 until valid.length()).map { valid.getJSONObject(it) }.filter { it.getString("type") == "relay" }.map { it.getBoolean("enabled") }.toSet()

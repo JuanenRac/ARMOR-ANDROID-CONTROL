@@ -166,6 +166,12 @@ object WatchRelay {
 
     fun clearMessage(alertId: String): String = JSONObject().put("type", "alert_clear").put("protocolVersion", PROTOCOL_VERSION).put("alertId", alertId).toString()
 
+    /** What became of a confirmation of the watch: true, the server took it; false, it was not carried out. */
+    fun resultMessage(alertId: String, done: Boolean): String = JSONObject().put("type", "alert_result").put("protocolVersion", PROTOCOL_VERSION).put("alertId", alertId).put("done", done).toString()
+
+    /** What the watch is told after a confirmation, in order: the outcome, and after a success that the alert is over. */
+    fun answers(alertId: String, done: Boolean): List<String> = if (done) listOf(resultMessage(alertId, true), clearMessage(alertId)) else listOf(resultMessage(alertId, false))
+
     /** The alert message of a notice, or null when it has nothing to say (the watch refuses an empty title or text). */
     fun alertMessage(notice: AlarmNotice): String? {
         val title = notice.title.trim().take(TITLE_MAX)

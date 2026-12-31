@@ -302,9 +302,9 @@ private fun SearchStep(state: NodeSetupState, granted: Boolean, origin: String, 
 private fun SignInStep(state: NodeSetupState, onSignIn: (String, String, String, String) -> Unit, onBack: () -> Unit) {
     val hello = state.hello ?: return
     var code by remember { mutableStateOf("") }
-    var secret by remember { mutableStateOf("") }
+    var secret by rememberTyped("node.secret")
     var user by remember { mutableStateOf("admin") }
-    var password by remember { mutableStateOf("") }
+    var password by rememberTyped("node.password")
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(hello.name.ifBlank { hello.nodeId }, style = MaterialTheme.typography.titleMedium)
@@ -347,7 +347,7 @@ private fun ConfigureStep(state: NodeSetupState, onScanWifi: () -> Unit, onApply
     var name by remember(state.name) { mutableStateOf(state.name) }
     var useWifi by remember { mutableStateOf<Boolean?>(null) }
     var ssid by remember { mutableStateOf("") }
-    var wifiPassword by remember { mutableStateOf("") }
+    var wifiPassword by rememberTyped("node.wifi")
     var fixed by remember { mutableStateOf<Boolean?>(null) }
     var address by remember { mutableStateOf("") }
     var netmask by remember { mutableStateOf("255.255.255.0") }
@@ -355,7 +355,7 @@ private fun ConfigureStep(state: NodeSetupState, onScanWifi: () -> Unit, onApply
     var dns by remember { mutableStateOf("") }
     var brokerUri by remember { mutableStateOf("") }
     var brokerUser by remember { mutableStateOf("") }
-    var brokerPassword by remember { mutableStateOf("") }
+    var brokerPassword by rememberTyped("node.broker")
     var bluetooth by remember { mutableStateOf("") }
     val form = NodeSettingsPatch.Form(name, useWifi, ssid, wifiPassword, fixed, address, netmask, gateway, dns, brokerUri, brokerUser, brokerPassword, bluetooth)
     val formProblems = NodeSettingsPatch.problems(form)
