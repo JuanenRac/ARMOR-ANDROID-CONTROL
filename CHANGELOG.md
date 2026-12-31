@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A radar sensor that stopped answering has its warning** on the node health page and in the alarms.
 - **The background watch follows the phone with the app closed:** it asks the address for home or for outside, and the other one while nothing answers.
 - **Opening the app no longer turns the watch off:** only signing out or the switch stops it.
 - **A server that stops answering is said:** the bar turns amber with the time of the last reading, and the armed state is marked as old data.

@@ -1414,6 +1414,7 @@
  "Ver alarmas": "アラームを見る",
  "El Bluetooth propio de un sensor está abierto": "センサー自体のBluetoothが開いています",
  "Los sensores del radar están tapados": "レーダーのセンサーが覆われています",
+ "Un sensor del radar ha dejado de responder": "レーダーのセンサーが応答しません",
  "Posible bloqueo de la Wi-Fi": "Wi-Fiが妨害されている可能性",
  "No se ha cambiado: no se pudo comprobar con el bloqueo del teléfono.": "変更していません。端末のロックで確認できませんでした。",
  "Operar una batería": "バッテリーを操作する",

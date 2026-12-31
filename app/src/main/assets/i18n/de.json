@@ -1414,6 +1414,7 @@
  "Ver alarmas": "Alarme ansehen",
  "El Bluetooth propio de un sensor está abierto": "Das eigene Bluetooth eines Sensors ist offen",
  "Los sensores del radar están tapados": "Die Sensoren des Radars sind verdeckt",
+ "Un sensor del radar ha dejado de responder": "Ein Radarsensor antwortet nicht mehr",
  "Posible bloqueo de la Wi-Fi": "Mögliche WLAN-Störung",
  "No se ha cambiado: no se pudo comprobar con el bloqueo del teléfono.": "Nichts wurde geändert: Die Prüfung mit der Telefonsperre ist nicht gelungen.",
  "Operar una batería": "Eine Batterie bedienen",
