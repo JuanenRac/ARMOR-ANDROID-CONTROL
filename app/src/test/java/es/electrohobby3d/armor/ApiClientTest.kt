@@ -170,8 +170,8 @@ class ApiClientTest {
         assertEquals("abc", (step as SignIn.NeedsCode).challenge)
         server.reply(200, """{"totp_required":true}""")
         assertTrue("a challenge is needed to ask for a code", client.signIn(origin, "ana", "pw") is SignIn.Done)
-        server.reply(200, "not json at all")
-        assertTrue(client.signIn(origin, "ana", "pw") is SignIn.Done)
+        server.reply(200, "not json at all")   // a page of a Wi-Fi portal is not a sign-in
+        assertEquals(200, failure { client.signIn(origin, "ana", "pw") }.code)
         server.reply(401, "{}")
         assertEquals(401, failure { client.signIn(origin, "ana", "bad") }.code)
         server.reply(429, "{}")

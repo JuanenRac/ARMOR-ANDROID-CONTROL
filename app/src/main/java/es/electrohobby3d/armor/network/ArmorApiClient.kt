@@ -520,14 +520,14 @@ class ArmorApiClient : ArmorApi {
             // no streaming mode: with it a 401 (a wrong voice token) would surface as an HttpRetryException instead of the answer of the server
             else if (bytes != null) { doOutput = true; outputStream.use { it.write(bytes) } }
         }
+        val cookieBefore = if (cookieKept != null) sessionCookie(origin) else null
         // the connection is closed whatever goes wrong (a refused connection, a timeout), and the status is read once
         val code = try { connection.responseCode } catch (error: java.io.IOException) { es.electrohobby3d.armor.DiagnosticLog.record(method, path, 0); connection.disconnect(); throw error }
         es.electrohobby3d.armor.DiagnosticLog.record(method, path, code)
         es.electrohobby3d.armor.TrustPins.reached(origin)
         // the server may change the session cookie while it is in use: it is kept where it arrives, whoever asked (the screen, the watch, a button of a notice)
-        if (code in expected && connection.headerFields.entries.any { (name, values) -> "Set-Cookie".equals(name, ignoreCase = true) && values.any { "armor_studio_sid=" in it } }) {
-            sessionCookie(origin)?.let { cookieKept?.invoke(origin, it.first, it.second) }
-        }
+        // (compared with what there was: an HttpOnly cookie is not always readable among the headers of the answer)
+        if (code in expected) sessionCookie(origin)?.takeIf { it != cookieBefore }?.let { cookieKept?.invoke(origin, it.first, it.second) }
         if (code !in expected) {
             val detail = try { BoundedRead.head(connection.errorStream).take(180) } catch (_: java.io.IOException) { "" }
             connection.disconnect()
