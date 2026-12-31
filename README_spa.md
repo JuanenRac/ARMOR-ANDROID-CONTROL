@@ -112,7 +112,7 @@ ARMOR-ANDROID-CONTROL es la ventana del móvil al mismo [ARMOR-SERVER](https://g
 
 | Nombre | Cómo | Para qué |
 |---|---|---|
-| ARMOR-SERVER | HTTP `/api/v1` (69 paths), MJPEG | Todo lo que la app lee y ordena |
+| ARMOR-SERVER | HTTP `/api/v1` (86 paths), MJPEG | Todo lo que la app lee y ordena |
 | Nodos de campo | Bluetooth (`ARMOR-xxxxxx`) | Configura un nodo nuevo estando a su lado |
 | GitHub | HTTPS | Comprueba y descarga la actualización firmada de la propia app |
 | Open-Meteo | HTTPS | La previsión, la calidad del aire y la búsqueda de lugares públicas del mapa del tiempo |
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | Radar y cámaras | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | Traducciones, palabras sencillas, voz | 14 | `Tr`, `Friendly`, `Voice` |
 
-836 pruebas en 90 ficheros, con `testDebugUnitTest`; un servidor falso (`FakeServer.kt`) y datos tomados de un servidor real (`tools/capture_fixtures.mjs`) las alimentan. Se comprueba que cada frase esté en las ocho tablas de idioma.
+836 pruebas, con `testDebugUnitTest`; un servidor falso (`FakeServer.kt`) y datos tomados de un servidor real (`tools/capture_fixtures.mjs`) las alimentan. Se comprueba que cada frase esté en las ocho tablas de idioma.
 
 ## 🏗️ Compilación y publicación
 

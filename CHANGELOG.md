@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- README: the app calls 86 paths of the server, not 69, and the unchecked number of test files is gone.
+
 - **An alarm that is still going on is announced however old it is:** a phone that was away for more than 15 minutes, or whose clock runs ahead, now gets one notice, with the time it happened, for each raised alarm that nobody has acknowledged and that has not ended.
 
 ## [0.8.2.3] - The watch hears the answer and the home Wi-Fi is yours to mark
