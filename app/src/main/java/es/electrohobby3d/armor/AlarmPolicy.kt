@@ -7,6 +7,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.armor
 
+import es.electrohobby3d.armor.model.Alarm
 import es.electrohobby3d.armor.model.ArmorEvent
 import es.electrohobby3d.armor.model.DeviceText
 
@@ -97,31 +98,58 @@ class AlarmTracker(private val load: (String) -> Long, private val save: (String
 
     /**
      * The notices for what is new. The memory is per server (a number is only meaningful for the server that gave it), an event older than [MAX_AGE_MS] is history and not news (the app
-     * opened after days, or a service that was asleep), and a server whose numbering started again (a new database, another machine at the same address) is read from its start.
+     * opened after days, or a service that was asleep) unless it raised an alarm that is still waiting, which is told with its time, and a server whose numbering started again (a new
+     * database, another machine at the same address) is read from its start. [active] reads the alarms active on the server and is only asked when an old raised alarm turns up; null
+     * means they could not be read, and then the alarm is told rather than lost.
      */
     @Synchronized
-    fun claim(origin: String, events: List<ArmorEvent>, armed: Boolean, minLevel: Int? = null): List<AlarmNotice> {
+    fun claim(origin: String, events: List<ArmorEvent>, armed: Boolean, minLevel: Int? = null, active: () -> List<Alarm>? = { null }): List<AlarmNotice> {
         if (events.isEmpty()) return emptyList()
         val newest = events.maxOf { it.id }
         val last = load(origin)
         if (last < 0) { save(origin, newest); return emptyList() }
-        if (newest < last) { save(origin, newest); return once(origin, AlarmPolicy.notices(recent(events), armed, minLevel)) }
-        val fresh = events.filter { it.id > last }
-        if (newest > last) save(origin, newest)
-        return once(origin, AlarmPolicy.notices(recent(fresh), armed, minLevel))
+        val fresh = if (newest < last) events else events.filter { it.id > last }
+        val notices = news(fresh, armed, minLevel, active)
+        if (newest != last) save(origin, newest)
+        return once(origin, notices)
     }
 
     /** What a push message already announced is not announced again by the watch, and the other way round. */
     private fun once(origin: String, notices: List<AlarmNotice>): List<AlarmNotice> = if (announced == null) notices else notices.filter { announced.firstTime(origin, it.id) }
 
-    private fun recent(events: List<ArmorEvent>): List<ArmorEvent> = events.filter { event ->
-        val at = runCatching { java.time.Instant.parse(event.at).toEpochMilli() }.getOrNull()
-        at == null || now() - at <= MAX_AGE_MS
+    private fun news(events: List<ArmorEvent>, armed: Boolean, minLevel: Int?, active: () -> List<Alarm>?): List<AlarmNotice> {
+        val time = now()
+        val (late, recent) = events.partition { isLate(it.at, time) }
+        val raised = late.filter { it.type == "alarm" && it.to == "raised" }
+        val waiting = if (raised.isEmpty()) emptyList() else stillWaiting(raised, active())
+        val byId = waiting.associateBy { it.id }
+        return AlarmPolicy.notices(recent + waiting, armed, minLevel).map { notice -> byId[notice.id]?.let { stamped(notice, it.at, time) } ?: notice }
+    }
+
+    /** The old raised alarms that nobody has seen and that are still going on, one for each alarm (the newest time it was raised). */
+    private fun stillWaiting(raised: List<ArmorEvent>, active: List<Alarm>?): List<ArmorEvent> {
+        if (active == null) return raised
+        val open = active.filter { !it.acknowledged && !it.cleared }
+        return raised.sortedByDescending { it.id }.mapNotNull { event ->
+            val alarm = open.firstOrNull { if (event.alarmId != null) it.id == event.alarmId else it.code == event.code && it.sourceId == event.subject }
+            alarm?.let { it.id to event }
+        }.distinctBy { it.first }.map { it.second }
     }
 
     companion object {
-        /** Older than this an event is shown in the history but does not wake anybody. */
+        /** Older than this an event is shown in the history but does not wake anybody, unless it raised an alarm that is still waiting. */
         const val MAX_AGE_MS = 15 * 60_000L
+
+        /** A time that cannot be read is not late: it is treated as news. */
+        fun isLate(at: String, now: Long): Boolean = runCatching { now - java.time.Instant.parse(at).toEpochMilli() > MAX_AGE_MS }.getOrDefault(false)
+
+        /** A notice that arrives late says when it happened: the time of the phone, with the day when it is not today. */
+        fun stamped(notice: AlarmNotice, at: String, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): AlarmNotice {
+            val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            val then = runCatching { java.time.Instant.parse(at).atZone(zone).toLocalDate() }.getOrNull() ?: return notice
+            val time = if (then == today) Friendly.clock(at, zone) else Friendly.dayAndClock(at, zone)
+            return notice.copy(text = "${notice.text} · $time")
+        }
     }
 }
 

@@ -174,7 +174,7 @@ Catturate su un banco di prova con dati di esempio inventati e senza alcuna inst
 | Un visualizzatore cambia qualcosa | Il ruolo *visualizzatore* vede tutto ma ogni pulsante che cambia qualcosa è spento (test di ruolo) |
 | Un PIN di disinserimento errato | Il PIN va al server solo per disinserire; `wrong_pin`, `pin_locked`, `pin_not_set` ed `elevation_required` sono tradotti in parole semplici |
 | Un falso aggiornamento dell'app | Gli SHA-256 dei certificati di firma (storico) dell'app installata e del candidato sono confrontati prima di chiamare l'installer di Android; se non ne condividono nessuno, lo dice chiaramente |
-| Un allarme che il telefono non vede | Un servizio in primo piano (`AlarmWatcherService`) interroga ogni 10 s, attende 15 s lo sblocco, rallenta fino a 60 s, dice *irraggiungibile* dopo 6 errori, sopravvive al riavvio; un allarme più vecchio di 15 minuti non viene annunciato |
+| Un allarme che il telefono non vede | Un servizio in primo piano (`AlarmWatcherService`) interroga ogni 10 s, attende 15 s lo sblocco, rallenta fino a 60 s, dice *irraggiungibile* dopo 6 errori, sopravvive al riavvio; un evento più vecchio di 15 minuti non viene annunciato, salvo un allarme ancora in attesa, detto con la sua ora |
 | Una password di telecamera sul telefono | Le telecamere si vedono dal flusso del server: l'app non ha password di telecamera né indirizzo RTSP |
 
 ### Permessi
@@ -202,7 +202,7 @@ Non c'è stata una revisione di sicurezza indipendente. Leggi [docs/CLIENT_BOUND
 | JDK / Android SDK | 17+ / 37 | Per compilare l'app ed eseguire i test |
 | `pins_strict_chain` | on | Richiedere anche che la catena del server porti allo stesso certificato conservato all'abbinamento (firmato anello per anello); un abbinamento precedente resta valido, con un avviso. Un interruttore nel pannello di abbinamento dei certificati lo spegne |
 
-Nell'app (non nei file): la lingua (le otto o seguire il telefono), i due indirizzi, *Ricordami*, il blocco del telefono, l'allarme parlato e le notifiche, in *Altro > Impostazioni*. Limiti nel codice: la sorveglianza interroga ogni 10 s, rallenta fino a 60 s e ignora gli allarmi più vecchi di 15 minuti.
+Nell'app (non nei file): la lingua (le otto o seguire il telefono), i due indirizzi, *Ricordami*, il blocco del telefono, l'allarme parlato e le notifiche, in *Altro > Impostazioni*. Limiti nel codice: la sorveglianza interroga ogni 10 s, rallenta fino a 60 s e ignora gli eventi più vecchi di 15 minuti, salvo gli allarmi attivi non confermati.
 
 ## 🚀 Avvio rapido
 

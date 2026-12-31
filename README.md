@@ -174,7 +174,7 @@ Captured on a test bench with made-up sample data and no real installation behin
 | A viewer changes something | The *viewer* role sees everything but every button that changes something is off (role tests) |
 | A wrong disarm PIN | The PIN goes to the server only when disarming; `wrong_pin`, `pin_locked`, `pin_not_set` and `elevation_required` are translated into plain words |
 | A fake update of the app | The SHA-256 of the signing certificates (history) of the installed app and of the candidate are compared before Android's installer is called; if they share none, it is said plainly |
-| An alarm the phone does not see | A foreground service (`AlarmWatcherService`) polls every 10 s, waits 15 s for the phone to unlock, backs off up to 60 s, says *unreachable* after 6 failures, survives a reboot; an alarm older than 15 minutes is not announced |
+| An alarm the phone does not see | A foreground service (`AlarmWatcherService`) polls every 10 s, waits 15 s for the phone to unlock, backs off up to 60 s, says *unreachable* after 6 failures, survives a reboot; an event older than 15 minutes is not announced, unless it is an alarm still waiting, told with its time |
 | A camera password on the phone | The cameras are seen through the server's stream: the app has no camera password and no RTSP address |
 
 ### Permissions
@@ -202,7 +202,7 @@ No independent security review. Read [docs/CLIENT_BOUNDARY.md](docs/CLIENT_BOUND
 | JDK / Android SDK | 17+ / 37 | To build the app and run the tests |
 | `pins_strict_chain` | on | Also require that the chain of the server leads to the very certificate kept when it was paired (signed link by link); a pairing made before it was kept still works, with a notice. A switch in the certificate pairing panel turns it off |
 
-In the app (not in files): the language (the eight or following the phone), the two addresses, *Remember me*, the lock of the phone, the spoken alarm and the notifications, in *More > Settings*. Limits in the code: the watch polls every 10 s, backs off to 60 s and ignores alarms older than 15 minutes.
+In the app (not in files): the language (the eight or following the phone), the two addresses, *Remember me*, the lock of the phone, the spoken alarm and the notifications, in *More > Settings*. Limits in the code: the watch polls every 10 s, backs off to 60 s and ignores events older than 15 minutes, except alarms still active and unacknowledged.
 
 ## 🚀 Quick start
 

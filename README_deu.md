@@ -174,7 +174,7 @@ Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echt
 | Ein Betrachter ändert etwas | Die Rolle *Betrachter* sieht alles, aber jede Schaltfläche, die etwas ändert, ist aus (Rollentests) |
 | Eine falsche Entschärfungs-PIN | Die PIN geht nur beim Unscharfschalten an den Server; `wrong_pin`, `pin_locked`, `pin_not_set` und `elevation_required` werden in einfache Worte übersetzt |
 | Ein gefälschtes App-Update | Die SHA-256 der Signaturzertifikate (Verlauf) der installierten App und des Kandidaten werden verglichen, bevor Androids Installer aufgerufen wird; teilen sie keines, wird es klar gesagt |
-| Ein Alarm, den das Telefon nicht sieht | Ein Vordergrunddienst (`AlarmWatcherService`) fragt alle 10 s ab, wartet 15 s auf das Entsperren, weicht bis 60 s zurück, meldet nach 6 Fehlern *nicht erreichbar* und überlebt einen Neustart; ein Alarm, der älter als 15 Minuten ist, wird nicht angekündigt |
+| Ein Alarm, den das Telefon nicht sieht | Ein Vordergrunddienst (`AlarmWatcherService`) fragt alle 10 s ab, wartet 15 s auf das Entsperren, weicht bis 60 s zurück, meldet nach 6 Fehlern *nicht erreichbar* und überlebt einen Neustart; ein Ereignis, das älter als 15 Minuten ist, wird nicht angekündigt, außer ein noch offener Alarm, der mit seiner Uhrzeit gemeldet wird |
 | Ein Kamerapasswort auf dem Telefon | Die Kameras werden über den Strom des Servers gesehen: Die App hat kein Kamerapasswort und keine RTSP-Adresse |
 
 ### Berechtigungen
@@ -202,7 +202,7 @@ Es gibt keine unabhängige Sicherheitsprüfung. Lies [docs/CLIENT_BOUNDARY.md](d
 | JDK / Android SDK | 17+ / 37 | Zum Bauen der App und Ausführen der Tests |
 | `pins_strict_chain` | on | Zusätzlich verlangen, dass die Kette des Servers zu dem beim Koppeln gespeicherten Zertifikat führt (Glied für Glied signiert); eine Kopplung vor dem Speichern gilt weiter, mit Hinweis. Ein Schalter im Kopplungsbereich der Zertifikate schaltet es ab |
 
-In der App (nicht in Dateien): die Sprache (die acht oder dem Telefon folgen), die zwei Adressen, *Angemeldet bleiben*, die Telefonsperre, der gesprochene Alarm und die Benachrichtigungen, unter *Mehr > Einstellungen*. Grenzen im Code: Die Überwachung fragt alle 10 s ab, weicht bis 60 s zurück und ignoriert Alarme, die älter als 15 Minuten sind.
+In der App (nicht in Dateien): die Sprache (die acht oder dem Telefon folgen), die zwei Adressen, *Angemeldet bleiben*, die Telefonsperre, der gesprochene Alarm und die Benachrichtigungen, unter *Mehr > Einstellungen*. Grenzen im Code: Die Überwachung fragt alle 10 s ab, weicht bis 60 s zurück und ignoriert Ereignisse, die älter als 15 Minuten sind, außer noch aktive, unbestätigte Alarme.
 
 ## 🚀 Schnellstart
 

@@ -43,9 +43,10 @@ object PushEvents {
      * The notice for a push message, or nothing: the event of a duress PIN, an event that does not matter and one already announced (by an earlier push or by the watch) give none.
      * [announced] is told the id when the notice is given, so the next push or poll of the same event gives none.
      */
-    fun notice(data: Map<String, String>, origin: String, announced: AnnouncedIds): AlarmNotice? {
+    fun notice(data: Map<String, String>, origin: String, announced: AnnouncedIds, now: Long = System.currentTimeMillis()): AlarmNotice? {
         val event = parse(data) ?: return null
-        val notice = AlarmPolicy.notices(listOf(event), armed(data)).firstOrNull() ?: return null
+        val told = AlarmPolicy.notices(listOf(event), armed(data)).firstOrNull() ?: return null
+        val notice = if (AlarmTracker.isLate(event.at, now)) AlarmTracker.stamped(told, event.at, now) else told   // a push that waited for the phone says when it happened
         val alarmId = if (event.type == "alarm") data["alarm_id"]?.takeIf { it.isNotBlank() && it.length <= 64 } else null
         // the camera an alarm came from (its source is the id of the camera) or a camera that stopped answering
         val cameraId = if ((event.type == "alarm" && event.sourceType == "camera") || event.type == "camera") event.subject.takeIf { OpenCamera.valid(it) } else null

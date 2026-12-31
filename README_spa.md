@@ -174,7 +174,7 @@ Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna 
 | Un visor cambia algo | El rol *visor* lo ve todo pero todos los botones que cambian algo están apagados (pruebas de rol) |
 | Un PIN de desarmado incorrecto | El PIN solo se manda al servidor al desarmar; `wrong_pin`, `pin_locked`, `pin_not_set` y `elevation_required` se traducen a texto llano |
 | Una falsa actualización de la app | Se comparan los SHA-256 de los certificados de firma (historial) de la app instalada y del candidato antes de llamar al instalador de Android; si no comparten ninguno, se dice claramente |
-| Una alarma que el móvil no ve | Un servicio en primer plano (`AlarmWatcherService`) sondea cada 10 s, espera 15 s a que el móvil se desbloquee, retrocede hasta 60 s, dice *inalcanzable* tras 6 fallos y sobrevive al reinicio; una alarma de más de 15 minutos no se anuncia |
+| Una alarma que el móvil no ve | Un servicio en primer plano (`AlarmWatcherService`) sondea cada 10 s, espera 15 s a que el móvil se desbloquee, retrocede hasta 60 s, dice *inalcanzable* tras 6 fallos y sobrevive al reinicio; un suceso de más de 15 minutos no se anuncia, salvo una alarma que siga pendiente, que se dice con su hora |
 | Una contraseña de cámara en el móvil | Las cámaras se ven por el flujo del servidor: la app no tiene contraseña de cámara ni dirección RTSP |
 
 ### Permisos
@@ -202,7 +202,7 @@ No hay revisión de seguridad independiente. Lee [docs/CLIENT_BOUNDARY.md](docs/
 | JDK / Android SDK | 17+ / 37 | Para compilar la app y ejecutar las pruebas |
 | `pins_strict_chain` | on | Exigir además que la cadena del servidor lleve al mismo certificado guardado al emparejar (firmado eslabón a eslabón); un emparejamiento anterior a guardarlo sigue valiendo, con un aviso. Un interruptor del panel de emparejamiento de certificados lo apaga |
 
-En la app (no en ficheros): el idioma (los ocho o seguir al móvil), las dos direcciones, *Recordarme*, el bloqueo del móvil, la alarma hablada y las notificaciones, en *Más > Ajustes*. Límites en el código: la vigilancia sondea cada 10 s, retrocede hasta 60 s e ignora alarmas de más de 15 minutos.
+En la app (no en ficheros): el idioma (los ocho o seguir al móvil), las dos direcciones, *Recordarme*, el bloqueo del móvil, la alarma hablada y las notificaciones, en *Más > Ajustes*. Límites en el código: la vigilancia sondea cada 10 s, retrocede hasta 60 s e ignora sucesos de más de 15 minutos, salvo las alarmas activas sin confirmar.
 
 ## 🚀 Inicio rápido
 

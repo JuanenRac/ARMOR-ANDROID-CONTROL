@@ -174,7 +174,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Um visualizador altera algo | O papel *visualizador* vê tudo mas todos os botões que alteram algo estão desligados (testes de papel) |
 | Um PIN de desarmar errado | O PIN só vai para o servidor ao desarmar; `wrong_pin`, `pin_locked`, `pin_not_set` e `elevation_required` são traduzidos em palavras simples |
 | Uma atualização falsa da app | Os SHA-256 dos certificados de assinatura (histórico) da app instalada e do candidato são comparados antes de chamar o instalador do Android; se não partilharem nenhum, diz-se claramente |
-| Um alarme que o telemóvel não vê | Um serviço em primeiro plano (`AlarmWatcherService`) consulta a cada 10 s, espera 15 s pelo desbloqueio, recua até 60 s, diz *inacessível* após 6 falhas e sobrevive ao reinício; um alarme com mais de 15 minutos não é anunciado |
+| Um alarme que o telemóvel não vê | Um serviço em primeiro plano (`AlarmWatcherService`) consulta a cada 10 s, espera 15 s pelo desbloqueio, recua até 60 s, diz *inacessível* após 6 falhas e sobrevive ao reinício; um evento com mais de 15 minutos não é anunciado, salvo um alarme ainda pendente, dito com a sua hora |
 | Uma palavra-passe de câmara no telemóvel | As câmaras veem-se pelo fluxo do servidor: a app não tem palavra-passe de câmara nem endereço RTSP |
 
 ### Permissões
@@ -202,7 +202,7 @@ Não houve revisão de segurança independente. Lê [docs/CLIENT_BOUNDARY.md](do
 | JDK / Android SDK | 17+ / 37 | Para compilar a app e executar os testes |
 | `pins_strict_chain` | on | Exigir também que a cadeia do servidor leve ao mesmo certificado guardado no emparelhamento (assinado elo a elo); um emparelhamento anterior continua válido, com um aviso. Um interruptor do painel de emparelhamento de certificados desliga-o |
 
-Na app (não em ficheiros): a língua (as oito ou seguir o telemóvel), os dois endereços, *Lembrar-me*, o bloqueio do telemóvel, o alarme falado e as notificações, em *Mais > Definições*. Limites no código: a vigilância consulta a cada 10 s, recua até 60 s e ignora alarmes com mais de 15 minutos.
+Na app (não em ficheiros): a língua (as oito ou seguir o telemóvel), os dois endereços, *Lembrar-me*, o bloqueio do telemóvel, o alarme falado e as notificações, em *Mais > Definições*. Limites no código: a vigilância consulta a cada 10 s, recua até 60 s e ignora eventos com mais de 15 minutos, salvo os alarmes ativos por confirmar.
 
 ## 🚀 Início rápido
 
