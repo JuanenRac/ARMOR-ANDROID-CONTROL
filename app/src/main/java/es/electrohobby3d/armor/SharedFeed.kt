@@ -26,9 +26,18 @@ class CachingApi(
     @Volatile var served = 0
         private set
 
-    override fun status(origin: String): ArmorSnapshot = synchronized(statuses) {
-        statuses[origin]?.takeIf { now() - it.at in 0 until statusTtlMs }?.value
-            ?: inner.status(origin).also { served += 1; statuses[origin] = Held(now(), it) }
+    private var generation = 0L   // grows when what was remembered is forgotten; guarded by [statuses]
+
+    // the request runs outside the lock: a reading that hangs must not hold up the order that clears what is remembered
+    override fun status(origin: String): ArmorSnapshot {
+        var asked = 0L
+        synchronized(statuses) {
+            statuses[origin]?.takeIf { now() - it.at in 0 until statusTtlMs }?.let { return it.value }
+            asked = generation
+        }
+        val value = inner.status(origin)
+        synchronized(statuses) { served += 1; if (asked == generation) statuses[origin] = Held(now(), value) }
+        return value
     }
 
     override fun history(origin: String, limit: Int, before: Long?, after: Long?): List<ArmorEvent> = synchronized(histories) {
@@ -39,6 +48,7 @@ class CachingApi(
 
     // an order changes what the answers say: whatever was remembered before it is stale, so the next reading goes to the server
     override fun setMode(origin: String, mode: String, pin: String?): ArmorSnapshot = try { inner.setMode(origin, mode, pin) } finally { clear() }
+    override fun setArmingMode(origin: String, mode: String, pin: String?, confirmUnassigned: Boolean): ArmorSnapshot = try { inner.setArmingMode(origin, mode, pin, confirmUnassigned) } finally { clear() }
     override fun acknowledgeAlarm(origin: String, id: String) = try { inner.acknowledgeAlarm(origin, id) } finally { clear() }
     override fun acknowledgeAllAlarms(origin: String) = try { inner.acknowledgeAllAlarms(origin) } finally { clear() }
     override fun markFalseAlarm(origin: String, id: String, value: Boolean?) = try { inner.markFalseAlarm(origin, id, value) } finally { clear() }
@@ -50,12 +60,25 @@ class CachingApi(
     override fun forgetNode(origin: String, id: String) = try { inner.forgetNode(origin, id) } finally { clear() }
 
     /** Forgets what is remembered (the address changed, the person signed out). */
-    fun clear() { synchronized(statuses) { statuses.clear() }; synchronized(histories) { histories.clear() } }
+    fun clear() { synchronized(statuses) { statuses.clear(); generation += 1 }; synchronized(histories) { histories.clear() } }
 }
 
 object SharedFeed {
     /** One client for the whole process: the open app and the background watch use it, and so share its session and its short memory. */
-    val api: CachingApi by lazy { CachingApi(ArmorApiClient()) }
+    private val client by lazy { ArmorApiClient() }
+    val api: CachingApi by lazy { CachingApi(client) }
+
+    /** A cookie the server changes is saved over the one kept for that address (only over one the app already keeps). */
+    fun keepCookies(context: android.content.Context) {
+        val app = context.applicationContext
+        client.cookieKept = { origin, name, value ->
+            runCatching {
+                val vault = KeyBoxes.sessionVault(app)
+                val kept = vault.load(origin)
+                if (kept != null && (kept.name != name || kept.value != value)) vault.save(origin, name, value)
+            }
+        }
+    }
 
     @Volatile private var appReadAt = 0L
 

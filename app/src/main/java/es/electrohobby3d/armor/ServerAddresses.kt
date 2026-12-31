@@ -44,6 +44,9 @@ data class ServerAddresses(val home: ServerEndpoint?, val away: ServerEndpoint?)
 
     val isEmpty: Boolean get() = home == null && away == null
 
+    /** The addresses after a kept server is tapped at the sign-in: the one in use keeps both; another one starts with only its own. */
+    fun afterPicking(picked: ServerEndpoint): ServerAddresses = if (picked == home || picked == away) this else ServerAddresses(picked, null)
+
     fun save(store: KeyValueStore) {
         store.put(HOME, home?.origin.orEmpty())
         store.put(AWAY, away?.origin.orEmpty())

@@ -114,7 +114,7 @@ private fun Choice(selected: Boolean, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OperationPanel(operation: BatteryOperationView, busy: Boolean, serial: String, onExecute: () -> Unit, onCancel: () -> Unit, onNew: () -> Unit) {
+private fun OperationPanel(operation: BatteryOperationView, busy: Boolean, onExecute: (serial: String) -> Unit, onCancel: () -> Unit, onNew: () -> Unit) {
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(batteryOperationName(operation.op) + " · " + operation.node + "/" + operation.port, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -128,8 +128,14 @@ private fun OperationPanel(operation: BatteryOperationView, busy: Boolean, seria
                 "armed" -> {
                     Text(tr("Listo. Esto es lo que se hará:"), fontWeight = FontWeight.Bold)
                     Text(operation.canonical, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+                    // typed again, empty every time, also for an operation opened from the history
+                    var again by remember(operation.id) { mutableStateOf("") }
+                    OutlinedTextField(
+                        value = again, onValueChange = { again = it.take(24) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(tr("Escribe otra vez el número de serie para confirmar")) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = onExecute, enabled = !busy && serial.isNotBlank()) { Text(tr("Hacerlo ahora")) }
+                        Button(onClick = { onExecute(again.trim()) }, enabled = !busy && again.isNotBlank()) { Text(tr("Hacerlo ahora")) }
                         OutlinedButton(onClick = onCancel, enabled = !busy) { Text(tr("Retirar")) }
                     }
                 }
@@ -176,7 +182,7 @@ fun BatteryScreen(
             }
         }
         if (isAdmin) {
-            if (active != null) OperationPanel(active, state.busy, serial, onExecute = { onExecute(serial.trim()) }, onCancel = onCancel, onNew = onNew)
+            if (active != null) OperationPanel(active, state.busy, onExecute = onExecute, onCancel = onCancel, onNew = onNew)
             else Panel(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tr("Nodo pasarela"), fontWeight = FontWeight.SemiBold)

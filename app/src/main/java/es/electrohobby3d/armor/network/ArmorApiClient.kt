@@ -66,7 +66,7 @@ class ArmorApiClient : ArmorApi {
                 FieldNode(id, node.optBoolean("online"), if (node.isNull("lux")) null else node.optDouble("lux"), node.optInt("target_count"), node.optStr("alert_level", "normal"), node.optBoolean("stale"), SiteParser.targets(node))
             }
         }.toList()
-        ArmorSnapshot(root.optStr("mode", "disarmed"), root.optLong("revision"), root.optStr("updated_at"), nodes, root.optStr("arming_mode").takeIf { it.isNotBlank() }, es.electrohobby3d.armor.model.PanelSyncParser.parse(root.optJSONObject("panel_sync")))
+        ArmorSnapshot(root.optStr("mode", "unknown"), root.optLong("revision"), root.optStr("updated_at"), nodes, root.optStr("arming_mode").takeIf { it.isNotBlank() }, es.electrohobby3d.armor.model.PanelSyncParser.parse(root.optJSONObject("panel_sync")))
     }
 
     /** The newest events first; [before] is an event id (only older events are returned). With [after] the events that came after that id, oldest first (a client that polls misses none). */
@@ -267,6 +267,9 @@ class ArmorApiClient : ArmorApi {
     }
 
     /** The server's session cookie as it stands now (it is renewed while in use), to keep between launches; null when there is none. */
+    /** Told when an answer brings a session cookie (see [es.electrohobby3d.armor.SharedFeed.keepCookies]). */
+    @Volatile var cookieKept: ((origin: String, name: String, value: String) -> Unit)? = null
+
     override fun sessionCookie(origin: String): Pair<String, String>? {
         val manager = CookieHandler.getDefault() as? CookieManager ?: return null
         val uri = runCatching { java.net.URI(origin) }.getOrNull() ?: return null
@@ -306,7 +309,10 @@ class ArmorApiClient : ArmorApi {
     override fun signIn(origin: String, username: String, password: String): SignIn {
         val connection = request(origin, "/api/v1/studio/session", "POST", mapOf("Content-Type" to "application/json", "Accept" to "application/json"), JSONObject(mapOf("username" to username, "password" to password)).toString(), setOf(200, 201))
         return try {
-            val body = runCatching { JSONObject(BoundedRead.text(connection.inputStream)) }.getOrDefault(JSONObject())
+            val answer = runCatching { JSONObject(BoundedRead.text(connection.inputStream)) }.getOrNull()
+            // a 200 that is not JSON is not the server (a Wi-Fi portal answers like that)
+            if (answer == null && connection.responseCode == 200) throw ArmorApiException("The server answered something else", 200)
+            val body = answer ?: JSONObject()
             if (body.optBoolean("totp_required") && body.optString("challenge").isNotBlank()) SignIn.NeedsCode(body.optString("challenge")) else SignIn.Done
         } finally { connection.disconnect() }
     }
@@ -514,10 +520,14 @@ class ArmorApiClient : ArmorApi {
             // no streaming mode: with it a 401 (a wrong voice token) would surface as an HttpRetryException instead of the answer of the server
             else if (bytes != null) { doOutput = true; outputStream.use { it.write(bytes) } }
         }
+        val cookieBefore = if (cookieKept != null) sessionCookie(origin) else null
         // the connection is closed whatever goes wrong (a refused connection, a timeout), and the status is read once
         val code = try { connection.responseCode } catch (error: java.io.IOException) { es.electrohobby3d.armor.DiagnosticLog.record(method, path, 0); connection.disconnect(); throw error }
         es.electrohobby3d.armor.DiagnosticLog.record(method, path, code)
         es.electrohobby3d.armor.TrustPins.reached(origin)
+        // the server may change the session cookie while it is in use: it is kept where it arrives, whoever asked (the screen, the watch, a button of a notice)
+        // (compared with what there was: an HttpOnly cookie is not always readable among the headers of the answer)
+        if (code in expected) sessionCookie(origin)?.takeIf { it != cookieBefore }?.let { cookieKept?.invoke(origin, it.first, it.second) }
         if (code !in expected) {
             val detail = try { BoundedRead.head(connection.errorStream).take(180) } catch (_: java.io.IOException) { "" }
             connection.disconnect()

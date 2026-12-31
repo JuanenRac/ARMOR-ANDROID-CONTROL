@@ -43,6 +43,7 @@ class SolarSupplyTest {
     @Test fun theSecondFieldIsTakenOutOfTheTotalAndOnlyExistsWhenTold() {
         assertEquals(listOf(PvField(1, 150.0, 4.0, 600.0)), SolarSupply.pvFields(base))
         assertEquals(listOf(PvField(1, 150.0, 4.0, 400.0), PvField(2, 130.0, 1.5, 200.0)), SolarSupply.pvFields(base.copy(pv2V = 130.0, pv2A = 1.5, pv2W = 200.0)))
+        assertEquals(listOf(400.0, 300.0, 200.0), SolarSupply.pvFields(base.copy(pvW = 900.0, pv2V = 130.0, pv2W = 300.0, pv3V = 90.0, pv3W = 200.0)).map { it.watts })
         assertEquals(0.0, SolarSupply.pvFields(base.copy(pvW = 100.0, pv2V = 130.0, pv2W = 200.0))[0].watts)
     }
 }

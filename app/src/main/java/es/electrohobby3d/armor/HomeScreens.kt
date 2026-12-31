@@ -62,7 +62,7 @@ fun ScreenTitle(icon: ImageVector, title: String, subtitle: String? = null, acti
 
 @Composable
 fun StatusScreen(
-    armed: Boolean, updated: String, nodes: List<FieldNode>, cameras: Int, camerasDown: Int, pendingAlarms: Int, devices: List<SiteDevice>,
+    armed: Boolean, known: Boolean = true, updated: String, nodes: List<FieldNode>, cameras: Int, camerasDown: Int, pendingAlarms: Int, devices: List<SiteDevice>,
     onMode: () -> Unit, onAlarms: () -> Unit, onDevices: () -> Unit, onCameras: () -> Unit, onRadar: () -> Unit, onRefresh: () -> Unit, enabled: Boolean,
     solar: es.electrohobby3d.armor.model.SolarOverview? = null, onSolar: () -> Unit = {},
     electrical: es.electrohobby3d.armor.model.ElectricalOverview? = null, onElectrical: () -> Unit = {},
@@ -85,12 +85,12 @@ fun StatusScreen(
         ScreenTitle(Icons.Filled.Shield, tr("Estado"), if (updated.isBlank()) tr("Esperando datos") else trf("Actualizado a las %s", Friendly.clock(updated))) {
             IconButton(onClick = onRefresh, enabled = enabled) { Icon(Icons.Filled.Refresh, contentDescription = tr("Actualizar"), tint = ArmorColors.Cyan) }
         }
-        Panel(Modifier.fillMaxWidth(), tint = if (armed) ArmorColors.Ok else ArmorColors.Amber) {
+        Panel(Modifier.fillMaxWidth(), tint = if (!known) ArmorColors.Muted else if (armed) ArmorColors.Ok else ArmorColors.Amber) {
             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                IconBadge(if (armed) Icons.Filled.Shield else Icons.Filled.LockOpen, if (armed) ArmorColors.Ok else ArmorColors.Amber, size = 64.dp)
+                IconBadge(if (armed || !known) Icons.Filled.Shield else Icons.Filled.LockOpen, if (!known) ArmorColors.Muted else if (armed) ArmorColors.Ok else ArmorColors.Amber, size = 64.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(es.electrohobby3d.armor.model.ArmingModeText.armedTitle(armed, armingMode), style = MaterialTheme.typography.headlineSmall)
-                    Text(if (armed && armingMode != null && armingMode != "away") tr("Vigila lo marcado para este modo.") else if (armed) tr("Puertas, ventanas y movimiento vigilados.") else tr("Solo humo, gas, agua y pánico avisan."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
+                    Text(if (!known) tr("Sin datos") else es.electrohobby3d.armor.model.ArmingModeText.armedTitle(armed, armingMode), style = MaterialTheme.typography.headlineSmall)
+                    Text(if (!known) tr("Todavía no se ha leído el estado del sistema.") else if (armed && armingMode != null && armingMode != "away") tr("Vigila lo marcado para este modo.") else if (armed) tr("Puertas, ventanas y movimiento vigilados.") else tr("Solo humo, gas, agua y pánico avisan."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
                 }
                 FilledIconButton(
                     onClick = onMode, enabled = enabled, modifier = Modifier.size(56.dp),

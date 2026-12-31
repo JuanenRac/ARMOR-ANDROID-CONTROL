@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.electrohobby3d.armor.model.MachineJobView
 import es.electrohobby3d.armor.model.MachineUpdateParser
+import es.electrohobby3d.armor.model.MachineVerdict
+import es.electrohobby3d.armor.model.machineVerdict
 import es.electrohobby3d.armor.model.MachineUpdatePreview
 import es.electrohobby3d.armor.model.MachineUpdateState
 import es.electrohobby3d.armor.network.ArmorApiException
@@ -145,7 +147,10 @@ fun MachineUpdateScreen(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(preview.project, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text(trf("Instalada: %s · Publicada: %s", preview.localVersion.ifBlank { "-" }, preview.githubVersion.ifBlank { "-" }), fontSize = 13.sp)
-                        if (!preview.updateAvailable || preview.planId.isEmpty()) Text(tr("Ya está al día."), color = ArmorColors.Ok)
+                        if (!preview.updateAvailable || preview.planId.isEmpty()) {
+                            val verdict = machineVerdict(preview)
+                            Text(machineVerdictText(verdict), color = if (verdict == MachineVerdict.UP_TO_DATE) ArmorColors.Ok else ArmorColors.Amber)
+                        }
                         else {
                             val left = MachineUpdateParser.secondsLeft(preview.expiresInS, now - ui.previewAtMs)
                             Text(trf("Hay una versión nueva: %s → %s", preview.localVersion.ifBlank { "-" }, preview.githubVersion.ifBlank { "-" }), color = ArmorColors.Cyan, fontWeight = FontWeight.SemiBold)
@@ -169,4 +174,14 @@ fun MachineUpdateScreen(
             }
         }
     }
+}
+
+/** The words of a preview with nothing to install. */
+fun machineVerdictText(verdict: MachineVerdict): String = when (verdict) {
+    MachineVerdict.UP_TO_DATE -> tr("Ya está al día.")
+    MachineVerdict.NOT_CHECKED -> tr("No se ha podido consultar GitHub: no se sabe si hay una versión nueva.")
+    MachineVerdict.NOT_INSTALLED -> tr("El programa no está instalado en el equipo.")
+    MachineVerdict.AHEAD -> tr("La versión instalada es más nueva que la publicada.")
+    MachineVerdict.CANNOT_INSTALL -> tr("Hay una versión nueva, pero ahora no se puede instalar desde aquí.")
+    MachineVerdict.UNKNOWN -> tr("No se puede saber si está al día.")
 }

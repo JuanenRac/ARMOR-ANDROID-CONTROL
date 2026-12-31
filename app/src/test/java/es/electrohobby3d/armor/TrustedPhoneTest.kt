@@ -191,4 +191,18 @@ class TrustedPhoneTest {
         runBlocking { assertFalse(model.tryRestore(origin, StoredSession(origin, "armor_studio_sid", "old")) { refused += 1 }) }
         assertEquals(1, refused)
     }
+
+    @Test fun `removing the phone that the server refuses keeps it here, and signing out forgets it anyway`() {
+        val signer = JvmSigner(); val s = settings()
+        server.reply(201, """{"id":"$id","name":"Pixel 9"}""")
+        assertEquals(TrustResult.Done, phone(s, signer).register(origin, true))
+        server.reply(403, """{"error":"proof","code":"elevation_required"}""")
+        assertTrue(runCatching { phone(s, signer).end(origin, keepIfRefused = true) }.exceptionOrNull() is es.electrohobby3d.armor.network.ElevationRequiredException)
+        assertEquals(id, s.id(origin))
+        server.reply(500)
+        assertFalse(phone(s, signer).end(origin, keepIfRefused = true))
+        assertEquals(id, s.id(origin))
+        phone(s, signer).end(origin)
+        assertNull(s.id(origin))
+    }
 }

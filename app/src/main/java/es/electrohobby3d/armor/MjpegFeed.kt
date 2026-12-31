@@ -12,6 +12,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +29,7 @@ import java.io.BufferedInputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-private sealed interface MjpegState { data object Loading : MjpegState; data class Frame(val bitmap: Bitmap) : MjpegState; data class Failure(val message: String) : MjpegState }
+private sealed interface MjpegState { data object Loading : MjpegState; data class Frame(val bitmap: Bitmap, val stopped: Boolean = false) : MjpegState; data class Failure(val message: String) : MjpegState }
 
 /** How long to wait before asking for a stream again: 1 s, doubling to 30 s, back to 1 s once a picture arrived. */
 class Backoff {
@@ -67,7 +70,7 @@ fun MjpegFeed(url: String, modifier: Modifier = Modifier, sampleSize: Int = 1, r
                     connection = URL(target).openConnection() as HttpURLConnection
                     TrustPins.apply(connection, URL(target).host)
                     connection.connectTimeout = 8_000
-                    connection.readTimeout = 20_000
+                    connection.readTimeout = STALL_MS
                     connection.setRequestProperty("Accept", "multipart/x-mixed-replace")
                     if (connection.responseCode != 200) throw IllegalStateException(trf("El servidor respondió HTTP %s", connection.responseCode))
                     connection.inputStream.use { raw ->
@@ -87,11 +90,14 @@ fun MjpegFeed(url: String, modifier: Modifier = Modifier, sampleSize: Int = 1, r
                 if (!isActive) break
                 backoff.failed()
                 if (value is MjpegState.Loading) value = MjpegState.Failure(tr("No llegan imágenes"))
+                (value as? MjpegState.Frame)?.let { value = it.copy(stopped = true) }   // the last picture is old: it must not pass for live
                 kotlinx.coroutines.delay(backoff.delayMs)
             }
         }
     }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+        if ((feed as? MjpegState.Frame)?.stopped == true) Text(tr("Imagen detenida: no llega vídeo nuevo"), color = MaterialTheme.colorScheme.onError,
+            modifier = Modifier.align(Alignment.TopCenter).zIndex(1f).background(MaterialTheme.colorScheme.error).padding(horizontal = 8.dp, vertical = 2.dp))
         when (val current = feed) {
             MjpegState.Loading -> CircularProgressIndicator()
             is MjpegState.Failure -> Text(current.message, color = MaterialTheme.colorScheme.error)
@@ -113,6 +119,8 @@ fun MjpegFeed(url: String, modifier: Modifier = Modifier, sampleSize: Int = 1, r
 enum class LensHalf { WHOLE, UPPER, LOWER }
 
 private const val MAX_JPEG_BYTES = 8 * 1024 * 1024
+/** A stream that sends nothing for this long is taken as stopped. */
+private const val STALL_MS = 8_000
 
 /**
  * One JPEG of the stream, read by its structure: after the start marker every segment is skipped whole by its length, and the picture ends at the end marker that follows the scan.

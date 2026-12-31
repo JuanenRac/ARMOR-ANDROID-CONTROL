@@ -40,10 +40,13 @@ object SolarSupply {
         HouseSupply.UNKNOWN -> "—"
     }
 
-    /** One entry per panel field: the second exists only when the reading names its voltage. pvW is the sum of both. */
+    /** One entry per panel field: the second and the third exist only when the reading names their voltage. pvW is the sum of them all. */
     fun pvFields(r: SolarInverterReading): List<PvField> {
-        val second = r.pv2V != null
-        val first = PvField(1, r.pvV, r.pvA, r.pvW?.let { total -> (total - (if (second) r.pv2W ?: 0.0 else 0.0)).coerceAtLeast(0.0) })
-        return if (second) listOf(first, PvField(2, r.pv2V, r.pv2A, r.pv2W)) else listOf(first)
+        val others = listOfNotNull(
+            r.pv2V?.let { PvField(2, it, r.pv2A, r.pv2W) },
+            r.pv3V?.let { PvField(3, it, r.pv3A, r.pv3W) },
+        )
+        val first = PvField(1, r.pvV, r.pvA, r.pvW?.let { total -> (total - others.sumOf { it.watts ?: 0.0 }).coerceAtLeast(0.0) })
+        return listOf(first) + others
     }
 }

@@ -82,9 +82,10 @@ class ArmingModesTest {
         val noisy = Preflight(true, listOf(PreflightIssue("zone", "warn", "zone_open", "panel-1", "Z3")))
         assertEquals(ArmingStage.Check("home", blind), checkStage("home", systemArmed = false, check = blind))
         assertEquals(ArmingStage.Check("night", noisy), checkStage("night", systemArmed = false, check = noisy))
-        // nothing found, no answer (an older server or no network): the server decides, the picker goes on
+        // nothing found: the server decides, the picker goes on
         assertNull(checkStage("home", systemArmed = false, check = Preflight(true, emptyList())))
-        assertNull(checkStage("home", systemArmed = false, check = null))
+        // no answer (an older server or no network): it is said, and the person may still arm
+        assertEquals(ArmingStage.Check("home", null), checkStage("home", systemArmed = false, check = null))
         // a switch between modes of an armed system is not an arm: no check, as in the console
         assertNull(checkStage("night", systemArmed = true, check = blind))
     }

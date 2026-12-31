@@ -202,8 +202,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(lockStatus) { activity?.let { RecentsPrivacy.apply(it, RecentsPrivacy.hidden(lockPolicy.openRequired())) } }
     // What the server asks of the lock is kept, so it also holds when the app opens before the sign-in.
-    LaunchedEffect(state.deviceLock, state.authenticated) {
-        if (state.authenticated) { lockSettings.server = ServerLock.parse(state.deviceLock); lockStatus = lockPolicy.status() }
+    LaunchedEffect(state.deviceLock, state.authenticated, state.factsKnown) {
+        if (state.authenticated && state.factsKnown) { lockSettings.server = ServerLock.parse(state.deviceLock); lockStatus = lockPolicy.status() }
     }
     DisposableEffect(viewModel, lockGate) {
         viewModel.sensitiveGate = lockGate
@@ -239,6 +239,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // The widget of the home screen follows what the app reads.
+    LaunchedEffect(state.snapshot.mode, state.authenticated) { if (state.snapshot.mode != "unknown") StatusWidget.refresh(context) }
     // While the app is on screen everything refreshes every ten seconds and alarms are announced.
     var lastSavedCookie by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(state.authenticated, currentOrigin) {
@@ -283,8 +285,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
         }
     }
     // Several passes without an answer of any kind: the address in use may be the wrong one for where the phone is, so the other one is tried (or the person is told what fails).
-    LaunchedEffect(state.silent) {
-        if (state.silent && state.authenticated) viewModel.reach(addresses, place, networkAvailable) { selection ->
+    LaunchedEffect(state.silent, state.silentRound, place, networkAvailable) {
+        if (state.silent && state.authenticated) viewModel.reach(addresses, place, networkAvailable, quiet = state.silentRound > 1) { selection ->
             if (selection is Selection.Reached && selection.endpoint.origin != currentOrigin) viewModel.moveTo(currentOrigin, selection.endpoint.origin, ::takeAddress)
         }
     }
@@ -486,8 +488,9 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                         val fields = ServerChoice.fields(picked)
                         val endpoint = ServerEndpoint.parse(picked)
                         if (fields != null && endpoint != null) {
-                            serverHost = fields.first; serverPort = fields.second; awayHost = ""; awayPort = "443"   // the away address belonged to the server before
-                            ServerAddresses(endpoint, null).also { it.save(addressStore); addresses = it }
+                            val next = addresses.afterPicking(endpoint)
+                            if (next != addresses) { serverHost = fields.first; serverPort = fields.second; awayHost = ""; awayPort = "443" }   // the away address belonged to the server before
+                            next.save(addressStore); addresses = next
                             origin = endpoint.origin
                             preferences.edit().putString("origin", endpoint.origin).apply()
                             lockScope.launch { viewModel.tryRestore(endpoint.origin, vault.load(endpoint.origin)) { vault.forget(endpoint.origin) } }
@@ -507,7 +510,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                     snackbarHost = { SnackbarHost(snackbar) },
                     topBar = {
                         TopBar(
-                            host = savedUri?.host.orEmpty(), armed = state.snapshot.mode == "armed", connected = state.authenticated, silentSince = if (state.silent) Friendly.clock(java.time.Instant.ofEpochMilli(state.lastReadAt).toString()) else null,
+                            host = savedUri?.host.orEmpty(), armed = state.snapshot.mode == "armed", known = state.snapshot.mode != "unknown", connected = state.authenticated, silentSince = if (state.silent) Friendly.clock(java.time.Instant.ofEpochMilli(state.lastReadAt).toString()) else null,
                             where = if (addresses.home != null && addresses.away != null) ServerEndpoint.parse(origin)?.let { if (addresses.isAway(it)) tr("Fuera de casa") else tr("En casa") }.orEmpty() else "",
                             onProfile = { profile = true }, onAbout = { about = true }, onLogout = { confirmLogout = true },
                             onPanic = if (state.panicGesture && state.can(CapabilityAction.OPERATE)) ({ viewModel.panicGesture(origin) }) else null,
@@ -534,7 +537,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                         }
                         when (section) {
                             Section.Status -> StatusScreen(
-                                armed = state.snapshot.mode == "armed", armingMode = state.snapshot.armingMode.takeIf { state.armingModes?.enabled == true }, panelSync = state.snapshot.panelSync.takeIf { state.armingModes?.enabled == true }, updated = if (state.lastReadAt > 0) java.time.Instant.ofEpochMilli(state.lastReadAt).toString() else "", nodes = state.snapshot.nodes, cameras = state.cameras.size,
+                                armed = state.snapshot.mode == "armed", known = state.snapshot.mode != "unknown", armingMode = state.snapshot.armingMode.takeIf { state.armingModes?.enabled == true }, panelSync = state.snapshot.panelSync.takeIf { state.armingModes?.enabled == true }, updated = if (state.lastReadAt > 0) java.time.Instant.ofEpochMilli(state.lastReadAt).toString() else "", nodes = state.snapshot.nodes, cameras = state.cameras.size,
                                 camerasDown = state.cameraHealth.count { it.value == "offline" }, pendingAlarms = AlarmBannerPolicy.waiting(state.alarms).size, batteryMark = BatteryMark.of(state.alarms), devices = state.devices,
                                 onMode = { if (!viewModel.viewerRefused(if (state.snapshot.mode == "armed") CapabilityAction.DISARM else CapabilityAction.ARM)) { if (state.armingModes?.enabled == true) armingPicker = true else confirmMode = if (state.snapshot.mode == "armed") "disarmed" else "armed" } }, onAlarms = { section = Section.Alarms },
                                 onDevices = { section = Section.Devices }, onCameras = { section = Section.Cameras }, onRadar = { section = Section.Radar },
@@ -756,8 +759,10 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                 confirmMode?.let { mode ->
                     val arming = mode == "armed"
                     if (arming) {
-                        val check by produceState<es.electrohobby3d.armor.model.Preflight?>(null, mode) { value = viewModel.preflight(currentOrigin) }
-                        val blocked = check?.ready == false
+                        val asked by produceState<Pair<Boolean, es.electrohobby3d.armor.model.Preflight?>>(false to null, mode) { value = true to viewModel.preflight(currentOrigin) }
+                        val check = asked.second
+                        val unchecked = asked.first && check == null
+                        val blocked = check?.ready == false || unchecked
                         AlertDialog(
                             onDismissRequest = { confirmMode = null }, containerColor = ArmorColors.SurfaceRaised,
                             icon = { IconBadge(Icons.Filled.Shield, if (blocked) ArmorColors.Amber else ArmorColors.Ok, size = 56.dp) },
@@ -766,9 +771,10 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(tr("Puertas, ventanas y movimiento harán sonar la alarma."))
                                     when {
+                                        unchecked -> Text(tr("No se ha podido comprobar el perímetro: puede haber puertas abiertas o nodos sin responder."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
                                         check == null -> Text(tr("Comprobando el perímetro…"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
-                                        check!!.issues.isEmpty() -> Text(tr("✓ Todo listo: los nodos responden y no hay zonas abiertas."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Ok)
-                                        else -> check!!.issues.forEach { issue ->
+                                        check.issues.isEmpty() -> Text(tr("✓ Todo listo: los nodos responden y no hay zonas abiertas."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Ok)
+                                        else -> check.issues.forEach { issue ->
                                             Text((if (issue.blocks) "⛔ " else "⚠ ") + es.electrohobby3d.armor.model.PreflightText.describe(issue), style = MaterialTheme.typography.bodySmall, color = if (issue.blocks) ArmorColors.Amber else ArmorColors.Muted)
                                         }
                                     }
@@ -850,18 +856,18 @@ private fun setWatching(context: Context, preferences: android.content.SharedPre
 
 /** The mark and the name, the state of the system, and the three account icons: profile, about and sign out. */
 @Composable
-private fun TopBar(host: String, armed: Boolean, connected: Boolean, silentSince: String?, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null) {
+private fun TopBar(host: String, armed: Boolean, known: Boolean, connected: Boolean, silentSince: String?, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null) {
     Column(Modifier.background(ArmorColors.Background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ArmorLogo(Modifier.panicGesture(onPanic), size = 34.dp)   // the hidden gesture: only while the server offers it
             Text("A.R.M.O.R.", fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, modifier = Modifier.weight(1f))
-            val armedColor = if (silentSince != null) ArmorColors.Muted else if (armed) ArmorColors.Ok else ArmorColors.Amber   // an old reading is not shown as the state of now
+            val armedColor = if (silentSince != null || !known) ArmorColors.Muted else if (armed) ArmorColors.Ok else ArmorColors.Amber   // an old reading is not shown as the state of now
             Row(
                 Modifier.background(armedColor.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(if (armed) Icons.Filled.Shield else Icons.Filled.LockOpen, null, tint = armedColor, modifier = Modifier.size(16.dp))
-                Text(if (silentSince != null) { if (armed) tr("Armado (dato antiguo)") else tr("Desarmado (dato antiguo)") } else if (armed) tr("Armado") else tr("Desarmado"), color = armedColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text(if (!known) tr("Sin datos") else if (silentSince != null) { if (armed) tr("Armado (dato antiguo)") else tr("Desarmado (dato antiguo)") } else if (armed) tr("Armado") else tr("Desarmado"), color = armedColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -6,6 +6,17 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **An order is sent once:** arming, disarming and the other orders are no longer sent twice when the screen changes while they are on their way, and a reading that began before an order no longer undoes its answer.
+- **The screens do not say more than the server said:** until a first reading the state shows as unknown, a failed reading keeps what was there, and a lost answer says that the outcome of the order is not known.
+- **After confirming the password** the action that was waiting is done again as it was, and signing out leaves nothing of the session behind.
+- **What your user may do** is asked again until the server tells it, and a new session cookie is kept whoever received it, the background watch included.
+- **A server that answers with errors** counts as not answering: the bar says it, and the other address of the house is looked for again and again.
+- **The background watch** tries the trusted phone before it gives up on an ended session, and starts again after the app is updated.
+- **Arming without the perimeter check** says that the check could not be made and asks you to confirm.
+- **Home screen widget:** it follows the changes of mode and says when it was read.
+- **Camera picture:** when no new picture arrives it says that the image has stopped.
+- **Smaller ones:** picking a saved server keeps your two addresses, a third panel field is taken out of the first, an update that cannot be installed is not called up to date, the battery panel asks for the serial number again, and a trusted phone the server did not remove is said.
+
 - **A radar sensor that stopped answering has its warning** on the node health page and in the alarms.
 - **The background watch follows the phone with the app closed:** it asks the address for home or for outside, and the other one while nothing answers.
 - **Opening the app no longer turns the watch off:** only signing out or the switch stops it.

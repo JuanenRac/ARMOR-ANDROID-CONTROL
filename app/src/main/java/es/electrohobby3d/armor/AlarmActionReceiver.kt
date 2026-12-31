@@ -65,6 +65,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
             val vault = KeyBoxes.sessionVault(context)
             if (!vault.has() || !KeyBoxes.sessionBox(context).usable()) return false
             val client = SharedFeed.api
+            SharedFeed.keepCookies(context)
             val saved = vault.load(origin) ?: return false
             client.restoreSessionCookie(origin, saved.name, saved.value)
             client.acknowledgeAlarm(origin, alarm)
