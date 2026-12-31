@@ -67,6 +67,18 @@ class ArmorViewModelTest {
     private fun posts(path: String) = server.seen.count { it.method == "POST" && it.path == path }
     private val camera = CameraView("c1", "Gate", "h", "", "", 80, 554, false, false)
 
+    @Test fun `a server that stops answering is noticed and the time of the last reading is kept`() {
+        signIn()
+        model.refresh(origin); idle()
+        val read = model.state.value.lastReadAt
+        assertTrue(read > 0)
+        server.stop()
+        repeat(3) { model.refresh(origin); idle() }
+        until("silence") { model.state.value.silent }
+        assertEquals(read, model.state.value.lastReadAt)
+        assertTrue("still signed in: the bar must not rely on that", model.state.value.authenticated)
+    }
+
     @Test fun `an address that is not a valid origin is refused before anything is sent`() {
         model.refresh("ftp://nope")
         model.refresh("http://8.8.8.8:80")      // plain http to a public address would send the password in clear
