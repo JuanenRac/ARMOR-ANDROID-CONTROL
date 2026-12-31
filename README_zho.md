@@ -112,7 +112,7 @@ ARMOR-ANDROID-CONTROL 是手机上通往 [ARMOR-STUDIO](https://github.com/Juane
 
 | 名称 | 方式 | 用途 |
 |---|---|---|
-| ARMOR-SERVER | HTTP `/api/v1` (69 paths), MJPEG | 应用读取和下达的一切 |
+| ARMOR-SERVER | HTTP `/api/v1` (86 paths), MJPEG | 应用读取和下达的一切 |
 | 现场节点 | Bluetooth (`ARMOR-xxxxxx`) | 在新节点旁边完成设置 |
 | GitHub | HTTPS | 检查并下载应用自身的签名更新 |
 | Open-Meteo | HTTPS | 天气地图使用的公开预报、空气质量和地点搜索 |
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | 雷达与摄像头 | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | 翻译、通俗措辞、语音 | 14 | `Tr`, `Friendly`, `Voice` |
 
-90 个文件共 836 个测试，用 `testDebugUnitTest` 运行；由模拟服务器（`FakeServer.kt`）和从真实服务器获取的数据（`tools/capture_fixtures.mjs`）驱动。还会检查每条短语都在八张语言表中。
+共 836 个测试，用 `testDebugUnitTest` 运行；由模拟服务器（`FakeServer.kt`）和从真实服务器获取的数据（`tools/capture_fixtures.mjs`）驱动。还会检查每条短语都在八张语言表中。
 
 ## 🏗️ 构建与发布
 

@@ -112,7 +112,7 @@ ARMOR-ANDROID-CONTROL は [ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUD
 
 | 名前 | 方法 | 用途 |
 |---|---|---|
-| ARMOR-SERVER | HTTP `/api/v1` (69 paths), MJPEG | アプリが読み取り・命令するすべて |
+| ARMOR-SERVER | HTTP `/api/v1` (86 paths), MJPEG | アプリが読み取り・命令するすべて |
 | フィールドノード | Bluetooth (`ARMOR-xxxxxx`) | 新しいノードのそばで設定 |
 | GitHub | HTTPS | アプリ自身の署名付き更新を確認・取得 |
 | Open-Meteo | HTTPS | 天気マップの公開予報、大気質、地名検索 |
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | レーダーとカメラ | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | 翻訳、平易な言葉、音声 | 14 | `Tr`, `Friendly`, `Voice` |
 
-90 ファイル 836 件のテストを `testDebugUnitTest` で実行します。擬似サーバー（`FakeServer.kt`）と実サーバーから取得したデータ（`tools/capture_fixtures.mjs`）を使います。すべてのフレーズが 8 つの言語表にあることも検査します。
+836 件のテストを `testDebugUnitTest` で実行します。擬似サーバー（`FakeServer.kt`）と実サーバーから取得したデータ（`tools/capture_fixtures.mjs`）を使います。すべてのフレーズが 8 つの言語表にあることも検査します。
 
 ## 🏗️ ビルドとリリース
 
