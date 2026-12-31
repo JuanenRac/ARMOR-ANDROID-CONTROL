@@ -273,6 +273,15 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
         val now = ServerEndpoint.parse(origin)
         if (wanted != null && now != null && wanted != now) viewModel.moveTo(now.origin, wanted.origin, ::takeAddress)
     }
+    // Android 17 asks before an app may reach the devices of the local network, the server of the house among them.
+    val localNetworkPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) viewModel.say(tr("Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación."))
+    }
+    LaunchedEffect(currentOrigin) {
+        if (LocalNetwork.needed(android.os.Build.VERSION.SDK_INT, currentOrigin) && context.checkSelfPermission(LocalNetwork.PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            localNetworkPermission.launch(LocalNetwork.PERMISSION)
+        }
+    }
     // Several passes without an answer of any kind: the address in use may be the wrong one for where the phone is, so the other one is tried (or the person is told what fails).
     LaunchedEffect(state.silent) {
         if (state.silent && state.authenticated) viewModel.reach(addresses, place, networkAvailable) { selection ->
@@ -281,7 +290,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     }
     LaunchedEffect(state.authenticated) {
         if (state.authenticated && android.os.Build.VERSION.SDK_INT >= 33 && !AlarmNotifier.canNotify(context)) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        if (state.authenticated && watching) AlarmWatcherService.start(context) else if (!state.authenticated) AlarmWatcherService.stop(context)
+        // Not being signed in yet (no network, server down, phone still locked) never stops the watch: only signing out and the switch do.
+        if (state.authenticated && watching) AlarmWatcherService.start(context)
     }
     // The Radar tab: the design of the site once, and the nodes' targets every second and a half while it is open and the app is on screen.
     LaunchedEffect(section, state.authenticated, currentOrigin) {
@@ -497,7 +507,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                     snackbarHost = { SnackbarHost(snackbar) },
                     topBar = {
                         TopBar(
-                            host = savedUri?.host.orEmpty(), armed = state.snapshot.mode == "armed", connected = state.authenticated,
+                            host = savedUri?.host.orEmpty(), armed = state.snapshot.mode == "armed", connected = state.authenticated, silentSince = if (state.silent) Friendly.clock(java.time.Instant.ofEpochMilli(state.lastReadAt).toString()) else null,
                             where = if (addresses.home != null && addresses.away != null) ServerEndpoint.parse(origin)?.let { if (addresses.isAway(it)) tr("Fuera de casa") else tr("En casa") }.orEmpty() else "",
                             onProfile = { profile = true }, onAbout = { about = true }, onLogout = { confirmLogout = true },
                             onPanic = if (state.panicGesture && state.can(CapabilityAction.OPERATE)) ({ viewModel.panicGesture(origin) }) else null,
@@ -524,7 +534,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
                         }
                         when (section) {
                             Section.Status -> StatusScreen(
-                                armed = state.snapshot.mode == "armed", armingMode = state.snapshot.armingMode.takeIf { state.armingModes?.enabled == true }, panelSync = state.snapshot.panelSync.takeIf { state.armingModes?.enabled == true }, updated = state.snapshot.updatedAt, nodes = state.snapshot.nodes, cameras = state.cameras.size,
+                                armed = state.snapshot.mode == "armed", armingMode = state.snapshot.armingMode.takeIf { state.armingModes?.enabled == true }, panelSync = state.snapshot.panelSync.takeIf { state.armingModes?.enabled == true }, updated = if (state.lastReadAt > 0) java.time.Instant.ofEpochMilli(state.lastReadAt).toString() else "", nodes = state.snapshot.nodes, cameras = state.cameras.size,
                                 camerasDown = state.cameraHealth.count { it.value == "offline" }, pendingAlarms = AlarmBannerPolicy.waiting(state.alarms).size, batteryMark = BatteryMark.of(state.alarms), devices = state.devices,
                                 onMode = { if (!viewModel.viewerRefused(if (state.snapshot.mode == "armed") CapabilityAction.DISARM else CapabilityAction.ARM)) { if (state.armingModes?.enabled == true) armingPicker = true else confirmMode = if (state.snapshot.mode == "armed") "disarmed" else "armed" } }, onAlarms = { section = Section.Alarms },
                                 onDevices = { section = Section.Devices }, onCameras = { section = Section.Cameras }, onRadar = { section = Section.Radar },
@@ -840,23 +850,24 @@ private fun setWatching(context: Context, preferences: android.content.SharedPre
 
 /** The mark and the name, the state of the system, and the three account icons: profile, about and sign out. */
 @Composable
-private fun TopBar(host: String, armed: Boolean, connected: Boolean, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null) {
+private fun TopBar(host: String, armed: Boolean, connected: Boolean, silentSince: String?, where: String, onProfile: () -> Unit, onAbout: () -> Unit, onLogout: () -> Unit, onPanic: (() -> Unit)? = null) {
     Column(Modifier.background(ArmorColors.Background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ArmorLogo(Modifier.panicGesture(onPanic), size = 34.dp)   // the hidden gesture: only while the server offers it
             Text("A.R.M.O.R.", fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, modifier = Modifier.weight(1f))
+            val armedColor = if (silentSince != null) ArmorColors.Muted else if (armed) ArmorColors.Ok else ArmorColors.Amber   // an old reading is not shown as the state of now
             Row(
-                Modifier.background((if (armed) ArmorColors.Ok else ArmorColors.Amber).copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp),
+                Modifier.background(armedColor.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(if (armed) Icons.Filled.Shield else Icons.Filled.LockOpen, null, tint = if (armed) ArmorColors.Ok else ArmorColors.Amber, modifier = Modifier.size(16.dp))
-                Text(if (armed) tr("Armado") else tr("Desarmado"), color = if (armed) ArmorColors.Ok else ArmorColors.Amber, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Icon(if (armed) Icons.Filled.Shield else Icons.Filled.LockOpen, null, tint = armedColor, modifier = Modifier.size(16.dp))
+                Text(if (silentSince != null) { if (armed) tr("Armado (dato antiguo)") else tr("Desarmado (dato antiguo)") } else if (armed) tr("Armado") else tr("Desarmado"), color = armedColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(if (connected) ArmorColors.Ok else ArmorColors.Alert)
+            StatusDot(if (!connected) ArmorColors.Alert else if (silentSince != null) ArmorColors.Amber else ArmorColors.Ok)
             Spacer(Modifier.width(8.dp))
-            Text(if (connected) host.ifBlank { tr("Conectado") } + (if (where.isBlank()) "" else " · $where") else tr("Sin conexión"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(if (connected && silentSince != null) trf("Sin respuesta desde las %s", silentSince) else if (connected) host.ifBlank { tr("Conectado") } + (if (where.isBlank()) "" else " · $where") else tr("Sin conexión"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IconButton(onClick = onProfile) { Icon(Icons.Filled.Person, contentDescription = tr("Mi cuenta"), tint = ArmorColors.Cyan) }
             IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, contentDescription = tr("Acerca de"), tint = ArmorColors.Cyan) }
             IconButton(onClick = onLogout) { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = tr("Cerrar sesión"), tint = ArmorColors.Alert) }

@@ -2076,5 +2076,9 @@
 "Nivel mínimo de aviso": "通知最低级别",
 "Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "每条告警都有 1 到 10 的级别（10 最严重）。本机只从所选级别开始通知；严重告警和紧急求助始终通知。",
 "El del servidor (%s)": "与服务器相同（%s）",
-"No se pudo guardar el nivel de aviso.": "无法保存通知级别。"
+"No se pudo guardar el nivel de aviso.": "无法保存通知级别。",
+ "Armado (dato antiguo)": "已布防（旧数据）",
+ "Desarmado (dato antiguo)": "已撤防（旧数据）",
+ "Sin respuesta desde las %s": "自 %s 起无响应",
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "没有本地网络权限就无法连接家中的服务器。请在应用设置中授予。"
 }

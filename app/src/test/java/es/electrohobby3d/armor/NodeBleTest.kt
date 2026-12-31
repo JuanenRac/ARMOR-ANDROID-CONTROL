@@ -116,8 +116,9 @@ class NodeBleTest {
 
     @Test fun `the settings the app sends change only what was filled in`() {
         val wired = NodeSettingsPatch.build(NodeSettingsPatch.Form(name = " Valla norte "))
-        assertEquals("ethernet", wired.getString("uplink")); assertEquals("Valla norte", wired.getJSONObject("node").getString("name"))
-        assertTrue(wired.getJSONObject("ip").getBoolean("dhcp")); assertFalse(wired.has("sta")); assertFalse(wired.has("mqtt")); assertFalse(wired.has("ble"))
+        assertEquals(setOf("node"), wired.keys().asSequence().toSet()); assertEquals("Valla norte", wired.getJSONObject("node").getString("name"))   // a new name alone never touches the network
+        val cable = NodeSettingsPatch.build(NodeSettingsPatch.Form(useWifi = false, fixedAddress = false))
+        assertEquals("ethernet", cable.getString("uplink")); assertTrue(cable.getJSONObject("ip").getBoolean("dhcp")); assertFalse(wired.has("sta")); assertFalse(wired.has("mqtt")); assertFalse(wired.has("ble"))
 
         val fixed = NodeSettingsPatch.build(NodeSettingsPatch.Form(fixedAddress = true, address = "192.168.0.60", gateway = "192.168.0.1"))
         val ip = fixed.getJSONObject("ip")

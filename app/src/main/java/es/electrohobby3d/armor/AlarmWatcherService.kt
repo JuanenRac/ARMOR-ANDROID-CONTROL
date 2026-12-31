@@ -53,8 +53,9 @@ class AlarmWatcherService : Service() {
     }
 
     private suspend fun watch() {
-        // The address is read again on every pass: the app moves it between the address of the house and the one for outside as the phone changes place.
-        fun savedOrigin() = getSharedPreferences("armor-control", Context.MODE_PRIVATE).getString("origin", "").orEmpty()
+        // The address is chosen again on every pass, also with the screen closed: the one for the place the phone is in, and the other one while nothing answers.
+        val preferences = getSharedPreferences("armor-control", Context.MODE_PRIVATE)
+        fun savedOrigin() = preferences.getString("origin", "").orEmpty()
         var origin = savedOrigin()
         if (ServerEndpoint.parse(origin) == null) { stopWith(tr("Configura el servidor en la app.")); return }
         TrustPins.install(PreferencesStore(getSharedPreferences("armor-control", Context.MODE_PRIVATE)))
@@ -66,16 +67,32 @@ class AlarmWatcherService : Service() {
         vault.load(origin)?.let { client.restoreSessionCookie(origin, it.name, it.value) }
         var failures = 0
         var firstFailureAt = 0L
+        var answered = origin   // the last address that answered: only its refusal means the session is over
+        val network = NetworkWatcher(this).also { it.start() }
+        try {
         while (scope.isActive) {
             try {
-                savedOrigin().takeIf { ServerEndpoint.parse(it) != null }?.let { origin = it }
+                val next = WatchRoute.next(ServerAddresses.load(PreferencesStore(preferences)), network.place.value, savedOrigin(), failures)
+                if (ServerEndpoint.parse(next) != null && next != origin) {
+                    // The session is the server's, not the address's: the one kept for the new address, else the one in use is carried over.
+                    (vault.load(next)?.let { it.name to it.value } ?: client.sessionCookie(origin))?.let { client.restoreSessionCookie(next, it.first, it.second) }
+                    origin = next
+                }
+                val asked = !SharedFeed.appIsReading()   // while the screen reads, it also moves the address itself
                 AlarmNotifier.poll(this, client, origin)
                 WatchRelay.refreshSolar(this, client, origin)   // the very short solar view of a watch, every few minutes and only while its option is on
                 WatchRelay.refreshService(this, client, origin)   // the events of the battery service mode, only while the option of the watch is on
                 failures = 0
                 firstFailureAt = 0L
+                if (asked) {
+                    answered = origin
+                    if (origin != savedOrigin()) {   // kept for the buttons of the notices and for the app
+                        preferences.edit().putString("origin", origin).apply()
+                        client.sessionCookie(origin)?.let { vault.save(origin, it.first, it.second) }
+                    }
+                }
             } catch (error: ArmorApiException) {
-                if (error.code == 401) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
+                if (error.code == 401 && origin == answered) { stopWith(tr("La sesión ha caducado: abre la app e inicia sesión.")); return }
                 failures += 1
                 if (failures == 1) firstFailureAt = System.currentTimeMillis()
             } catch (error: Exception) {
@@ -86,6 +103,7 @@ class AlarmWatcherService : Service() {
             if (failures == UNREACHABLE_AFTER) AlarmNotifier.post(this, AlarmNotice(System.currentTimeMillis() % 1_000_000, tr("Servidor sin respuesta"), trf("ARMOR-SERVER no responde desde hace %s s", (System.currentTimeMillis() - firstFailureAt) / 1000)))
             delay(nextDelayMs(failures, origin))
         }
+        } finally { network.stop() }
     }
 
     /**

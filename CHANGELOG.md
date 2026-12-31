@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The background watch follows the phone with the app closed:** it asks the address for home or for outside, and the other one while nothing answers.
+- **Opening the app no longer turns the watch off:** only signing out or the switch stops it.
+- **A server that stops answering is said:** the bar turns amber with the time of the last reading, and the armed state is marked as old data.
+- **Saving a node over Bluetooth changes only what you choose:** the connection and the address are sent only when you pick them.
+- **Android 17:** the app declares and asks for the local network permission before it talks to the server of the house.
+
 - **Sample data:** the tests and examples use invented names and addresses.
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - **Tried on the bench:** a node set up from the phone over Bluetooth; the README and the manifest say so.

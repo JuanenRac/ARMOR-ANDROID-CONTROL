@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- To know whether the phone is on the home Wi-Fi or on mobile data, and so which of the two addresses of the house to use. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 17: the server of the house is reached by its private address -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Required only to hand a verified update APK (downloaded from this
          project's own GitHub Releases, or from the person's own server) to

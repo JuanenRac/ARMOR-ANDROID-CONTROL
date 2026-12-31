@@ -67,6 +67,19 @@ class ArmorViewModelTest {
     private fun posts(path: String) = server.seen.count { it.method == "POST" && it.path == path }
     private val camera = CameraView("c1", "Gate", "h", "", "", 80, 554, false, false)
 
+    @Test fun `three passes without an answer are said, and the time of the last reading stays`() {
+        signIn()
+        val read = model.state.value.lastReadAt
+        assertTrue("the reading of the sign-in is dated", read > 0)
+        val noAnswer = ArmorViewModel::class.java.getDeclaredMethod("noteSilence").apply { isAccessible = true }
+        repeat(2) { noAnswer.invoke(model) }
+        assertFalse(model.state.value.silent)
+        noAnswer.invoke(model)
+        assertTrue(model.state.value.silent)
+        assertEquals(read, model.state.value.lastReadAt)
+        assertTrue("still signed in: the bar must not rely on that", model.state.value.authenticated)
+    }
+
     @Test fun `an address that is not a valid origin is refused before anything is sent`() {
         model.refresh("ftp://nope")
         model.refresh("http://8.8.8.8:80")      // plain http to a public address would send the password in clear
