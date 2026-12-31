@@ -921,7 +921,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             val health = client.cameraStatus(origin).associate { it.id to it.status }
             val tracker = AlarmNotifier.tracker(app)
             val news = freshEvents(tracker.last(origin), window, { after -> client.history(origin, limit = 200, after = after) })
-            tracker.claim(origin, news, status.mode == "armed", NoticeLevelStore.current(app, client, origin)).forEach { AlarmNotifier.post(app, it) }
+            tracker.claim(origin, news, status.mode == "armed", NoticeLevelStore.current(app, client, origin)) { runCatching { client.alarms(origin).first }.getOrNull() }.forEach { AlarmNotifier.post(app, it) }
             // An older server has neither: keep what was there rather than failing the whole pass.
             val alarms = runCatching { client.alarms(origin) }.getOrNull()
             val devices = runCatching { client.devices(origin) }.getOrNull()

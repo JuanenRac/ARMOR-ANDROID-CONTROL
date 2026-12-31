@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Kotlin-7f52ff.svg" alt="Langage">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285f4.svg" alt="UI">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Langues">
-  <img src="https://img.shields.io/badge/Tests-830%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-836%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturité">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 830 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle tourne sur un vrai téléphone contre le banc d'essai CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, les batteries solaires avec leurs cellules, les notifications push et les mises à jour depuis GitHub sont en service. Un nœud a été configuré depuis le téléphone en Bluetooth. Ce qui n'est **pas** encore prouvé : les écrans électrique et des centrales d'alarme avec du matériel réel et la surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les règles de sécurité de l'adresse, de décision d'alarme, de veilleur d'alarmes, de traduction et de rôle en lecture seule sont couvertes par 836 tests unitaires et l'application se compile (`gradlew testDebugUnitTest assembleDebug`). Elle tourne sur un vrai téléphone contre le banc d'essai CM5 : la connexion, le moniteur de caméras, l'armement et les alarmes, le radar, les batteries solaires avec leurs cellules, les notifications push et les mises à jour depuis GitHub sont en service. Un nœud a été configuré depuis le téléphone en Bluetooth. Ce qui n'est **pas** encore prouvé : les écrans électrique et des centrales d'alarme avec du matériel réel et la surveillance des alarmes en arrière-plan sous les règles de batterie de chaque fabricant.
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturité | Établi |
 | Rôle | Client opérateur Android pour ARMOR-SERVER (famille : Clients, parent : ARMOR-SERVER) |
 | Technologie | Kotlin / Jetpack Compose, Android 8.0+ |
-| Tests | 830 (`gradlew testDebugUnitTest`) |
+| Tests | 836 (`gradlew testDebugUnitTest`) |
 | Langues | 8 (1757 phrases par langue, chaque phrase vérifiée dans toutes les tables) |
 | Fonctionne sur | Un téléphone Android 8.0+ (minSdk 26) |
 | Sur matériel réel | Utilisée sur un vrai téléphone contre le banc de test CM5 ; les écrans électrique et centrales d'alarme attendent de vrais nœuds |
@@ -64,7 +64,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Logiciel | 🟢 | L'application compile (`gradlew testDebugUnitTest assembleDebug`) et tourne sur un vrai téléphone contre le banc d'essai CM5. |
-| Tests | 🟢 | 830 tests unitaires réussissent (`gradlew testDebugUnitTest`) : sécurité des adresses, décision d'alarme, veilleur d'alarmes, traductions et rôle en lecture seule. |
+| Tests | 🟢 | 836 tests unitaires réussissent (`gradlew testDebugUnitTest`) : sécurité des adresses, décision d'alarme, veilleur d'alarmes, traductions et rôle en lecture seule. |
 | Interface | 🟡 | La connexion, le moniteur de caméras, l'armement et les alarmes, le radar et les batteries solaires sont en service sur un vrai téléphone ; un nœud a été configuré en Bluetooth ; les écrans électrique et des centrales d'alarme n'ont pas rencontré de matériel réel. |
 | Matériel | 🟠 | Utilisée sur un vrai téléphone contre le banc d'essai CM5 ; la veille d'alarmes en arrière-plan sous les règles de batterie de chaque fabricant n'est pas prouvée. |
 | Sécurité | 🟠 | Les règles de sécurité des adresses et du rôle en lecture seule sont couvertes par des tests unitaires ; il n'y a pas eu de revue indépendante. |
@@ -174,7 +174,7 @@ Capturées sur un banc d'essai avec des données d'exemple fictives et sans inst
 | Un lecteur change quelque chose | Le rôle *lecteur* voit tout mais tout bouton qui change quelque chose est désactivé (tests de rôle) |
 | Un mauvais PIN de désarmement | Le PIN n'est envoyé au serveur que pour désarmer ; `wrong_pin`, `pin_locked`, `pin_not_set` et `elevation_required` sont traduits en mots simples |
 | Une fausse mise à jour de l'app | Les SHA-256 des certificats de signature (historique) de l'app installée et du candidat sont comparés avant d'appeler l'installateur d'Android ; s'ils n'en partagent aucun, c'est dit clairement |
-| Une alarme que le téléphone ne voit pas | Un service au premier plan (`AlarmWatcherService`) interroge toutes les 10 s, attend 15 s le déverrouillage, espace jusqu'à 60 s, dit *injoignable* après 6 échecs, survit au redémarrage ; une alarme de plus de 15 minutes n'est pas annoncée |
+| Une alarme que le téléphone ne voit pas | Un service au premier plan (`AlarmWatcherService`) interroge toutes les 10 s, attend 15 s le déverrouillage, espace jusqu'à 60 s, dit *injoignable* après 6 échecs, survit au redémarrage ; un événement de plus de 15 minutes n'est pas annoncé, sauf une alarme encore en attente, dite avec son heure |
 | Un mot de passe de caméra sur le téléphone | Les caméras se voient par le flux du serveur : l'app n'a ni mot de passe de caméra ni adresse RTSP |
 
 ### Autorisations
@@ -202,14 +202,14 @@ Il n'y a pas eu de revue de sécurité indépendante. Lis [docs/CLIENT_BOUNDARY.
 | JDK / Android SDK | 17+ / 37 | Pour compiler l'app et lancer les tests |
 | `pins_strict_chain` | on | Exiger aussi que la chaîne du serveur mène au certificat gardé lors de l'appairage (signée maillon par maillon) ; un appairage antérieur reste valable, avec un avis. Un interrupteur du panneau d'appairage des certificats le désactive |
 
-Dans l'app (pas dans des fichiers) : la langue (les huit ou suivre le téléphone), les deux adresses, *Se souvenir de moi*, le verrouillage du téléphone, l'alarme parlée et les notifications, dans *Plus > Réglages*. Limites dans le code : la surveillance interroge toutes les 10 s, s'espace jusqu'à 60 s et ignore les alarmes de plus de 15 minutes.
+Dans l'app (pas dans des fichiers) : la langue (les huit ou suivre le téléphone), les deux adresses, *Se souvenir de moi*, le verrouillage du téléphone, l'alarme parlée et les notifications, dans *Plus > Réglages*. Limites dans le code : la surveillance interroge toutes les 10 s, s'espace jusqu'à 60 s et ignore les événements de plus de 15 minutes, sauf les alarmes actives non acquittées.
 
 ## 🚀 Démarrage rapide
 
 **Prérequis:** JDK 17+, le SDK Android (compile SDK 37), un téléphone Android 8.0+ (minSdk 26).
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug   # 830 tests, then the debug APK
+.\gradlew.bat testDebugUnitTest assembleDebug   # 836 tests, then the debug APK
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | Radar et caméras | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | Traductions, mots simples, voix | 14 | `Tr`, `Friendly`, `Voice` |
 
-830 tests dans 90 fichiers, lancés avec `testDebugUnitTest` ; un faux serveur (`FakeServer.kt`) et des données prises sur un vrai serveur (`tools/capture_fixtures.mjs`) les alimentent. On vérifie que chaque phrase figure dans les huit tables de langue.
+836 tests dans 90 fichiers, lancés avec `testDebugUnitTest` ; un faux serveur (`FakeServer.kt`) et des données prises sur un vrai serveur (`tools/capture_fixtures.mjs`) les alimentent. On vérifie que chaque phrase figure dans les huit tables de langue.
 
 ## 🏗️ Compilation et publication
 
@@ -264,7 +264,7 @@ Les versions sont publiées sur GitHub, d'où l'app vérifie elle-même les mise
 ARMOR-ANDROID-CONTROL/
 ├── app/src/main/java/es/electrohobby3d/armor/   l'app : écrans, règles, réseau et mises à jour
 ├── app/src/main/assets/                         huit tables de langue, codes d'alarme, carte météo
-├── app/src/test/                                830 tests et un faux serveur
+├── app/src/test/                                836 tests et un faux serveur
 ├── docs/                                        les guides de ce dépôt
 ├── tools/                                       les contrôles CI partagés et les outils du projet
 ├── .github/                                     workflow CI et modèles d'issues et de pull requests

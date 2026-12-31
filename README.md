@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Kotlin-7f52ff.svg" alt="Language">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285f4.svg" alt="UI">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-830%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-836%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 830 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the solar batteries with their cells, the push notices and the updates from GitHub are in use. A node has been set up from the phone over Bluetooth. What is **not** proven yet: the electrical and alarm-panel screens with real equipment and the background alarm watch under the battery rules of every phone maker.
+**Honesty check - what runs today:** The endpoint-safety, alarm-decision, alarm-watcher, translation and read-only-role rules are covered by 836 unit tests and the app builds (`gradlew testDebugUnitTest assembleDebug`). It runs on a real phone against the CM5 test bench: sign-in, the camera monitor, arming and alarms, the radar, the solar batteries with their cells, the push notices and the updates from GitHub are in use. A node has been set up from the phone over Bluetooth. What is **not** proven yet: the electrical and alarm-panel screens with real equipment and the background alarm watch under the battery rules of every phone maker.
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturity | Established |
 | Role | Android operator client for ARMOR-SERVER (family: Clients, parent: ARMOR-SERVER) |
 | Stack | Kotlin / Jetpack Compose, Android 8.0+ |
-| Tests | 830 (`gradlew testDebugUnitTest`) |
+| Tests | 836 (`gradlew testDebugUnitTest`) |
 | Languages | 8 (1757 phrases per language, every phrase checked in all tables) |
 | Runs on | An Android 8.0+ phone (minSdk 26) |
 | On real hardware | Used on a real phone against the CM5 test bench; the electrical and alarm-panel screens wait for real nodes |
@@ -64,7 +64,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Software | 🟢 | The app builds (`gradlew testDebugUnitTest assembleDebug`) and runs on a real phone against the CM5 test bench. |
-| Tests | 🟢 | 830 unit tests pass (`gradlew testDebugUnitTest`): endpoint safety, alarm decision, alarm watcher, translations and the read-only role. |
+| Tests | 🟢 | 836 unit tests pass (`gradlew testDebugUnitTest`): endpoint safety, alarm decision, alarm watcher, translations and the read-only role. |
 | Interface | 🟡 | Sign-in, the camera monitor, arming and alarms, the radar and the solar batteries are in use on a real phone; a node has been set up over Bluetooth; the electrical and alarm-panel screens have not met real equipment. |
 | Hardware | 🟠 | Used on a real phone against the CM5 test bench; the background alarm watch under the battery rules of every phone maker is not proven. |
 | Security | 🟠 | The endpoint-safety and read-only-role rules are covered by unit tests; there has been no independent review. |
@@ -174,7 +174,7 @@ Captured on a test bench with made-up sample data and no real installation behin
 | A viewer changes something | The *viewer* role sees everything but every button that changes something is off (role tests) |
 | A wrong disarm PIN | The PIN goes to the server only when disarming; `wrong_pin`, `pin_locked`, `pin_not_set` and `elevation_required` are translated into plain words |
 | A fake update of the app | The SHA-256 of the signing certificates (history) of the installed app and of the candidate are compared before Android's installer is called; if they share none, it is said plainly |
-| An alarm the phone does not see | A foreground service (`AlarmWatcherService`) polls every 10 s, waits 15 s for the phone to unlock, backs off up to 60 s, says *unreachable* after 6 failures, survives a reboot; an alarm older than 15 minutes is not announced |
+| An alarm the phone does not see | A foreground service (`AlarmWatcherService`) polls every 10 s, waits 15 s for the phone to unlock, backs off up to 60 s, says *unreachable* after 6 failures, survives a reboot; an event older than 15 minutes is not announced, unless it is an alarm still waiting, told with its time |
 | A camera password on the phone | The cameras are seen through the server's stream: the app has no camera password and no RTSP address |
 
 ### Permissions
@@ -202,14 +202,14 @@ No independent security review. Read [docs/CLIENT_BOUNDARY.md](docs/CLIENT_BOUND
 | JDK / Android SDK | 17+ / 37 | To build the app and run the tests |
 | `pins_strict_chain` | on | Also require that the chain of the server leads to the very certificate kept when it was paired (signed link by link); a pairing made before it was kept still works, with a notice. A switch in the certificate pairing panel turns it off |
 
-In the app (not in files): the language (the eight or following the phone), the two addresses, *Remember me*, the lock of the phone, the spoken alarm and the notifications, in *More > Settings*. Limits in the code: the watch polls every 10 s, backs off to 60 s and ignores alarms older than 15 minutes.
+In the app (not in files): the language (the eight or following the phone), the two addresses, *Remember me*, the lock of the phone, the spoken alarm and the notifications, in *More > Settings*. Limits in the code: the watch polls every 10 s, backs off to 60 s and ignores events older than 15 minutes, except alarms still active and unacknowledged.
 
 ## 🚀 Quick start
 
 **Requirements:** JDK 17+, the Android SDK (compile SDK 37), an Android 8.0+ phone (minSdk 26).
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug   # 830 tests, then the debug APK
+.\gradlew.bat testDebugUnitTest assembleDebug   # 836 tests, then the debug APK
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | Radar and cameras | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | Translations, plain words, voice | 14 | `Tr`, `Friendly`, `Voice` |
 
-830 tests in 90 files, run with `testDebugUnitTest`; a fake server (`FakeServer.kt`) and fixtures taken from a real server (`tools/capture_fixtures.mjs`) feed them. Every phrase is checked to be in the eight language tables.
+836 tests in 90 files, run with `testDebugUnitTest`; a fake server (`FakeServer.kt`) and fixtures taken from a real server (`tools/capture_fixtures.mjs`) feed them. Every phrase is checked to be in the eight language tables.
 
 ## 🏗️ Build & Release
 
@@ -264,7 +264,7 @@ Releases are published on GitHub, from where the app itself checks for updates; 
 ARMOR-ANDROID-CONTROL/
 ├── app/src/main/java/es/electrohobby3d/armor/   the app: screens, rules, network and updates
 ├── app/src/main/assets/                         eight language tables, alarm codes, weather map
-├── app/src/test/                                830 tests and a fake server
+├── app/src/test/                                836 tests and a fake server
 ├── docs/                                        the guides of this repository
 ├── tools/                                       the shared CI checks and project tooling
 ├── .github/                                     CI workflow, issue and pull-request templates

@@ -36,6 +36,8 @@ data class ArmorEvent(
     /** A summary of repeated alarms: how many, and from how many places. */
     val count: Int? = null,
     val devices: Int? = null,
+    /** The alarm an event of kind alarm is about, when the server said which. */
+    val alarmId: String? = null,
 )
 
 /** Reachability of a camera as seen by the server's watchdog: "unknown", "online" or "offline". */
@@ -64,7 +66,7 @@ object EventParser {
             "alarm" -> ArmorEvent(
                 id = id, at = json.optStr("at"), type = type, subject = subject, from = null, to = text("state"), targets = null, mode = null,
                 severity = text("severity"), code = text("code"), sourceType = text("source_type"), quiet = text("quiet"),
-                level = number("level"), held = text("held"), count = number("count"), devices = number("devices"),
+                level = number("level"), held = text("held"), count = number("count"), devices = number("devices"), alarmId = text("alarm_id"),
             )
             "device" -> ArmorEvent(
                 id = id, at = json.optStr("at"), type = type, subject = subject, from = text("from"), to = text("to"), targets = null, mode = null,

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 package es.electrohobby3d.armor
 
+import es.electrohobby3d.armor.model.Alarm
 import es.electrohobby3d.armor.model.ArmorEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -204,6 +205,65 @@ class AlarmPolicyEdgeTest {
         assertEquals(listOf(2L, 4L), news.map { it.id })
         assertEquals(15 * 60_000L, AlarmTracker.MAX_AGE_MS)
         assertEquals(4L, memory.stored["s"])
+    }
+
+    private fun smoke(id: Long, at: String, alarm: String? = "alm-1") =
+        ArmorEvent(id, at, "alarm", "smoke-1", null, "raised", null, null, severity = "critical", code = "smoke", sourceType = "device", alarmId = alarm)
+
+    private fun open(id: String = "alm-1", by: String? = null, cleared: Boolean = false) = Alarm(id, "device", "smoke-1", "critical", "smoke", "2026-01-01T11:40:00Z", by, cleared)
+
+    private val noon = java.time.Instant.parse("2026-01-01T12:00:00Z").toEpochMilli()
+
+    @Test fun anAlarmRaisedTwentyMinutesAgoAndStillWaitingIsToldOnceWithItsTime() {
+        val memory = Memory()
+        memory.stored["s"] = 1
+        val tracker = memory.tracker({ noon })
+        val news = tracker.claim("s", listOf(smoke(2, "2026-01-01T11:40:00Z")), armed = false) { listOf(open()) }
+        assertEquals(listOf(2L), news.map { it.id })
+        val time = Friendly.clock("2026-01-01T11:40:00Z")
+        assertTrue(news[0].text, news[0].text.endsWith(" · $time"))
+        assertTrue(tracker.claim("s", listOf(smoke(2, "2026-01-01T11:40:00Z")), armed = false) { listOf(open()) }.isEmpty())
+    }
+
+    @Test fun anOldAlarmThatWasSeenOrIsOverIsNotTold() {
+        for (active in listOf(emptyList(), listOf(open(by = "ana")), listOf(open(cleared = true)), listOf(open("alm-2")))) {
+            val memory = Memory()
+            memory.stored["s"] = 1
+            assertTrue(memory.tracker({ noon }).claim("s", listOf(smoke(2, "2026-01-01T11:40:00Z")), armed = true) { active }.isEmpty())
+            assertEquals(2L, memory.stored["s"])
+        }
+    }
+
+    @Test fun whenTheActiveAlarmsCannotBeReadTheOldAlarmIsToldRatherThanLost() {
+        val memory = Memory()
+        memory.stored["s"] = 1
+        assertEquals(listOf(2L), memory.tracker({ noon }).claim("s", listOf(smoke(2, "2026-01-01T11:40:00Z")), armed = true) { null }.map { it.id })
+    }
+
+    @Test fun anAlarmRaisedSeveralTimesIsToldOnceWithTheNewestTime() {
+        val memory = Memory()
+        memory.stored["s"] = 1
+        val events = listOf(smoke(2, "2026-01-01T10:00:00Z", null), smoke(3, "2026-01-01T11:00:00Z", null))
+        assertEquals(listOf(3L), memory.tracker({ noon }).claim("s", events, armed = true) { listOf(open()) }.map { it.id })
+    }
+
+    @Test fun theActiveAlarmsAreAskedOnlyWhenAnOldAlarmTurnsUp() {
+        val memory = Memory()
+        memory.stored["s"] = 1
+        var asked = 0
+        val tracker = memory.tracker({ noon })
+        tracker.claim("s", listOf(smoke(2, "2026-01-01T11:59:00Z"), camera(3, "2026-01-01T10:00:00Z")), armed = true) { asked++; emptyList() }
+        assertEquals(0, asked)
+        tracker.claim("s", listOf(smoke(4, "2026-01-01T10:00:00Z")), armed = true) { asked++; emptyList() }
+        assertEquals(1, asked)
+    }
+
+    @Test fun theTimeOfAnotherDayCarriesTheDay() {
+        val notice = AlarmNotice(1, "t", "x")
+        val utc = java.time.ZoneId.of("UTC")
+        assertEquals("x · 11:40", AlarmTracker.stamped(notice, "2026-01-01T11:40:00Z", noon, utc).text)
+        assertEquals("x · 31/12 23:50", AlarmTracker.stamped(notice, "2025-12-31T23:50:00Z", noon, utc).text)
+        assertEquals("x", AlarmTracker.stamped(notice, "yesterday", noon, utc).text)
     }
 
     @Test fun anEventWithoutAReadableTimeOrFromTheFutureIsTreatedAsNews() {

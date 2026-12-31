@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Kotlin-7f52ff.svg" alt="Language">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285f4.svg" alt="UI">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-830%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-836%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** As regras de segurança do endereço, de decisão de alarmes, do vigia de alarmes, de tradução e do papel só de leitura estão cobertas por 830 testes unitários e a aplicação compila (`gradlew testDebugUnitTest assembleDebug`). Corre num telemóvel real contra a bancada CM5: o início de sessão, o monitor de câmaras, o armar e os alarmes, o radar, as baterias solares com as suas células, as notificações push e as atualizações do GitHub estão em uso. Um nó foi configurado a partir do telemóvel por Bluetooth. O que ainda **não** está comprovado: os ecrãs elétrico e das centrais de alarme com equipamentos reais e a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante.
+**Verificação de honestidade - o que funciona hoje:** As regras de segurança do endereço, de decisão de alarmes, do vigia de alarmes, de tradução e do papel só de leitura estão cobertas por 836 testes unitários e a aplicação compila (`gradlew testDebugUnitTest assembleDebug`). Corre num telemóvel real contra a bancada CM5: o início de sessão, o monitor de câmaras, o armar e os alarmes, o radar, as baterias solares com as suas células, as notificações push e as atualizações do GitHub estão em uso. Um nó foi configurado a partir do telemóvel por Bluetooth. O que ainda **não** está comprovado: os ecrãs elétrico e das centrais de alarme com equipamentos reais e a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante.
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturidade | Estabelecido |
 | Função | Cliente de operador Android para o ARMOR-SERVER (família: Clients, pai: ARMOR-SERVER) |
 | Tecnologia | Kotlin / Jetpack Compose, Android 8.0+ |
-| Testes | 830 (`gradlew testDebugUnitTest`) |
+| Testes | 836 (`gradlew testDebugUnitTest`) |
 | Línguas | 8 (1757 frases por língua, cada frase verificada em todas as tabelas) |
 | Funciona em | Um telemóvel com Android 8.0+ (minSdk 26) |
 | Em hardware real | Usada num telemóvel real contra a bancada de testes do CM5; os ecrãs elétrico e de centrais de alarme esperam nós reais |
@@ -64,7 +64,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Software | 🟢 | A app compila (`gradlew testDebugUnitTest assembleDebug`) e funciona num telemóvel real contra a bancada de testes CM5. |
-| Testes | 🟢 | Passam 830 testes unitários (`gradlew testDebugUnitTest`): segurança dos endereços, decisão de alarme, vigilante de alarmes, traduções e papel só de leitura. |
+| Testes | 🟢 | Passam 836 testes unitários (`gradlew testDebugUnitTest`): segurança dos endereços, decisão de alarme, vigilante de alarmes, traduções e papel só de leitura. |
 | Interface | 🟡 | O início de sessão, o monitor de câmaras, o armar e os alarmes, o radar e as baterias solares estão em uso num telemóvel real; um nó foi configurado por Bluetooth; os ecrãs elétrico e das centrais de alarme não encontraram equipamentos reais. |
 | Hardware | 🟠 | Usada num telemóvel real contra a bancada de testes CM5; a vigilância de alarmes em segundo plano sob as regras de bateria de cada fabricante não está provada. |
 | Segurança | 🟠 | As regras de segurança dos endereços e do papel só de leitura estão cobertas por testes unitários; não houve revisão independente. |
@@ -174,7 +174,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Um visualizador altera algo | O papel *visualizador* vê tudo mas todos os botões que alteram algo estão desligados (testes de papel) |
 | Um PIN de desarmar errado | O PIN só vai para o servidor ao desarmar; `wrong_pin`, `pin_locked`, `pin_not_set` e `elevation_required` são traduzidos em palavras simples |
 | Uma atualização falsa da app | Os SHA-256 dos certificados de assinatura (histórico) da app instalada e do candidato são comparados antes de chamar o instalador do Android; se não partilharem nenhum, diz-se claramente |
-| Um alarme que o telemóvel não vê | Um serviço em primeiro plano (`AlarmWatcherService`) consulta a cada 10 s, espera 15 s pelo desbloqueio, recua até 60 s, diz *inacessível* após 6 falhas e sobrevive ao reinício; um alarme com mais de 15 minutos não é anunciado |
+| Um alarme que o telemóvel não vê | Um serviço em primeiro plano (`AlarmWatcherService`) consulta a cada 10 s, espera 15 s pelo desbloqueio, recua até 60 s, diz *inacessível* após 6 falhas e sobrevive ao reinício; um evento com mais de 15 minutos não é anunciado, salvo um alarme ainda pendente, dito com a sua hora |
 | Uma palavra-passe de câmara no telemóvel | As câmaras veem-se pelo fluxo do servidor: a app não tem palavra-passe de câmara nem endereço RTSP |
 
 ### Permissões
@@ -202,14 +202,14 @@ Não houve revisão de segurança independente. Lê [docs/CLIENT_BOUNDARY.md](do
 | JDK / Android SDK | 17+ / 37 | Para compilar a app e executar os testes |
 | `pins_strict_chain` | on | Exigir também que a cadeia do servidor leve ao mesmo certificado guardado no emparelhamento (assinado elo a elo); um emparelhamento anterior continua válido, com um aviso. Um interruptor do painel de emparelhamento de certificados desliga-o |
 
-Na app (não em ficheiros): a língua (as oito ou seguir o telemóvel), os dois endereços, *Lembrar-me*, o bloqueio do telemóvel, o alarme falado e as notificações, em *Mais > Definições*. Limites no código: a vigilância consulta a cada 10 s, recua até 60 s e ignora alarmes com mais de 15 minutos.
+Na app (não em ficheiros): a língua (as oito ou seguir o telemóvel), os dois endereços, *Lembrar-me*, o bloqueio do telemóvel, o alarme falado e as notificações, em *Mais > Definições*. Limites no código: a vigilância consulta a cada 10 s, recua até 60 s e ignora eventos com mais de 15 minutos, salvo os alarmes ativos por confirmar.
 
 ## 🚀 Início rápido
 
 **Requisitos:** JDK 17+, o Android SDK (compile SDK 37), um telemóvel com Android 8.0+ (minSdk 26).
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug   # 830 tests, then the debug APK
+.\gradlew.bat testDebugUnitTest assembleDebug   # 836 tests, then the debug APK
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | Radar e câmaras | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | Traduções, palavras simples, voz | 14 | `Tr`, `Friendly`, `Voice` |
 
-830 testes em 90 ficheiros, executados com `testDebugUnitTest`; um servidor falso (`FakeServer.kt`) e dados tirados de um servidor real (`tools/capture_fixtures.mjs`) alimentam-nos. Verifica-se que cada frase está nas oito tabelas de língua.
+836 testes em 90 ficheiros, executados com `testDebugUnitTest`; um servidor falso (`FakeServer.kt`) e dados tirados de um servidor real (`tools/capture_fixtures.mjs`) alimentam-nos. Verifica-se que cada frase está nas oito tabelas de língua.
 
 ## 🏗️ Compilação e publicação
 
@@ -264,7 +264,7 @@ As versões são publicadas no GitHub, de onde a própria app verifica as atuali
 ARMOR-ANDROID-CONTROL/
 ├── app/src/main/java/es/electrohobby3d/armor/   a app: ecrãs, regras, rede e atualizações
 ├── app/src/main/assets/                         oito tabelas de língua, códigos de alarme, mapa do tempo
-├── app/src/test/                                830 testes e um servidor falso
+├── app/src/test/                                836 testes e um servidor falso
 ├── docs/                                        os guias deste repositório
 ├── tools/                                       as verificações de CI partilhadas e as ferramentas do projeto
 ├── .github/                                     fluxo de CI e modelos de issues e pull requests

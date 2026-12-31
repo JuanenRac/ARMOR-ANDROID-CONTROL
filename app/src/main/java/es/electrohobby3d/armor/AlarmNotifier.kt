@@ -156,7 +156,7 @@ object AlarmNotifier {
         val mode = client.status(origin).mode
         val armed = mode == "armed"
         refreshWidget(context, mode)
-        val notices = tracker.claim(origin, events, armed, NoticeLevelStore.current(context, client, origin))
+        val notices = tracker.claim(origin, events, armed, NoticeLevelStore.current(context, client, origin)) { runCatching { client.alarms(origin).first }.getOrNull() }
         notices.forEach { post(context, it) }
         // An event the push should have brought long ago and that only the watch found: the push cannot be trusted for a while, and the watch goes back to the fast pace.
         val health = WatchPace.health(context, origin)

@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Kotlin-7f52ff.svg" alt="Language">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285f4.svg" alt="UI">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-830%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-836%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**正直さのチェック - 今日動いているもの:** アドレスの安全性、警報の判断、警報ウォッチャー、翻訳、読み取り専用ロールのルールは 830 件のユニットテストでカバーされ、アプリはビルドできます（`gradlew testDebugUnitTest assembleDebug`）。実機のスマホで CM5 テストベンチに対して動作しています。スマホから Bluetooth でノードを設定できました。まだ**実証していない**もの：実機での電気・警報盤の画面、各メーカーの電池制限下でのバックグラウンド警報監視。まだ**証明されていないもの：実機でのソーラー・電気・警報盤の画面、Firebase 経由のプッシュ（アプリには入っており、独自の Firebase プロジェクトが必要です。実機ではまだ試していません）、各メーカーのバッテリー規則下でのバックグラウンド警報監視。
+**正直さのチェック - 今日動いているもの:** アドレスの安全性、警報の判断、警報ウォッチャー、翻訳、読み取り専用ロールのルールは 836 件のユニットテストでカバーされ、アプリはビルドできます（`gradlew testDebugUnitTest assembleDebug`）。実機のスマホで CM5 テストベンチに対して動作しています。スマホから Bluetooth でノードを設定できました。まだ**実証していない**もの：実機での電気・警報盤の画面、各メーカーの電池制限下でのバックグラウンド警報監視。まだ**証明されていないもの：実機でのソーラー・電気・警報盤の画面、Firebase 経由のプッシュ（アプリには入っており、独自の Firebase プロジェクトが必要です。実機ではまだ試していません）、各メーカーのバッテリー規則下でのバックグラウンド警報監視。
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 確立 |
 | 役割 | ARMOR-SERVER 用の Android オペレーター向けクライアント（ファミリー：Clients、親：ARMOR-SERVER） |
 | 技術 | Kotlin / Jetpack Compose, Android 8.0+ |
-| テスト | 830 (`gradlew testDebugUnitTest`) |
+| テスト | 836 (`gradlew testDebugUnitTest`) |
 | 言語 | 8（言語ごとに 1757 フレーズ、すべての表で検査） |
 | 動作環境 | Android 8.0+ の電話（minSdk 26） |
 | 実機での確認 | 実際のスマートフォンで CM5 テストベンチに対して使用。電気・警報盤の画面は実ノードを待っています |
@@ -64,7 +64,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | ソフトウェア | 🟢 | アプリはビルドでき（`gradlew testDebugUnitTest assembleDebug`）、実機のスマートフォンで CM5 テストベンチに対して動作しています。 |
-| テスト | 🟢 | 830 件のユニットテストが通ります（`gradlew testDebugUnitTest`）：接続先の安全性、警報の判定、警報の監視、翻訳、読み取り専用ロール。 |
+| テスト | 🟢 | 836 件のユニットテストが通ります（`gradlew testDebugUnitTest`）：接続先の安全性、警報の判定、警報の監視、翻訳、読み取り専用ロール。 |
 | インターフェース | 🟡 | サインイン、カメラモニター、警戒と警報、レーダー、太陽光バッテリーは実機のスマホで使用中です。Bluetooth でのノード設定は実機で行いました。電気・警報盤の画面は実機器と接続していません。 |
 | ハードウェア | 🟠 | 実機のスマートフォンで CM5 テストベンチに対して使っています。各メーカーのバッテリー規則の下でのバックグラウンド警報監視は確認できていません。 |
 | セキュリティ | 🟠 | 接続先の安全性と読み取り専用ロールの規則はユニットテストでカバーされています。独立したレビューはありません。 |
@@ -174,7 +174,7 @@ ARMOR-ANDROID-CONTROL は [ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUD
 | 閲覧者が何かを変更する | *閲覧者* ロールはすべて見られますが、何かを変えるボタンはすべて無効です（ロールのテストあり） |
 | 誤った解除 PIN | PIN は解除時にだけサーバーへ送られます。`wrong_pin`、`pin_locked`、`pin_not_set`、`elevation_required` は平易な言葉に翻訳されます |
 | 偽のアプリ更新 | Android のインストーラーを呼ぶ前に、インストール済みアプリと候補の署名証明書（履歴）の SHA-256 を比較します。共通するものがなければ、はっきりそう伝えます |
-| 電話が気づかないアラーム | フォアグラウンドサービス（`AlarmWatcherService`）が 10 秒ごとに問い合わせ、ロック解除を 15 秒待ち、最大 60 秒まで間隔を延ばし、6 回失敗で*到達不能*と表示し、再起動後も動きます。15 分より古いアラームは通知しません |
+| 電話が気づかないアラーム | フォアグラウンドサービス（`AlarmWatcherService`）が 10 秒ごとに問い合わせ、ロック解除を 15 秒待ち、最大 60 秒まで間隔を延ばし、6 回失敗で*到達不能*と表示し、再起動後も動きます。15 分より古いイベントは通知しません。ただし対応待ちのアラームは発生時刻を付けて通知します |
 | 電話上のカメラのパスワード | カメラはサーバーのストリーム経由で見ます。アプリにはカメラのパスワードも RTSP アドレスもありません |
 
 ### 権限
@@ -202,14 +202,14 @@ ARMOR-ANDROID-CONTROL は [ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUD
 | JDK / Android SDK | 17+ / 37 | アプリのビルドとテストの実行用 |
 | `pins_strict_chain` | on | サーバーのチェーンが、ペアリング時に保存した証明書そのものに（リンクごとの署名で）つながることも要求します。保存前のペアリングは通知付きで引き続き有効です。証明書ペアリングのパネルのスイッチでオフにできます |
 
-アプリ内（ファイルではなく）：言語（8 言語または電話に従う）、2 つのアドレス、*ログイン状態を保持*、電話のロック、音声アラーム、通知は *その他 > 設定* にあります。コード内の制限：監視は 10 秒ごとに問い合わせ、最大 60 秒まで間隔を延ばし、15 分より古いアラームは無視します。
+アプリ内（ファイルではなく）：言語（8 言語または電話に従う）、2 つのアドレス、*ログイン状態を保持*、電話のロック、音声アラーム、通知は *その他 > 設定* にあります。コード内の制限：監視は 10 秒ごとに問い合わせ、最大 60 秒まで間隔を延ばし、15 分より古いイベントは無視します（有効で未確認のアラームを除く）。
 
 ## 🚀 クイックスタート
 
 **必要なもの:** JDK 17+、Android SDK（compile SDK 37）、Android 8.0+ の電話（minSdk 26）。
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug   # 830 tests, then the debug APK
+.\gradlew.bat testDebugUnitTest assembleDebug   # 836 tests, then the debug APK
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
@@ -235,7 +235,7 @@ python -I tools/armor_ci_validate.py
 | レーダーとカメラ | 14 | `RadarGeometry`, `CameraTraits`, `CameraLenses` |
 | 翻訳、平易な言葉、音声 | 14 | `Tr`, `Friendly`, `Voice` |
 
-90 ファイル 830 件のテストを `testDebugUnitTest` で実行します。擬似サーバー（`FakeServer.kt`）と実サーバーから取得したデータ（`tools/capture_fixtures.mjs`）を使います。すべてのフレーズが 8 つの言語表にあることも検査します。
+90 ファイル 836 件のテストを `testDebugUnitTest` で実行します。擬似サーバー（`FakeServer.kt`）と実サーバーから取得したデータ（`tools/capture_fixtures.mjs`）を使います。すべてのフレーズが 8 つの言語表にあることも検査します。
 
 ## 🏗️ ビルドとリリース
 
@@ -264,7 +264,7 @@ python -I tools/armor_ci_validate.py
 ARMOR-ANDROID-CONTROL/
 ├── app/src/main/java/es/electrohobby3d/armor/   アプリ：画面、ルール、ネットワーク、更新
 ├── app/src/main/assets/                         8 言語の表、アラームコード、天気マップ
-├── app/src/test/                                830 件のテストと擬似サーバー
+├── app/src/test/                                836 件のテストと擬似サーバー
 ├── docs/                                        このリポジトリのガイド
 ├── tools/                                       共通の CI チェックとプロジェクトツール
 ├── .github/                                     CI ワークフローと Issue・Pull Request のテンプレート
