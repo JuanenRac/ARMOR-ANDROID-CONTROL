@@ -67,13 +67,18 @@ class ArmorViewModelTest {
     private fun posts(path: String) = server.seen.count { it.method == "POST" && it.path == path }
     private val camera = CameraView("c1", "Gate", "h", "", "", 80, 554, false, false)
 
+    /** One full reading of the server, as the passes of the screen make it. */
+    private fun read() {
+        ArmorViewModel::class.java.getDeclaredMethod("refreshInternal", String::class.java, Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(model, origin, false)
+    }
+
     @Test fun `a server that stops answering is noticed and the time of the last reading is kept`() {
         signIn()
-        model.refresh(origin); idle()
+        read()
         val read = model.state.value.lastReadAt
         assertTrue(read > 0)
         server.stop()
-        repeat(3) { model.refresh(origin); idle() }
+        repeat(3) { read() }
         until("silence") { model.state.value.silent }
         assertEquals(read, model.state.value.lastReadAt)
         assertTrue("still signed in: the bar must not rely on that", model.state.value.authenticated)
