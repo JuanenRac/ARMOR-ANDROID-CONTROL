@@ -2106,5 +2106,12 @@
  "Nodo con aviso": "节点有告警",
  "Nodo sin avisos": "节点无告警",
  "Foto guardada": "已保存的照片",
- "No se sabe cómo acabó": "不知道结果如何"
+ "No se sabe cómo acabó": "不知道结果如何",
+ "Estado desconocido (%s)": "未知状态（%s）",
+ "Problema desconocido (%s).": "未知问题（%s）。",
+ "Mi wifi de casa": "我家的 Wi-Fi",
+ "La sesión solo se copia a la dirección de casa en las wifi marcadas como tuyas. En otra wifi se usa la dirección de fuera. Para que también valga con la pantalla apagada, concede la ubicación «todo el tiempo».": "会话只会在你标记为自己的 Wi-Fi 上复制到家里的地址。在其他 Wi-Fi 上使用外网地址。要在屏幕关闭时同样生效，请将位置权限设为“始终允许”。",
+ "Ninguna wifi marcada.": "尚未标记任何 Wi-Fi。",
+ "Marcar esta wifi como mía": "将此 Wi-Fi 标记为我的",
+ "No se puede leer el nombre de la wifi: conéctate a ella, da el permiso de ubicación y activa la ubicación.": "无法读取 Wi-Fi 名称：请连接该网络，授予位置权限并开启定位。"
 }

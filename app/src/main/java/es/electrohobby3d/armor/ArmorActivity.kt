@@ -270,11 +270,17 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
         preferences.edit().putString("origin", moved).apply()
         if (watching) AlarmWatcherService.start(context)   // the watch reads the address again
     }
+    // The address of home may be anyone's on a Wi-Fi that is not the person's own.
+    fun placeHere(): NetworkPlace = HomeWifi.place(place, HomeWifi.current(context), HomeWifi.load(addressStore))
+    fun moveSession(from: String, to: String) {
+        val move = HomeWifi.move(to, addresses, HomeWifi.current(context), HomeWifi.load(addressStore))
+        viewModel.moveTo(from, to, move, vault.load(to)?.let { it.name to it.value }) { takeAddress(it) }
+    }
     LaunchedEffect(place, state.authenticated, addresses) {
         if (!state.authenticated || place == NetworkPlace.Unknown) return@LaunchedEffect
-        val wanted = addresses.chosen(place)
+        val wanted = addresses.chosen(placeHere())
         val now = ServerEndpoint.parse(origin)
-        if (wanted != null && now != null && wanted != now) viewModel.moveTo(now.origin, wanted.origin, ::takeAddress)
+        if (wanted != null && now != null && wanted != now) moveSession(now.origin, wanted.origin)
     }
     // Android 17 asks before an app may reach the devices of the local network, the server of the house among them.
     val localNetworkPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -287,8 +293,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     }
     // Several passes without an answer of any kind: the address in use may be the wrong one for where the phone is, so the other one is tried (or the person is told what fails).
     LaunchedEffect(state.silent, state.silentRound, place, networkAvailable) {
-        if (state.silent && state.authenticated) viewModel.reach(addresses, place, networkAvailable, quiet = state.silentRound > 1) { selection ->
-            if (selection is Selection.Reached && selection.endpoint.origin != currentOrigin) viewModel.moveTo(currentOrigin, selection.endpoint.origin, ::takeAddress)
+        if (state.silent && state.authenticated) viewModel.reach(addresses, placeHere(), networkAvailable, quiet = state.silentRound > 1) { selection ->
+            if (selection is Selection.Reached && selection.endpoint.origin != currentOrigin) moveSession(currentOrigin, selection.endpoint.origin)
         }
     }
     LaunchedEffect(state.authenticated) {

@@ -74,11 +74,20 @@ class AlarmWatcherService : Service() {
         try {
         while (scope.isActive) {
             try {
-                val next = WatchRoute.next(ServerAddresses.load(PreferencesStore(preferences)), network.place.value, savedOrigin(), failures)
+                val addresses = ServerAddresses.load(PreferencesStore(preferences))
+                val wifi = HomeWifi.current(this)
+                val ownWifi = HomeWifi.load(PreferencesStore(preferences))
+                val next = WatchRoute.next(addresses, HomeWifi.place(network.place.value, wifi, ownWifi), savedOrigin(), failures)
                 if (ServerEndpoint.parse(next) != null && next != origin) {
                     // The session is the server's, not the address's: the one kept for the new address, else the one in use is carried over.
-                    (vault.load(next)?.let { it.name to it.value } ?: client.sessionCookie(origin))?.let { client.restoreSessionCookie(next, it.first, it.second) }
-                    origin = next
+                    // It goes to the address of home only on a Wi-Fi the person marked: without a session for the new address, the old one stays.
+                    val move = HomeWifi.move(next, addresses, wifi, ownWifi)
+                    val session = if (move == HomeWifi.Move.Refuse) null
+                        else vault.load(next)?.let { it.name to it.value } ?: client.sessionCookie(next) ?: if (move == HomeWifi.Move.Carry) client.sessionCookie(origin) else null
+                    if (session != null) {
+                        client.restoreSessionCookie(next, session.first, session.second)
+                        origin = next
+                    }
                 }
                 val asked = !SharedFeed.appIsReading()   // while the screen reads, it also moves the address itself
                 AlarmNotifier.poll(this, client, origin)

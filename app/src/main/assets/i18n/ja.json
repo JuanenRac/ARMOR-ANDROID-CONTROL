@@ -2106,5 +2106,12 @@
  "Nodo con aviso": "警告のあるノード",
  "Nodo sin avisos": "警告のないノード",
  "Foto guardada": "保存した写真",
- "No se sabe cómo acabó": "どう終わったか不明です"
+ "No se sabe cómo acabó": "どう終わったか不明です",
+ "Estado desconocido (%s)": "不明な状態（%s）",
+ "Problema desconocido (%s).": "不明な問題（%s）。",
+ "Mi wifi de casa": "自宅のWi-Fi",
+ "La sesión solo se copia a la dirección de casa en las wifi marcadas como tuyas. En otra wifi se usa la dirección de fuera. Para que también valga con la pantalla apagada, concede la ubicación «todo el tiempo».": "セッションは、自分のものとして登録したWi-Fiでのみ自宅アドレスにコピーされます。他のWi-Fiでは外出先アドレスを使います。画面オフでも有効にするには、位置情報を「常に許可」にしてください。",
+ "Ninguna wifi marcada.": "登録されたWi-Fiはありません。",
+ "Marcar esta wifi como mía": "このWi-Fiを自分のものにする",
+ "No se puede leer el nombre de la wifi: conéctate a ella, da el permiso de ubicación y activa la ubicación.": "Wi-Fi名を読み取れません。接続して位置情報を許可し、位置情報をオンにしてください。"
 }

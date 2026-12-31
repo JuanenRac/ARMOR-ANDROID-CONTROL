@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **My home Wi-Fi** (Settings): mark the networks that are yours. The session is only copied to the home address on one of them, and once one is marked any other Wi-Fi counts as away.
+
+### Fixed
+
+- **An unknown battery state, phase or problem is said as unknown,** not as another one.
+
 ### Changed
 
 - The test counts and figures of the README match what runs now.

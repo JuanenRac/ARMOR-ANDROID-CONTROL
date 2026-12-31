@@ -2106,5 +2106,12 @@
  "Nodo con aviso": "Knoten mit Warnung",
  "Nodo sin avisos": "Knoten ohne Warnungen",
  "Foto guardada": "Gespeichertes Foto",
- "No se sabe cómo acabó": "Wie es ausging, ist nicht bekannt"
+ "No se sabe cómo acabó": "Wie es ausging, ist nicht bekannt",
+ "Estado desconocido (%s)": "Unbekannter Zustand (%s)",
+ "Problema desconocido (%s).": "Unbekanntes Problem (%s).",
+ "Mi wifi de casa": "Mein WLAN zu Hause",
+ "La sesión solo se copia a la dirección de casa en las wifi marcadas como tuyas. En otra wifi se usa la dirección de fuera. Para que también valga con la pantalla apagada, concede la ubicación «todo el tiempo».": "Die Sitzung wird nur in WLANs, die du als deine markiert hast, an die Heimadresse übertragen. In anderen WLANs wird die Adresse für unterwegs verwendet. Damit das auch bei ausgeschaltetem Bildschirm gilt, erlaube den Standort „immer“.",
+ "Ninguna wifi marcada.": "Kein WLAN markiert.",
+ "Marcar esta wifi como mía": "Dieses WLAN als meins markieren",
+ "No se puede leer el nombre de la wifi: conéctate a ella, da el permiso de ubicación y activa la ubicación.": "Der WLAN-Name kann nicht gelesen werden: verbinde dich damit, erlaube den Standort und schalte ihn ein."
 }
