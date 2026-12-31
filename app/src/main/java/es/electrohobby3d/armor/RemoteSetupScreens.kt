@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.electrohobby3d.armor.model.PeerConfig
@@ -68,10 +67,10 @@ private fun Card(title: String, help: String?, content: @Composable () -> Unit) 
 
 @Composable
 private fun Field(value: String, onValue: (String) -> Unit, label: String, keyboard: KeyboardType = KeyboardType.Text, secret: Boolean = false) {
-    OutlinedTextField(
+    if (secret) SecretField(value, onValue, label, Modifier.fillMaxWidth())
+    else OutlinedTextField(
         value = value, onValueChange = onValue, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(label) },
-        keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard),
-        visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
     )
 }
 

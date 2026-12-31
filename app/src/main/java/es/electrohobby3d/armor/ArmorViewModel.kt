@@ -430,6 +430,9 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         if (current.id.isBlank() || !current.running) return@withContext
         runCatching { client.machineUpdateJob(origin, current.id, _machine.value.jobLog.size) }.onSuccess { value ->
             _machine.update { it.copy(job = value, jobLog = MachineUpdateParser.mergeLog(it.jobLog, it.jobLog.size, value.log)) }
+        }.onFailure { error ->
+            // the helper no longer has it: how it ended is not known, and the screen offers a new check instead of a bar that never moves
+            if ((error as? ArmorApiException)?.code == 404) _machine.update { it.copy(job = it.job?.copy(state = "lost")) }
         }
         Unit
     }
@@ -560,10 +563,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     private fun MonitorUiState.withFacts(facts: SessionFacts?): MonitorUiState = if (facts == null) this
         else copy(factsKnown = true, role = facts.role, capabilities = facts.capabilities, deviceLock = facts.deviceLock, trustedDevices = facts.trustedDevices, panicGesture = facts.panicGesture)
 
+    /** Grows with each sign-in, so that the end of an older session does not take the cookie of a newer one. */
+    private val signIns = java.util.concurrent.atomic.AtomicInteger()
+
     private fun askFacts(origin: String): SessionFacts? = runCatching { client.sessionFacts(origin) }.getOrNull()
 
     /** Signed in: the role and what the server asks of the phone's lock come from one request to the session (asked again by the polling when it fails). */
     private fun enter(origin: String) {
+        signIns.incrementAndGet()
         val facts = askFacts(origin)
         _state.update { it.withFacts(facts).copy(authenticated = true) }
     }
@@ -823,13 +830,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     /** Closes the session on the server when it can, and always forgets it here: with the server down the person is no longer "inside", with the polling stopped and the cookie gone. */
     fun logout(origin: String) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                pushToken?.let { token -> runCatching { client.unregisterPush(origin, token) } }   // a signed-out phone gets no alarms from the server
-                trusted?.end(origin)   // a signed-out phone is no longer trusted by the server
-                runCatching { client.closeStudioSession(origin) }; client.forgetSession(origin)
-            }
-            forgetScreens("Session closed")
+        // the phone is signed out at once: a server that does not answer must not keep the person inside
+        forgetScreens("Session closed")
+        val closing = signIns.get()
+        viewModelScope.launch(Dispatchers.IO) {
+            pushToken?.let { token -> runCatching { client.unregisterPush(origin, token) } }   // a signed-out phone gets no alarms from the server
+            trusted?.end(origin)   // a signed-out phone is no longer trusted by the server
+            if (signIns.get() != closing) return@launch   // somebody signed in meanwhile: the cookie is theirs now
+            runCatching { client.closeStudioSession(origin) }; client.forgetSession(origin)
         }
     }
 

@@ -90,6 +90,6 @@ object EnergyTopologyParser {
     }
 
     fun verdictText(verdict: String): String = when (verdict) {
-        "ok" -> tr("cuadra"); "mismatch" -> tr("no cuadra: revise la asignación"); else -> tr("faltan horas completas")
+        "ok" -> tr("cuadra"); "mismatch" -> tr("no cuadra: revisa la asignación"); else -> tr("faltan horas completas")
     }
 }

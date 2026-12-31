@@ -57,8 +57,14 @@ internal fun radarMimeType(path: String): String = when (path.substringAfterLast
 }
 
 /** The page's own address for a place. */
-internal fun radarPageUrl(lat: Double, lon: Double, name: String): String =
-    "https://${RADAR_HOST}/weather_radar.html?lat=${lat}&lon=${lon}&name=${URLEncoder.encode(name, "UTF-8")}&h=${RADAR_HEIGHT_DP}"
+internal fun radarPageUrl(lat: Double, lon: Double, name: String): String {
+    // the page has no table of its own: its words go with the address, in the language of the person
+    val words = listOf(
+        "rain" to tr("Lluvia"), "clouds" to tr("Nubes"), "pause" to tr("Pausa"), "play" to tr("Seguir"), "opacity" to tr("Opacidad"),
+        "errRain" to tr("No se pudo cargar el radar de lluvia"), "map" to tr("Mapa"), "errors" to tr("con error"),
+    ).joinToString("") { (key, text) -> "&${key}=${URLEncoder.encode(text, "UTF-8").replace("+", "%20")}" }
+    return "https://${RADAR_HOST}/weather_radar.html?lat=${lat}&lon=${lon}&name=${URLEncoder.encode(name, "UTF-8")}&h=${RADAR_HEIGHT_DP}${words}"
+}
 
 /** The height of the map box, in dp; the page is told it too, because a WebView can hand its page a viewport of no height at all. */
 internal const val RADAR_HEIGHT_DP = 340

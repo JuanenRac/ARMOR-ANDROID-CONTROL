@@ -153,7 +153,7 @@ private fun OutagesPanel(data: NetworkOverview) {
             Text(tr("Cortes"), fontWeight = FontWeight.SemiBold)
             data.outages.take(8).forEach { outage ->
                 Text(
-                    "${when_(outage.startedMs)} → ${when_(outage.endedMs)} · ${NetworkText.duration(outage.durationS.toLong())} · ${if (outage.kind == "gateway") "el router" else "internet"}",
+                    "${when_(outage.startedMs)} → ${when_(outage.endedMs)} · ${NetworkText.duration(outage.durationS.toLong())} · ${if (outage.kind == "gateway") tr("el router") else "internet"}",
                     style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted,
                 )
             }

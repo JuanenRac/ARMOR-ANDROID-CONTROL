@@ -68,9 +68,9 @@ def unsigned_problems(folder: Path, version: str, commit: str, dirty: bool) -> l
 
 
 def payload(path: Path) -> dict[str, str]:
-    """The SHA-256 of every entry outside META-INF."""
+    """The SHA-256 of every entry but those of the signature."""
     with zipfile.ZipFile(path) as archive:
-        return {name: hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not name.startswith("META-INF/") and not name.endswith("/")}
+        return {name: hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not SIGNATURE_ENTRY.match(name) and name != "META-INF/MANIFEST.MF" and not name.endswith("/")}
 
 
 def signed_problems(unsigned: Path, signed: Path) -> list[str]:

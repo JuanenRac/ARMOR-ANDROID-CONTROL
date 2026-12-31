@@ -91,7 +91,7 @@ private fun JobPanel(job: MachineJobView, log: List<String>, onClose: () -> Unit
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(tr("Actualización en curso"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Text(
-                when (job.state) { "done" -> tr("Terminada"); "failed" -> tr("Falló"); else -> tr("En curso") },
+                when (job.state) { "done" -> tr("Terminada"); "failed" -> tr("Falló"); "lost" -> tr("No se sabe cómo acabó"); else -> tr("En curso") },
                 color = when (job.state) { "done" -> ArmorColors.Ok; "failed" -> ArmorColors.Alert; else -> ArmorColors.Cyan }, fontWeight = FontWeight.SemiBold,
             )
             if (job.running) LinearProgressIndicator(progress = { (job.percent / 100.0).toFloat() }, modifier = Modifier.fillMaxWidth())
@@ -127,7 +127,7 @@ fun MachineUpdateScreen(
                 Text(tr("Actualizar el equipo"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(tr("Actualiza desde el móvil los programas del equipo donde corre el servidor. Primero se ve qué hay instalado y qué hay publicado, sin cambiar nada; después se confirma escribiendo el nombre del programa. Solo se instala una versión firmada."), color = ArmorColors.Muted, fontSize = 13.sp)
                 if (!isAdmin) Text(tr("Solo un administrador puede usar esta pantalla."), color = ArmorColors.Alert)
-                ui.message?.let { Text(it, color = ArmorColors.Alert, fontSize = 13.sp) }
+                ui.message?.let { PanelMessage(it) }
             }
         }
         if (isAdmin) {

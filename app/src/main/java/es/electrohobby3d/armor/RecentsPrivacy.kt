@@ -13,8 +13,8 @@ import android.view.WindowManager
 
 /** Cameras, the state of the alarm and the VPN configuration must not stay in the miniature of a locked app. */
 object RecentsPrivacy {
-    /** Hidden only while opening the app asks for the lock of the phone. */
-    fun hidden(openRequired: Boolean): Boolean = openRequired
+    /** Hidden while opening the app asks for the lock of the phone, and always while the key of the second factor or the recovery codes are on screen. */
+    fun hidden(openRequired: Boolean, secretShown: Boolean = false): Boolean = openRequired || secretShown
 
     /** Android 13 can hide the miniature alone; before it, the only way also refuses screenshots of the app. */
     fun apply(activity: Activity, hidden: Boolean) {

@@ -188,7 +188,7 @@ fun NodeControlScreen(
                 Text(tr("Control de nodos"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(tr("Ordena a un nodo, o a todos, reiniciarse, pausar su trabajo, ponerse en espera, identificarse, dar un diagnóstico o entrar en mantenimiento. Nunca borra ajustes ni credenciales y nunca apaga el nodo: sigue conectado."), color = ArmorColors.Muted, fontSize = 13.sp)
                 if (!isAdmin) Text(tr("Solo un administrador puede usar esta pantalla."), color = ArmorColors.Alert)
-                state.message?.let { Text(it, color = ArmorColors.Alert, fontSize = 13.sp) }
+                state.message?.let { PanelMessage(it) }
             }
         }
         if (isAdmin) {

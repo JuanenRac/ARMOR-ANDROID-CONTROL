@@ -241,7 +241,7 @@ private fun NodeRow(node: FieldNode) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, contentDescription = tr("Detectados"), tint = if (node.tracks > 0) ArmorColors.Amber else ArmorColors.Muted, modifier = Modifier.size(20.dp))
                     Text(node.tracks.toString(), fontWeight = FontWeight.Bold)
                 }
-                Icon(if (high) Icons.Filled.Warning else Icons.Filled.CheckCircle, contentDescription = null, tint = if (high) ArmorColors.Alert else ArmorColors.Ok)
+                Icon(if (high) Icons.Filled.Warning else Icons.Filled.CheckCircle, contentDescription = if (high) tr("Nodo con aviso") else tr("Nodo sin avisos"), tint = if (high) ArmorColors.Alert else ArmorColors.Ok)
             }
         }
     }

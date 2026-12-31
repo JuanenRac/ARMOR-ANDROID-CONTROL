@@ -142,7 +142,7 @@ private fun StillPicture(url: String, cookie: Pair<String, String>?) {
     when (val shown = picture) {
         null -> CircularProgressIndicator()
         else -> shown.fold(
-            onSuccess = { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) },
+            onSuccess = { Image(it.asImageBitmap(), tr("Foto guardada"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) },
             onFailure = { Text(it.message ?: tr("No se pudo abrir"), color = MaterialTheme.colorScheme.error) },
         )
     }

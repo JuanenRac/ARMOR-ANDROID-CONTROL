@@ -6,6 +6,15 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The weather map speaks your language,** can be zoomed and names its slider for the screen reader.
+- **Signing out is immediate** even when the server does not answer, and opening the panel of a node leaves no session cookie behind.
+- **Secrets on screen:** the typed password is no longer saved with the screen, and the second-factor key and recovery codes are hidden from the recent apps even with the lock off.
+- **The watch drops an alert** whose alarm was confirmed or closed somewhere else.
+- **Addresses:** `HTTPS://` in capitals is accepted and a port written inside the address is used.
+- **Energy screen:** figures of another selection are no longer shown, and a failed reading can be tried again.
+- **An update the machine no longer knows about** ends as unknown, with a new check, instead of a bar that never moves.
+- **Screen readers** announce the messages of the panels and the state of each node; the dynamic-DNS token has the eye to show it.
+- **Wording:** a few fixed words are translated and the German word for disarming is the same everywhere.
 - **An order is sent once:** arming, disarming and the other orders are no longer sent twice when the screen changes while they are on their way, and a reading that began before an order no longer undoes its answer.
 - **The screens do not say more than the server said:** until a first reading the state shows as unknown, a failed reading keeps what was there, and a lost answer says that the outcome of the order is not known.
 - **After confirming the password** the action that was waiting is done again as it was, and signing out leaves nothing of the session behind.

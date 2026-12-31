@@ -60,7 +60,8 @@ private fun EnergyBody(loaders: EnergyLoaders) {
     var unavailable by remember { mutableStateOf(false) }
     var topology by remember { mutableStateOf<EnergyTopologyView?>(null) }
     // an older server has no installation to declare: the sources are still offered
-    LaunchedEffect(Unit) { val read = loaders.subjects(); if (read == null) unavailable = true else { topology = loaders.topology(); subjects = read } }
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(attempt) { val read = loaders.subjects(); if (read == null) unavailable = true else { unavailable = false; topology = loaders.topology(); subjects = read } }
     val choices = EnergyMath.choices(subjects.orEmpty(), topology)
     var selected by rememberSaveable { mutableStateOf("") }
     var rangeId by rememberSaveable { mutableStateOf("24h") }
@@ -70,9 +71,10 @@ private fun EnergyBody(loaders: EnergyLoaders) {
     val steps = EnergyMath.stepsFor(range)
     val step = if (stepId in steps) stepId else range.step
     val current = choices.firstOrNull { it.first == selected } ?: choices.firstOrNull()
-    var answer by remember { mutableStateOf<EnergyAnswer?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(current?.first, rangeId, step, compare) {
+    // a new selection starts empty: the figures of the last one are not shown under it
+    var answer by remember(current?.first, rangeId, step, compare) { mutableStateOf<EnergyAnswer?>(null) }
+    var failed by remember(current?.first, rangeId, step, compare) { mutableStateOf(false) }
+    LaunchedEffect(current?.first, rangeId, step, compare, attempt) {
         if (current == null) return@LaunchedEffect
         failed = false
         val now = System.currentTimeMillis()
@@ -81,6 +83,7 @@ private fun EnergyBody(loaders: EnergyLoaders) {
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(tr("Lo que se tomó y se entregó, hora a hora, según lo registró el servidor. No es un contador de facturación: cada cifra dice de dónde sale y un silencio queda como hueco."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
+        if (unavailable || failed) androidx.compose.material3.OutlinedButton(onClick = { attempt += 1 }) { Text(tr("Reintentar")) }
         when {
             unavailable -> Text(tr("El servidor no responde a la contabilidad de energía. Un servidor anterior no la tiene."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
             subjects == null -> Text(tr("Leyendo…"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
@@ -97,7 +100,7 @@ private fun EnergyBody(loaders: EnergyLoaders) {
                     Text(tr("Comparar con el periodo anterior"), style = MaterialTheme.typography.bodySmall)
                 }
                 when {
-                    failed -> Text(tr("El servidor no respondió a esta consulta. Pruebe un intervalo más corto o un paso mayor."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
+                    failed -> Text(tr("El servidor no respondió a esta consulta. Prueba un intervalo más corto o un paso mayor."), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Amber)
                     answer == null -> Text(tr("Leyendo…"), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
                     else -> EnergyResult(answer!!)
                 }

@@ -75,6 +75,12 @@ class SignedTests(unittest.TestCase):
         self.assertIn("res/a.xml is not in the signed APK", text)
         self.assertIn("lib/x.so was added", text)
 
+    def test_a_service_file_added_inside_meta_inf_is_named(self):
+        with tempfile.TemporaryDirectory() as holder:
+            unsigned = make_apk(Path(holder) / "u.apk", BASE)
+            signed = make_apk(Path(holder) / "s.apk", {**BASE, "META-INF/CERT.RSA": b"s", "META-INF/MANIFEST.MF": b"m", "META-INF/services/x": b"y"})
+            self.assertEqual(tool.signed_problems(unsigned, signed), ["META-INF/services/x was added to the signed APK"])
+
     def test_a_file_without_a_signature_is_not_a_signed_apk(self):
         with tempfile.TemporaryDirectory() as holder:
             unsigned = make_apk(Path(holder) / "u.apk", BASE)

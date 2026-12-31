@@ -285,7 +285,11 @@ fun NodePanelView(address: String, onClose: () -> Unit, sessionCookie: Pair<Stri
     BackHandler { val view = webView; if (view != null && view.canGoBack()) view.goBack() else onClose() }
     // Leaving the panel (or the Activity being made again) frees the page and tells a file picker that is still open that nothing was chosen, so the page's file field does not stay stuck.
     androidx.compose.runtime.DisposableEffect(address) {
-        onDispose { chooser?.onReceiveValue(null); chooser = null; webView?.stopLoading(); webView?.destroy(); webView = null }
+        onDispose {
+            chooser?.onReceiveValue(null); chooser = null; webView?.stopLoading(); webView?.destroy(); webView = null
+            // the session cookie that was put in the browser of the app does not stay in it
+            sessionCookie?.let { (name, _) -> CookieManager.getInstance().setCookie(originOfNode, "$name=; Path=/; Max-Age=0"); CookieManager.getInstance().flush() }
+        }
     }
     Column(Modifier.fillMaxSize()) {
         if (failed) Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
