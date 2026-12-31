@@ -195,10 +195,10 @@ object SetupCode {
 object NodeSettingsPatch {
     data class Form(
         val name: String = "",
-        val useWifi: Boolean = false,
+        val useWifi: Boolean? = null,   // null: the connection of the node is not changed
         val wifiSsid: String = "",
         val wifiPassword: String = "",
-        val fixedAddress: Boolean = false,
+        val fixedAddress: Boolean? = null,   // null: the address of the node is not changed
         val address: String = "",
         val netmask: String = "255.255.255.0",
         val gateway: String = "",
@@ -220,11 +220,11 @@ object NodeSettingsPatch {
     /** What is wrong with the form before it is sent, in Spanish; empty when it can be sent. The node checks it again and says which field it refuses. */
     fun problems(form: Form): List<String> {
         val found = mutableListOf<String>()
-        if (form.useWifi) {
+        if (form.useWifi == true) {
             if (form.wifiSsid.isBlank()) found += tr("Falta el nombre de la red Wi-Fi.")
             if (form.wifiPassword.isNotEmpty() && form.wifiPassword.length !in 8..63) found += tr("La contraseña del Wi-Fi tiene de 8 a 63 caracteres.")
         }
-        if (form.fixedAddress) {
+        if (form.fixedAddress == true) {
             val address = octets(form.address); val mask = octets(form.netmask); val gateway = octets(form.gateway)
             if (address == null) found += tr("La dirección IP no es válida (por ejemplo 192.168.0.60).")
             if (mask == null) found += tr("La máscara no es válida (por ejemplo 255.255.255.0).")
@@ -242,14 +242,14 @@ object NodeSettingsPatch {
     fun build(form: Form): JSONObject {
         val patch = JSONObject()
         if (form.name.isNotBlank()) patch.put("node", JSONObject().put("name", form.name.trim()))
-        patch.put("uplink", if (form.useWifi) "wifi" else "ethernet")
-        if (form.useWifi) {
+        if (form.useWifi != null) patch.put("uplink", if (form.useWifi) "wifi" else "ethernet")
+        if (form.useWifi == true) {
             patch.put("sta", JSONObject().put("enabled", true).put("ssid", form.wifiSsid).apply { if (form.wifiPassword.isNotEmpty()) put("password", form.wifiPassword) })
         }
         // DHCP or a fixed address, on whichever connection the node uses: the cable or the Wi-Fi station
-        val ip = JSONObject().put("dhcp", !form.fixedAddress)
-        if (form.fixedAddress) ip.put("address", form.address.trim()).put("netmask", form.netmask.trim()).put("gateway", form.gateway.trim()).put("dns1", form.dns.trim().ifEmpty { form.gateway.trim() })
-        patch.put("ip", ip)
+        val ip = JSONObject().put("dhcp", form.fixedAddress != true)
+        if (form.fixedAddress == true) ip.put("address", form.address.trim()).put("netmask", form.netmask.trim()).put("gateway", form.gateway.trim()).put("dns1", form.dns.trim().ifEmpty { form.gateway.trim() })
+        if (form.fixedAddress != null) patch.put("ip", ip)
         if (form.brokerUri.isNotBlank()) {
             patch.put("mqtt", JSONObject().put("enabled", true).put("uri", form.brokerUri.trim()).apply {
                 if (form.brokerUser.isNotBlank()) put("username", form.brokerUser.trim())

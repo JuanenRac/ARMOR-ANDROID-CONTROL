@@ -2076,5 +2076,9 @@
 "Nivel mínimo de aviso": "通知の最低レベル",
 "Cada alarma tiene un nivel de 1 a 10 (10 es lo más grave). Este móvil solo avisa desde el nivel que elijas; las críticas y el pánico avisan siempre.": "すべてのアラームには 1 から 10 のレベルがあります（10 が最も重大）。このスマートフォンは選んだレベル以上だけを通知します。重大アラームとパニックは常に通知します。",
 "El del servidor (%s)": "サーバーと同じ（%s）",
-"No se pudo guardar el nivel de aviso.": "通知レベルを保存できませんでした。"
+"No se pudo guardar el nivel de aviso.": "通知レベルを保存できませんでした。",
+ "Armado (dato antiguo)": "警戒中（古いデータ）",
+ "Desarmado (dato antiguo)": "解除中（古いデータ）",
+ "Sin respuesta desde las %s": "%s から応答がありません",
+ "Sin permiso de red local no se puede llegar al servidor de casa. Concédelo en los ajustes de la aplicación.": "ローカルネットワークの権限がないと自宅のサーバーに接続できません。アプリの設定で許可してください。"
 }

@@ -103,6 +103,8 @@ data class MonitorUiState(
     val authenticated: Boolean = false,
     /** The server has not answered at all for a few passes: the address in use may be the wrong one for where the phone is. */
     val silent: Boolean = false,
+    /** When the server last answered a full reading (0: never), in milliseconds since 1970. */
+    val lastReadAt: Long = 0L,
     val message: String? = null,
 ) {
     /** Whether the person may do [action]: what the server announced, else what the role allowed before it announced anything; an empty role ("not told yet") may everything but the administration. */
@@ -870,7 +872,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             _state.update { it.copy(
                 solar = solar ?: it.solar, electrical = electrical ?: it.electrical, network = network ?: it.network, armingModes = armingModes ?: it.armingModes,
                 snapshot = status, cameras = cameras, events = mergeEvents(window, it.events), cameraHealth = health,
-                alarms = alarms?.first ?: it.alarms, closedAlarms = alarms?.second ?: it.closedAlarms, devices = devices ?: it.devices, silent = false,
+                alarms = alarms?.first ?: it.alarms, closedAlarms = alarms?.second ?: it.closedAlarms, devices = devices ?: it.devices, silent = false, lastReadAt = System.currentTimeMillis(),
             ) }
             silentPasses = 0
         } catch (error: ArmorApiException) {

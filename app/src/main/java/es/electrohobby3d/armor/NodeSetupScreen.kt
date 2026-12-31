@@ -345,10 +345,10 @@ private fun PasswordField(value: String, onValueChange: (String) -> Unit, label:
 @Composable
 private fun ConfigureStep(state: NodeSetupState, onScanWifi: () -> Unit, onApply: (NodeSettingsPatch.Form) -> Unit, onReboot: () -> Unit) {
     var name by remember(state.name) { mutableStateOf(state.name) }
-    var useWifi by remember { mutableStateOf(false) }
+    var useWifi by remember { mutableStateOf<Boolean?>(null) }
     var ssid by remember { mutableStateOf("") }
     var wifiPassword by remember { mutableStateOf("") }
-    var fixed by remember { mutableStateOf(false) }
+    var fixed by remember { mutableStateOf<Boolean?>(null) }
     var address by remember { mutableStateOf("") }
     var netmask by remember { mutableStateOf("255.255.255.0") }
     var gateway by remember { mutableStateOf("") }
@@ -364,8 +364,10 @@ private fun ConfigureStep(state: NodeSetupState, onScanWifi: () -> Unit, onApply
     state.hello?.let { Text(it.kind.label + " · " + it.nodeId, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
     Text(tr("Nombre y conexión"), style = MaterialTheme.typography.titleMedium)
     OutlinedTextField(name, { name = it }, label = { Text(tr("Nombre del nodo")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Switch(useWifi, { useWifi = it }); Text(if (useWifi) tr("Conexión por Wi-Fi (router o punto de acceso)") else tr("Conexión por cable Ethernet")) }
-    if (useWifi) {
+    listOf(null to tr("no cambiar"), false to tr("Conexión por cable Ethernet"), true to tr("Conexión por Wi-Fi (router o punto de acceso)")).forEach { (value, label) ->
+        Row(Modifier.clickable { useWifi = value }, verticalAlignment = Alignment.CenterVertically) { RadioButton(selected = useWifi == value, onClick = { useWifi = value }); Text(label) }
+    }
+    if (useWifi == true) {
         Button(onClick = onScanWifi, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Buscar redes Wi-Fi")) }
         state.networks.forEach { network ->
             Card(Modifier.fillMaxWidth().clickable { ssid = network.ssid }) {
@@ -377,8 +379,10 @@ private fun ConfigureStep(state: NodeSetupState, onScanWifi: () -> Unit, onApply
         Text(tr("El nodo sólo usa redes de 2,4 GHz. Al reiniciar, la app vuelve a buscarlo por Bluetooth y te dice si se ha conectado o por qué no."), style = MaterialTheme.typography.bodySmall)
     }
     Text(tr("Dirección de red"), style = MaterialTheme.typography.titleMedium)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Switch(fixed, { fixed = it }); Text(if (fixed) tr("Dirección fija") else tr("Automática (DHCP)")) }
-    if (fixed) {
+    listOf(null to tr("no cambiar"), false to tr("Automática (DHCP)"), true to tr("Dirección fija")).forEach { (value, label) ->
+        Row(Modifier.clickable { fixed = value }, verticalAlignment = Alignment.CenterVertically) { RadioButton(selected = fixed == value, onClick = { fixed = value }); Text(label) }
+    }
+    if (fixed == true) {
         OutlinedTextField(address, { address = it }, label = { Text(tr("Dirección IP (por ejemplo 192.168.0.60)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(netmask, { netmask = it }, label = { Text(tr("Máscara de subred")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(gateway, { gateway = it }, label = { Text(tr("Puerta de enlace (el router)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
