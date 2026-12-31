@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The version code check fails when the published version cannot be read,** instead of passing.
 - **The weather map speaks your language,** can be zoomed and names its slider for the screen reader.
 - **Signing out is immediate** even when the server does not answer, and opening the panel of a node leaves no session cookie behind.
 - **Secrets on screen:** the typed password is no longer saved with the screen, and the second-factor key and recovery codes are hidden from the recent apps even with the lock off.
