@@ -62,6 +62,8 @@ data class SecurityUiState(
     val loginChallenge: String? = null,
     /** A critical action was refused from outside the house: the dialog asks for the password again. */
     val elevationNeeded: Boolean = false,
+    /** What is waiting for the proof, in the words of the person; the dialog says it. */
+    val elevationOrder: String? = null,
     val elevationError: String? = null,
 )
 
@@ -102,7 +104,7 @@ fun SecurityScreen(
     remoteActions: RemoteSetupActions? = null, lock: LockCardActions? = null,
 ) {
     val uri = LocalUriHandler.current
-    var password by remember { mutableStateOf("") }
+    var password by rememberTyped("security.password")
     var code by remember { mutableStateOf("") }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         lock?.let { LockSettingsCard(it) }
@@ -189,14 +191,15 @@ fun SignInCodeStep(code: String, onCode: (String) -> Unit, busy: Boolean, messag
 
 /** A critical action was refused from outside the house: the password again (or a code of the app), then the action is tried again by itself. */
 @Composable
-fun ElevationDialog(error: String?, busy: Boolean, onConfirm: (password: String, code: String) -> Unit, onDismiss: () -> Unit) {
-    var password by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
+fun ElevationDialog(order: String?, error: String?, busy: Boolean, onConfirm: (password: String, code: String) -> Unit, onDismiss: () -> Unit) {
+    var password by rememberTyped("elevation.password")
+    var code by rememberTyped("elevation.code")
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = ArmorColors.SurfaceRaised,
         title = { Text(tr("Confirma que eres tú")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                order?.let { Text(trf("En espera: %s", it), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 Text(tr("Estás usando el servidor desde fuera de casa y esta acción es crítica. Escribe tu contraseña de nuevo (o un código de la aplicación si tienes el segundo factor). Vale unos minutos."), fontSize = 13.sp)
                 PasswordField(password, { password = it }, tr("Contraseña"))
                 OutlinedTextField(

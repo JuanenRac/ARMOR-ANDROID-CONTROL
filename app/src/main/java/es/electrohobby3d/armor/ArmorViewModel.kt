@@ -259,14 +259,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     private val _battery = MutableStateFlow(BatteryUiState())
     val battery: StateFlow<BatteryUiState> = _battery.asStateFlow()
 
-    private fun batteryCall(block: suspend () -> Unit) {
+    private fun batteryCall(what: String, block: suspend () -> Unit) {
         viewModelScope.launch {
             _battery.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same action by itself
-                        retryAfterElevation = { batteryCall(block) }
-                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        retryAfterElevation = { batteryCall(what, block) }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = what) }
                         _battery.update { it.copy(busy = false) }
                     } else _battery.update { it.copy(busy = false, message = batteryErrorText(error)) }
                 }
@@ -274,7 +274,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         }
     }
 
-    fun loadBattery(origin: String) = batteryCall { val value = client.batteryOperations(origin); _battery.update { it.copy(overview = value) } }
+    fun loadBattery(origin: String) = batteryCall(tr("Ver las operaciones de batería")) { val value = client.batteryOperations(origin); _battery.update { it.copy(overview = value) } }
 
     /** The operation on its way, and the list, while the screen is open. A failure is ignored; the next pass tries again. */
     suspend fun pollBattery(origin: String) = withContext(Dispatchers.IO) {
@@ -283,18 +283,18 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         runCatching { client.batteryOperations(origin) }.onSuccess { value -> _battery.update { it.copy(overview = value) } }
     }
 
-    fun armBattery(origin: String, node: String, port: Int, op: String, output: String, state: String, serial: String) = batteryCall {
+    fun armBattery(origin: String, node: String, port: Int, op: String, output: String, state: String, serial: String) = batteryCall(tr("Preparar una operación de batería")) {
         val armed = client.batteryArm(origin, node, port, op, output, state, serial)
         _battery.update { it.copy(active = armed) }
     }
     fun executeBattery(origin: String, serial: String) = confirmed(tr("Operar una batería"), { text -> _battery.update { it.copy(message = text) } }) {
-        batteryCall {
+        batteryCall(tr("Operar una batería")) {
             val current = _battery.value.active ?: return@batteryCall
             val started = client.batteryExecute(origin, current.id, serial)
             _battery.update { it.copy(active = started) }
         }
     }
-    fun cancelBattery(origin: String) = batteryCall {
+    fun cancelBattery(origin: String) = batteryCall(tr("Cancelar una operación de batería")) {
         val current = _battery.value.active ?: return@batteryCall
         val next = client.batteryCancel(origin, current.id)
         _battery.update { it.copy(active = next) }
@@ -306,14 +306,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     private val _service = MutableStateFlow(ServiceUiState())
     val service: StateFlow<ServiceUiState> = _service.asStateFlow()
 
-    private fun serviceCall(block: suspend () -> Unit) {
+    private fun serviceCall(what: String, block: suspend () -> Unit) {
         viewModelScope.launch {
             _service.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, then the same order by itself
-                        retryAfterElevation = { serviceCall(block) }
-                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        retryAfterElevation = { serviceCall(what, block) }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = what) }
                         _service.update { it.copy(busy = false) }
                     } else _service.update { it.copy(busy = false, message = serviceErrorText(error)) }
                 }
@@ -322,7 +322,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     }
 
     /** The sessions, the orders and the book, read at once (the screen opens, or the person asks again). */
-    fun loadService(origin: String) = serviceCall { refreshService(origin, true) }
+    fun loadService(origin: String) = serviceCall(tr("Ver el modo de servicio de baterías")) { refreshService(origin, true) }
 
     /** The same while the screen is open: a failure is ignored and the next pass tries again. */
     suspend fun pollService(origin: String) = withContext(Dispatchers.IO) { runCatching { refreshService(origin, false) } }
@@ -334,7 +334,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     }
 
     /** Gives one order of the service mode; [then] receives the order the server queued. */
-    fun giveServiceOrder(origin: String, body: org.json.JSONObject, then: (es.electrohobby3d.armor.model.ServiceOrder) -> Unit = {}) = serviceCall {
+    fun giveServiceOrder(origin: String, body: org.json.JSONObject, then: (es.electrohobby3d.armor.model.ServiceOrder) -> Unit = {}) = serviceCall(tr("Dar una orden del modo de servicio")) {
         val order = client.serviceOrder(origin, body)
         _service.update { it.copy(lastOrder = order) }
         then(order)
@@ -347,14 +347,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     private val _control = MutableStateFlow(NodeControlUiState())
     val control: StateFlow<NodeControlUiState> = _control.asStateFlow()
 
-    private fun controlCall(block: suspend () -> Unit) {
+    private fun controlCall(what: String, block: suspend () -> Unit) {
         viewModelScope.launch {
             _control.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same order by itself
-                        retryAfterElevation = { controlCall(block) }
-                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        retryAfterElevation = { controlCall(what, block) }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = what) }
                         _control.update { it.copy(busy = false) }
                     } else _control.update { it.copy(busy = false, message = controlErrorText(error)) }
                 }
@@ -370,13 +370,13 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     }
 
     fun orderNode(origin: String, nodeId: String, operation: String, confirm: String?, durationS: Int?) = confirmed(trf("Ordenar a %s", nodeId), { text -> _control.update { it.copy(message = text) } }) {
-        controlCall {
+        controlCall(trf("Ordenar a %s", nodeId)) {
             val started = client.nodeControl(origin, nodeId, operation, confirm, durationS)
             _control.update { it.copy(active = started) }
         }
     }
     fun orderAllNodes(origin: String, operation: String, mode: String, confirm: String?, durationS: Int?) = confirmed(tr("Ordenar a todos los nodos"), { text -> _control.update { it.copy(message = text) } }) {
-        controlCall {
+        controlCall(tr("Ordenar a todos los nodos")) {
             val started = client.nodesControl(origin, operation, mode, confirm, durationS)
             _control.update { it.copy(active = started) }
         }
@@ -388,14 +388,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     private val _machine = MutableStateFlow(MachineUpdateUiState())
     val machine: StateFlow<MachineUpdateUiState> = _machine.asStateFlow()
 
-    private fun machineCall(block: suspend () -> Unit) {
+    private fun machineCall(what: String, block: suspend () -> Unit) {
         viewModelScope.launch {
             _machine.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // a new proof of identity, always for this: then the same step by itself
-                        retryAfterElevation = { machineCall(block) }
-                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        retryAfterElevation = { machineCall(what, block) }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = what) }
                         _machine.update { it.copy(busy = false) }
                     } else _machine.update { it.copy(busy = false, message = machineUpdateErrorText(error)) }
                 }
@@ -404,13 +404,13 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     }
 
     /** Whether the update is on and which programs it can update; a failure leaves the screen with its message. */
-    fun loadMachineUpdate(origin: String) = machineCall {
+    fun loadMachineUpdate(origin: String) = machineCall(tr("Ver las actualizaciones de la máquina")) {
         val found = client.machineUpdateState(origin)
         _machine.update { it.copy(state = found) }
     }
 
     /** Step one: the versions of [project] and, when it is outdated, the plan (good once, for a few minutes). Nothing changes on the machine. */
-    fun previewMachineUpdate(origin: String, project: String) = machineCall {
+    fun previewMachineUpdate(origin: String, project: String) = machineCall(trf("Comprobar la actualización de %s", project)) {
         val found = client.machineUpdatePreview(origin, project)
         _machine.update { it.copy(preview = found, previewAtMs = System.currentTimeMillis(), job = null, jobLog = emptyList()) }
     }
@@ -418,7 +418,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     /** Step two: the plan of the preview, the name typed again and the one-time code. The phone lock is asked first, as for the other critical actions; the code is never kept. */
     fun applyMachineUpdate(origin: String, project: String, planId: String, confirm: String, code: String) =
         confirmed(trf("Actualizar %s", project), { text -> _machine.update { it.copy(message = text) } }) {
-            machineCall {
+            machineCall(trf("Actualizar %s", project)) {
                 val id = client.machineUpdateApply(origin, project, planId, confirm, code.takeIf { it.isNotEmpty() })
                 _machine.update { it.copy(preview = null, job = MachineJobView(id, "running", 0.0, emptyList(), "", emptyList(), 0), jobLog = emptyList()) }
             }
@@ -465,7 +465,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun alarmCommand(origin: String, node: String, mode: String?, force: Boolean = false, pin: String? = null, profile: String? = null) {
         if (viewerRefused(if (mode == null) CapabilityAction.DISARM else CapabilityAction.ARM)) return
         confirmed(if (mode == null) trf("Desarmar %s", node) else trf("Armar %s", node)) {
-            mutating(origin, if (mode == null) trf("%s: orden de desarmar enviada", node) else trf("%s: orden de armar enviada", node)) {
+            mutating(origin, if (mode == null) trf("%s: orden de desarmar enviada", node) else trf("%s: orden de armar enviada", node), if (mode == null) trf("Desarmar %s", node) else trf("Armar %s", node)) {
                 client.sendAlarmCommand(origin, node, mode, force, pin, profile)
                 pollAlarmPanels(origin)
             }
@@ -476,7 +476,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun silenceAlarm(origin: String, node: String, pin: String? = null) {
         if (viewerRefused()) return
         confirmed(trf("Silenciar la sirena de %s", node)) {
-            mutating(origin, trf("%s: orden de silenciar la sirena enviada", node)) {
+            mutating(origin, trf("%s: orden de silenciar la sirena enviada", node), trf("Silenciar la sirena de %s", node)) {
                 client.silenceAlarmSiren(origin, node, pin)
                 pollAlarmPanels(origin)
             }
@@ -505,10 +505,10 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun reloadServices(origin: String) { viewModelScope.launch { pollServices(origin) } }
 
     /** Asks the network node to sweep now, for the node finder (Solar, Electrical and Radar screens); a failure is shown as a message. */
-    fun scanNetworkNow(origin: String) = mutating(origin, tr("Búsqueda en la red iniciada")) { client.scanNetworkNow(origin) }
+    fun scanNetworkNow(origin: String) = mutating(origin, tr("Búsqueda en la red iniciada"), tr("Buscar en la red")) { client.scanNetworkNow(origin) }
 
     /** Forgets a node the server still lists although it was taken away, and reads the health of the nodes again. */
-    fun forgetNode(origin: String, id: String) = mutating(origin, tr("Nodo olvidado")) { client.forgetNode(origin, id); pollNodeHealth(origin) }
+    fun forgetNode(origin: String, id: String) = mutating(origin, tr("Nodo olvidado"), trf("Olvidar el nodo %s", id)) { client.forgetNode(origin, id); pollNodeHealth(origin) }
 
     /** The notice levels of the signed-in person, for the settings; null when the server has none. */
     fun loadNoticeLevels(origin: String, app: Context) { viewModelScope.launch {
@@ -584,7 +584,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     /** The person turned the switch on: registers this phone (asking for a new proof of identity first when the server wants one). */
     fun trustThisPhone(origin: String) {
         val phone = trusted ?: return
-        securityCall(origin) {
+        securityCall(origin, tr("Confiar en este teléfono")) {
             when (phone.register(origin, _state.value.trustedDevices)) {
                 TrustResult.NeedsProof -> throw ElevationRequiredException()
                 TrustResult.Failed -> _state.update { it.copy(message = tr("El servidor no ha aceptado este teléfono como de confianza.")) }
@@ -620,9 +620,9 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         }
     }
 
-    private fun mutating(origin: String, success: String, needs: String = CapabilityAction.OPERATE, operation: suspend () -> Unit) {
+    private fun mutating(origin: String, success: String, what: String, needs: String = CapabilityAction.OPERATE, operation: suspend () -> Unit) {
         if (viewerRefused(needs)) return
-        action(origin, success, order = true, operation)
+        action(origin, success, order = true, what, operation)
     }
 
     /** Shows a message on screen. */
@@ -709,19 +709,19 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         }
     }
 
-    private fun securityCall(origin: String, block: suspend () -> Unit) {
+    private fun securityCall(origin: String, what: String = tr("Cambiar la seguridad"), block: suspend () -> Unit) {
         viewModelScope.launch {
             _security.update { it.copy(busy = true, message = null) }
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onFailure { error ->
-                    if (error is ElevationRequiredException) { retryAfterElevation = { securityCall(origin, block) }; _security.update { it.copy(busy = false, elevationNeeded = true, elevationError = null) } }
+                    if (error is ElevationRequiredException) { retryAfterElevation = { securityCall(origin, what, block) }; _security.update { it.copy(busy = false, elevationNeeded = true, elevationError = null, elevationOrder = what) } }
                     else _security.update { it.copy(busy = false, message = if (unanswered(error)) unknownOutcome() else securityError(((error as? ArmorApiException)?.apiError?.code.orEmpty()))) }
                 }
                 .onSuccess { _security.update { it.copy(busy = false) } }
         }
     }
 
-    fun loadSecurity(origin: String) = securityCall(origin) {
+    fun loadSecurity(origin: String) = securityCall(origin, tr("Ver los ajustes de seguridad")) {
         val totp = client.totpState(origin)
         val sessions = client.mySessions(origin)
         _security.update { it.copy(totp = totp, sessions = sessions) }
@@ -729,42 +729,42 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val setup = runCatching { client.remoteSetup(origin) }.getOrNull()
         _security.update { it.copy(setup = setup, peerConfig = null) }
     }
-    fun addVpnDevice(origin: String, name: String, fullTunnel: Boolean) = securityCall(origin) {
+    fun addVpnDevice(origin: String, name: String, fullTunnel: Boolean) = securityCall(origin, tr("Añadir un dispositivo a la VPN")) {
         val config = client.vpnAddPeer(origin, name, fullTunnel)
         val setup = client.remoteSetup(origin)
         _security.update { it.copy(peerConfig = config, setup = setup) }
     }
-    fun showVpnDevice(origin: String, name: String) = securityCall(origin) { val shown = client.vpnShowPeer(origin, name); _security.update { it.copy(peerConfig = shown) } }
-    fun removeVpnDevice(origin: String, name: String) = securityCall(origin) {
+    fun showVpnDevice(origin: String, name: String) = securityCall(origin, tr("Ver un dispositivo de la VPN")) { val shown = client.vpnShowPeer(origin, name); _security.update { it.copy(peerConfig = shown) } }
+    fun removeVpnDevice(origin: String, name: String) = securityCall(origin, tr("Quitar un dispositivo de la VPN")) {
         client.vpnRemovePeer(origin, name)
         val setup = client.remoteSetup(origin)
         _security.update { it.copy(peerConfig = it.peerConfig?.takeUnless { shown -> shown.name == name }, setup = setup) }
     }
-    fun setupVpn(origin: String, endpoint: String, port: Int, lan: String, routeLan: String) = securityCall(origin) { val value = client.vpnSetup(origin, endpoint, port, lan, routeLan); _security.update { it.copy(setup = value) } }
+    fun setupVpn(origin: String, endpoint: String, port: Int, lan: String, routeLan: String) = securityCall(origin, tr("Configurar la VPN")) { val value = client.vpnSetup(origin, endpoint, port, lan, routeLan); _security.update { it.copy(setup = value) } }
     fun closeVpnConfig() { _security.update { it.copy(peerConfig = null) } }
-    fun setupDdns(origin: String, provider: String, domain: String, token: String, zone: String, record: String, url: String) = securityCall(origin) { val value = client.ddnsSetup(origin, provider, domain, token, zone, record, url); _security.update { it.copy(setup = value) } }
-    fun updateDdns(origin: String) = securityCall(origin) { val value = client.ddnsUpdate(origin); _security.update { it.copy(setup = value) } }
-    fun stopDdns(origin: String) = securityCall(origin) { val value = client.ddnsRemove(origin); _security.update { it.copy(setup = value) } }
-    fun startSecondFactor(origin: String, password: String) = securityCall(origin) {
+    fun setupDdns(origin: String, provider: String, domain: String, token: String, zone: String, record: String, url: String) = securityCall(origin, tr("Cambiar el DNS dinámico")) { val value = client.ddnsSetup(origin, provider, domain, token, zone, record, url); _security.update { it.copy(setup = value) } }
+    fun updateDdns(origin: String) = securityCall(origin, tr("Cambiar el DNS dinámico")) { val value = client.ddnsUpdate(origin); _security.update { it.copy(setup = value) } }
+    fun stopDdns(origin: String) = securityCall(origin, tr("Cambiar el DNS dinámico")) { val value = client.ddnsRemove(origin); _security.update { it.copy(setup = value) } }
+    fun startSecondFactor(origin: String, password: String) = securityCall(origin, tr("Configurar el segundo factor")) {
         val (secret, uri) = client.totpSetup(origin, password)
         _security.update { it.copy(setupSecret = secret, setupUri = uri, recoveryCodes = emptyList()) }
     }
-    fun enableSecondFactor(origin: String, code: String) = securityCall(origin) {
+    fun enableSecondFactor(origin: String, code: String) = securityCall(origin, tr("Configurar el segundo factor")) {
         val codes = client.totpEnable(origin, code)
         _security.update { it.copy(setupSecret = null, setupUri = null, recoveryCodes = codes) }   // the codes are shown once: kept even if what follows fails
         val totp = client.totpState(origin)
         val sessions = client.mySessions(origin)
         _security.update { it.copy(totp = totp, sessions = sessions) }
     }
-    fun disableSecondFactor(origin: String, password: String) = securityCall(origin) {
+    fun disableSecondFactor(origin: String, password: String) = securityCall(origin, tr("Desactivar el segundo factor")) {
         client.totpDisable(origin, password)
         val totp = client.totpState(origin)
         val sessions = client.mySessions(origin)
         _security.update { it.copy(recoveryCodes = emptyList(), setupSecret = null, setupUri = null, totp = totp, sessions = sessions) }
     }
-    fun endSession(origin: String, session: SessionInfo) = securityCall(origin) { client.endSession(origin, session.id); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
-    fun endOtherSessions(origin: String) = securityCall(origin) { client.endOtherSessions(origin); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
-    fun checkRemote(origin: String) = securityCall(origin) { val remote = client.remoteCheck(origin); _security.update { it.copy(remote = remote) } }
+    fun endSession(origin: String, session: SessionInfo) = securityCall(origin, tr("Cerrar una sesión")) { client.endSession(origin, session.id); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
+    fun endOtherSessions(origin: String) = securityCall(origin, tr("Cerrar las otras sesiones")) { client.endOtherSessions(origin); val sessions = client.mySessions(origin); _security.update { it.copy(sessions = sessions) } }
+    fun checkRemote(origin: String) = securityCall(origin, tr("Comprobar el acceso remoto")) { val remote = client.remoteCheck(origin); _security.update { it.copy(remote = remote) } }
 
     /** The password (or a code) for the critical action that was refused; when it is right, the action is tried again by itself. */
     fun elevate(origin: String, password: String, code: String) {
@@ -864,14 +864,14 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         _state.update { it.copy(media = media) }
     }
 
-    fun snapshot(origin: String, camera: CameraView) = mutating(origin, "Snapshot saved: ${camera.name}", CapabilityAction.CAMERA_CONTROL) {
+    fun snapshot(origin: String, camera: CameraView) = mutating(origin, "Snapshot saved: ${camera.name}", trf("Tomar una foto con %s", camera.name), CapabilityAction.CAMERA_CONTROL) {
         require(_state.value.authenticated) { "Sign in first" }
         client.snapshot(origin, camera.id)
         val media = client.media(origin)
         _state.update { it.copy(media = media) }
     }
 
-    fun toggleRecording(origin: String, camera: CameraView) = mutating(origin, if (_state.value.media.activeCameraIds.contains(camera.id)) "Recording finalized: ${camera.name}" else "Recording started: ${camera.name}", CapabilityAction.CAMERA_CONTROL) {
+    fun toggleRecording(origin: String, camera: CameraView) = mutating(origin, if (_state.value.media.activeCameraIds.contains(camera.id)) "Recording finalized: ${camera.name}" else "Recording started: ${camera.name}", trf("Cambiar la grabación de %s", camera.name), CapabilityAction.CAMERA_CONTROL) {
         require(_state.value.authenticated) { "Sign in first" }
         val start = !_state.value.media.activeCameraIds.contains(camera.id)
         client.recording(origin, camera.id, start)
@@ -897,7 +897,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun deleteMedia(origin: String, item: es.electrohobby3d.armor.model.MediaItem) {
         if (viewerRefused()) return
         confirmed(tr("Borrar una grabación")) {
-            mutating(origin, "Evidence removed") {
+            mutating(origin, "Evidence removed", tr("Borrar una grabación")) {
                 require(_state.value.authenticated) { "Sign in first" }
                 client.deleteMedia(origin, item)
                 val media = client.media(origin)
@@ -957,7 +957,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun setMode(origin: String, mode: String, pin: String? = null) {
         if (viewerRefused(if (mode == "armed") CapabilityAction.ARM else CapabilityAction.DISARM)) return
         confirmed(if (mode == "armed") tr("Armar el sistema") else tr("Desarmar el sistema")) {
-            mutating(origin, if (mode == "armed") tr("Sistema ARMADO") else tr("Sistema DESARMADO")) {
+            mutating(origin, if (mode == "armed") tr("Sistema ARMADO") else tr("Sistema DESARMADO"), if (mode == "armed") tr("Armar el sistema") else tr("Desarmar el sistema")) {
                 require(_state.value.authenticated) { "Sign in first" }
                 val after = ordering { client.setMode(origin, mode, pin) }
                 _state.update { it.copy(snapshot = after, silent = false, lastReadAt = System.currentTimeMillis()) }
@@ -989,7 +989,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
                         if (refusal != null && refusal.first != "elevation") say(refusal.second)
                     }
                 }
-                _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = trf("Armar en modo %s", es.electrohobby3d.armor.model.ArmingModeText.name(mode))) }
                 "elevation" to ""
             } catch (error: Exception) {
                 "failed" to (if (unanswered(error)) unknownOutcome() else error.message ?: tr("No se pudo cambiar el modo."))
@@ -1020,18 +1020,18 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         }
     }
 
-    fun acknowledge(origin: String, alarm: Alarm) = mutating(origin, tr("Alarma confirmada"), CapabilityAction.ACKNOWLEDGE) {
+    fun acknowledge(origin: String, alarm: Alarm) = mutating(origin, tr("Alarma confirmada"), tr("Confirmar una alarma"), CapabilityAction.ACKNOWLEDGE) {
         client.acknowledgeAlarm(origin, alarm.id)
         client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
     }
 
     /** Marks [alarm] as a false alarm, or takes the mark back when it already has it. */
-    fun toggleFalseAlarm(origin: String, alarm: Alarm) = mutating(origin, if (alarm.falseAlarm == true) tr("Marca de falsa alarma quitada") else tr("Marcada como falsa alarma"), CapabilityAction.OPERATE) {
+    fun toggleFalseAlarm(origin: String, alarm: Alarm) = mutating(origin, if (alarm.falseAlarm == true) tr("Marca de falsa alarma quitada") else tr("Marcada como falsa alarma"), tr("Cambiar la marca de falsa alarma"), CapabilityAction.OPERATE) {
         client.markFalseAlarm(origin, alarm.id, if (alarm.falseAlarm == true) null else true)
         client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
     }
 
-    fun acknowledgeAll(origin: String) = mutating(origin, tr("Alarmas confirmadas"), CapabilityAction.ACKNOWLEDGE) {
+    fun acknowledgeAll(origin: String) = mutating(origin, tr("Alarmas confirmadas"), tr("Confirmar todas las alarmas"), CapabilityAction.ACKNOWLEDGE) {
         client.acknowledgeAllAlarms(origin)
         client.alarms(origin).let { pair -> _state.update { it.copy(alarms = pair.first, closedAlarms = pair.second) } }
     }
@@ -1040,7 +1040,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
     fun command(origin: String, device: SiteDevice, command: String, confirm: Boolean = false) {
         if (viewerRefused()) return
         val send = {
-            mutating(origin, trf("%s: orden enviada", device.name)) {
+            mutating(origin, trf("%s: orden enviada", device.name), trf("Ordenar a %s", device.name)) {
                 client.commandDevice(origin, device.id, command, confirm)
                 val devices = client.devices(origin)
                 _state.update { it.copy(devices = devices) }
@@ -1079,7 +1079,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
             runCatching { withContext(Dispatchers.IO) { open() } }.onFailure { error ->
                 if (error is ElevationRequiredException) {
                     retryAfterElevation = again
-                    _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                    _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = trf("Abrir el panel de %s", nodeId)) }
                 } else _state.update { it.copy(message = error.message ?: "Server operation failed") }
             }
         }
@@ -1090,7 +1090,7 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
 
     private fun unknownOutcome(): String = tr("El servidor no ha contestado: no se sabe si la orden se ha cumplido. Comprueba el estado antes de repetirla.")
 
-    private fun action(origin: String, success: String, order: Boolean = false, operation: suspend () -> Unit) {
+    private fun action(origin: String, success: String, order: Boolean = false, what: String = tr("Leer los datos del servidor"), operation: suspend () -> Unit) {
         if (ServerEndpoint.parse(origin) == null) { _state.update { it.copy(message = "Enter a valid HTTPS origin or a private-LAN HTTP origin") }; return }
         viewModelScope.launch {
             _state.update { it.copy(loading = true, message = null) }
@@ -1098,8 +1098,8 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
                 .onSuccess { _state.update { it.copy(loading = false, message = success) } }
                 .onFailure { error ->
                     if (error is ElevationRequiredException) {   // from outside the house: the password again, then the same action by itself
-                        retryAfterElevation = { action(origin, success, order, operation) }
-                        _security.update { it.copy(elevationNeeded = true, elevationError = null) }
+                        retryAfterElevation = { action(origin, success, order, what, operation) }
+                        _security.update { it.copy(elevationNeeded = true, elevationError = null, elevationOrder = what) }
                         _state.update { it.copy(loading = false) }
                     } else if (order && unanswered(error)) {
                         _state.update { it.copy(loading = false, message = unknownOutcome(), silent = true) }   // what is on screen is old until the next reading

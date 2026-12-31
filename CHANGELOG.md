@@ -7,14 +7,17 @@ All notable changes to this project are documented here.
 ### Added
 
 - **My home Wi-Fi** (Settings): mark the networks that are yours. The session is only copied to the home address on one of them, and once one is marked any other Wi-Fi counts as away.
-
-### Fixed
-
-- **An unknown battery state, phase or problem is said as unknown,** not as another one.
+- **The watch is told what happened with its confirmation:** done or not done (phone locked, server refusal, alert no longer valid). It needs a watch app that shows it.
+- **The proof-of-identity dialog says which order is waiting,** in the eight languages.
 
 ### Changed
 
 - The test counts and figures of the README match what runs now.
+- **A password being typed survives a rotation of the phone.** It stays in memory only and is forgotten when its field is closed.
+
+### Fixed
+
+- **An unknown battery state, phase or problem is said as unknown,** not as another one.
 
 ## [0.8.2.2] - Honest screens, a background watch that stays on and safer sign-out
 
