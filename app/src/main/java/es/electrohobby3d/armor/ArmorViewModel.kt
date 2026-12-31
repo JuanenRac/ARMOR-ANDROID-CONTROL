@@ -1103,6 +1103,6 @@ class ArmorViewModel(private val client: ArmorApi = SharedFeed.api, private val 
         val solar = runCatching { client.solar(origin) }.getOrNull()
         val electrical = runCatching { client.electrical(origin) }.getOrNull()
         val network = runCatching { client.network(origin) }.getOrNull()
-        _state.update { it.copy(solar = solar, electrical = electrical, network = network, snapshot = status, cameras = cameras, alarms = alarms?.first ?: emptyList(), closedAlarms = alarms?.second ?: emptyList(), devices = devices ?: emptyList(), media = if (loadMedia) client.media(origin) else it.media) }
+        _state.update { it.copy(solar = solar, electrical = electrical, network = network, snapshot = status, cameras = cameras, alarms = alarms?.first ?: emptyList(), closedAlarms = alarms?.second ?: emptyList(), devices = devices ?: emptyList(), media = if (loadMedia) client.media(origin) else it.media, silent = false, lastReadAt = System.currentTimeMillis()) }
     }
 }
