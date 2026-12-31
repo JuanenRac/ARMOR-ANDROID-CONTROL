@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.3] - The watch hears the answer and the home Wi-Fi is yours to mark
+
 ### Added
 
 - **My home Wi-Fi** (Settings): mark the networks that are yours. The session is only copied to the home address on one of them, and once one is marked any other Wi-Fi counts as away.
