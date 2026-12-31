@@ -136,7 +136,7 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     var awayPort by rememberSaveable { mutableStateOf(if ((savedAway?.port ?: -1) in 1..65535) savedAway?.port.toString() else "443") }
     var addresses by remember { mutableStateOf(ServerAddresses.load(addressStore)) }
     var username by rememberSaveable { mutableStateOf(preferences.getString("user", "") ?: "") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }   // never handed to the saved state of the screen
     var section by rememberSaveable { mutableStateOf(Section.Status) }
     var closedBanner by rememberSaveable { mutableStateOf<String?>(null) }
     var moreTab by rememberSaveable { mutableStateOf<MoreTab?>(null) }
@@ -200,7 +200,8 @@ private fun ArmorScreen(viewModel: ArmorViewModel = viewModel(), updateViewModel
     }
     // With the lock to open the app, its content is not left in the miniature of the recent apps either.
     val activity = LocalContext.current as? android.app.Activity
-    LaunchedEffect(lockStatus) { activity?.let { RecentsPrivacy.apply(it, RecentsPrivacy.hidden(lockPolicy.openRequired())) } }
+    val secretShown = securityState.setupSecret != null || securityState.recoveryCodes.isNotEmpty()
+    LaunchedEffect(lockStatus, secretShown) { activity?.let { RecentsPrivacy.apply(it, RecentsPrivacy.hidden(lockPolicy.openRequired(), secretShown)) } }
     // What the server asks of the lock is kept, so it also holds when the app opens before the sign-in.
     LaunchedEffect(state.deviceLock, state.authenticated, state.factsKnown) {
         if (state.authenticated && state.factsKnown) { lockSettings.server = ServerLock.parse(state.deviceLock); lockStatus = lockPolicy.status() }

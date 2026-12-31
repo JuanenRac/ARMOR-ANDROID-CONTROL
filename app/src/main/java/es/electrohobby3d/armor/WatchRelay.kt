@@ -45,6 +45,17 @@ class SentAlerts(private val now: () -> Long) {
         return if (entry.expiresAt > now()) entry.alarmId else null
     }
 
+    @Synchronized
+    fun isEmpty(): Boolean = entries.isEmpty()
+
+    /** The alerts whose alarm is among [alarmIds]: they are forgotten, and returned so that the watch can be told. */
+    @Synchronized
+    fun closed(alarmIds: Set<String>): List<String> {
+        val alerts = entries.filter { it.value.alarmId in alarmIds }.keys.toList()
+        alerts.forEach(entries::remove)
+        return alerts
+    }
+
     companion object {
         const val CAPACITY = 32
     }
@@ -104,6 +115,14 @@ object WatchRelay {
     fun refreshService(context: Context, client: ArmorApi, origin: String) {
         if (!enabled(context)) return
         runCatching { client.serviceBoard(origin) }.onSuccess { onServiceBoard(context, it) }
+    }
+
+    /** While an alert waits on the watch: looks whether its alarm was confirmed or closed somewhere else, and takes it off the watch. */
+    fun followAlarms(context: Context, client: ArmorApi, origin: String) {
+        if (!enabled(context) || sent.isEmpty()) return
+        val (active, recent) = runCatching { client.alarms(origin) }.getOrNull() ?: return
+        val done = (active.filter { it.acknowledgedBy != null } + recent).map { it.id }.toSet()
+        sent.closed(done).forEach { transportFor(context).send(PATH_TO_WATCH, clearMessage(it)) }
     }
 
     /** The messages of one event: what it takes off the watch first, then the alert itself (an event that only clears has no alert). */

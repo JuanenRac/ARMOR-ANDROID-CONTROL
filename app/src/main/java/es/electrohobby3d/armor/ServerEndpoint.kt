@@ -15,8 +15,11 @@ data class ServerEndpoint(val origin: String) {
         fun fromHostAndPort(hostInput: String, portInput: String): ServerEndpoint? {
             val source = hostInput.trim()
             val scheme = if (source.startsWith("https://", ignoreCase = true)) "https" else "http"
-            val host = source.removePrefix("http://").removePrefix("https://").substringBefore('/').substringBefore(':')
-            val port = portInput.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
+            val authority = withoutScheme(source).substringBefore('/')
+            val host = authority.substringBefore(':')
+            // a port written inside the address wins over the one of the other field
+            val written = if (':' in authority) authority.substringAfter(':') else portInput.trim()
+            val port = written.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
             return parse("${scheme}://${host}:${port}")
         }
 
@@ -27,7 +30,7 @@ data class ServerEndpoint(val origin: String) {
         fun needsSecureConnection(hostInput: String): Boolean {
             val source = hostInput.trim()
             if (source.isEmpty() || source.startsWith("https://", ignoreCase = true)) return false
-            val host = source.removePrefix("http://").substringBefore('/').substringBefore(':')
+            val host = withoutScheme(source).substringBefore('/').substringBefore(':')
             return host.isNotEmpty() && !isPrivateLanHost(host)
         }
 
@@ -38,9 +41,12 @@ data class ServerEndpoint(val origin: String) {
         fun usesPublicIpAddress(hostInput: String): Boolean {
             val source = hostInput.trim()
             if (source.isEmpty()) return false
-            val host = source.removePrefix("http://").removePrefix("https://").substringBefore('/').substringBefore(':')
+            val host = withoutScheme(source).substringBefore('/').substringBefore(':')
             return IPV4.matches(host) && !isPrivateLanHost(host)
         }
+
+        private fun withoutScheme(source: String): String = SCHEME.replaceFirst(source, "")
+        private val SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
 
         // No leading zeros: some resolvers read "010.0.0.1" as octal, i.e. the public address 8.0.0.1.
         private val IPV4 = Regex("""^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$""")

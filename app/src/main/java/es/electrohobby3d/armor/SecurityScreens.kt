@@ -165,7 +165,7 @@ fun SecurityScreen(
         }
         val setup = state.setup
         if (setup != null && remoteActions != null) RemoteSetupCards(setup, state.peerConfig, state.busy, remoteActions)
-        state.message?.let { Text(it, color = ArmorColors.Muted, fontSize = 13.sp) }
+        state.message?.let { PanelMessage(it, ArmorColors.Muted) }
     }
 }
 

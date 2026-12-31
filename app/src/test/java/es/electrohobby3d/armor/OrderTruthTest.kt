@@ -184,6 +184,17 @@ class OrderTruthTest {
         assertEquals(MachineVerdict.UNKNOWN, machineVerdict(preview("something new")))
     }
 
+    @Test fun `signing out does not wait for a server that does not answer`() {
+        signIn()
+        val release = java.util.concurrent.CountDownLatch(1)
+        server.respond = { release.await(5, java.util.concurrent.TimeUnit.SECONDS); Triple(204, "", emptyMap()) }
+        model.logout(origin)
+        val stillInside = model.state.value.authenticated
+        release.countDown()
+        assertFalse(stillInside)
+        until("the cookie forgotten") { model.sessionCookie(origin) == null }
+    }
+
     @Test fun `the watch is started again after the app is updated`() {
         assertTrue(BootReceiver.handles(Intent.ACTION_BOOT_COMPLETED))
         assertTrue(BootReceiver.handles(Intent.ACTION_MY_PACKAGE_REPLACED))

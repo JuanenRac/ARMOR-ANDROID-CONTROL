@@ -103,7 +103,7 @@ fun SolarScreen(overview: SolarOverview?, network: NetworkOverview? = null, onSc
                         IconBadge(if (waiting.kind == "inverter") Icons.Filled.Bolt else Icons.Filled.BatteryStd, ArmorColors.Muted, size = 40.dp)
                         Column(Modifier.weight(1f)) {
                             Text(waiting.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(trf("%s · nodo %s", SolarText.model(waiting.model).ifBlank { if (waiting.kind == "inverter") "Inversor" else tr("Batería") }, waiting.nodeId), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
+                            Text(trf("%s · nodo %s", SolarText.model(waiting.model).ifBlank { if (waiting.kind == "inverter") tr("Inversor") else tr("Batería") }, waiting.nodeId), style = MaterialTheme.typography.bodySmall, color = ArmorColors.Muted)
                         }
                         Text(tr("sin lecturas"), style = MaterialTheme.typography.labelSmall, color = ArmorColors.Amber)
                     }

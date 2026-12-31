@@ -83,6 +83,7 @@ class AlarmWatcherService : Service() {
                 val asked = !SharedFeed.appIsReading()   // while the screen reads, it also moves the address itself
                 AlarmNotifier.poll(this, client, origin)
                 WatchRelay.refreshSolar(this, client, origin)   // the very short solar view of a watch, every few minutes and only while its option is on
+                WatchRelay.followAlarms(this, client, origin)   // an alarm confirmed elsewhere leaves the watch
                 WatchRelay.refreshService(this, client, origin)   // the events of the battery service mode, only while the option of the watch is on
                 failures = 0
                 firstFailureAt = 0L

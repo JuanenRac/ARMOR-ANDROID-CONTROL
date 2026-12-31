@@ -452,7 +452,7 @@ fun BatteryServiceScreen(
                 if (!isAdmin && !canOperate) Text(tr("Solo un administrador o un operador puede usar esta pantalla."), color = ArmorColors.Alert)
                 else if (board == null && state.loaded) Text(tr("No se pudo leer el modo mantenimiento del servidor."), color = ArmorColors.Alert)
                 else if (board != null && !board.enabled) Text(tr("El modo mantenimiento está apagado: en el servidor, o en el nodo."), color = ArmorColors.Alert)
-                state.message?.let { Text(it, color = ArmorColors.Alert, fontSize = 13.sp) }
+                state.message?.let { PanelMessage(it) }
                 state.lastOrder?.let { Text(serviceOrderStateText(it), color = if (it.state == "refused" || it.state == "no_answer") ArmorColors.Alert else ArmorColors.Muted, fontSize = 13.sp) }
             }
         }

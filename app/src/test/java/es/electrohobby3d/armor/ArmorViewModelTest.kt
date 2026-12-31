@@ -278,7 +278,7 @@ class ArmorViewModelTest {
         model.registerPush(origin, "tok")
         until("the token registered") { posts("/api/v1/push/register") == 1 }
         model.logout(origin)
-        until("signed out") { !model.state.value.authenticated }
+        until("signed out") { !model.state.value.authenticated && model.sessionCookie(origin) == null }
         assertEquals("Session closed", model.state.value.message)
         assertEquals("", model.state.value.role)
         assertEquals(1, posts("/api/v1/push/unregister"))
@@ -290,7 +290,7 @@ class ArmorViewModelTest {
         signIn()
         serve { request -> if (request.method == "DELETE") Triple(500, "{}", emptyMap()) else null }
         model.logout(origin)
-        until("signed out") { !model.state.value.authenticated }
+        until("signed out") { !model.state.value.authenticated && model.sessionCookie(origin) == null }
         assertNull(model.sessionCookie(origin))
         val closed = ServerSocket(0).use { it.localPort }
         signIn()

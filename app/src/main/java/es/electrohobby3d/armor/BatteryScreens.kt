@@ -178,7 +178,7 @@ fun BatteryScreen(
                 Text(tr("Cambia lo que guarda una batería Pylontech por la consola del nodo pasarela. Algunos cambios no se pueden deshacer y el fabricante puede negar la garantía. Los límites, el firmware y la consola de experto se hacen en Studio."), color = ArmorColors.Muted, fontSize = 13.sp)
                 if (!isAdmin) Text(tr("Solo un administrador puede usar esta pantalla."), color = ArmorColors.Alert)
                 else if (state.overview != null && !state.overview.enabled) Text(tr("La escritura en baterías está desactivada: en el servidor, o en el panel del propio nodo."), color = ArmorColors.Alert)
-                state.message?.let { Text(it, color = ArmorColors.Alert, fontSize = 13.sp) }
+                state.message?.let { PanelMessage(it) }
             }
         }
         if (isAdmin) {

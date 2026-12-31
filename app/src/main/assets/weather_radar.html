@@ -11,7 +11,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="leaflet/leaflet.min.css">
 <style>
   html, body { margin: 0; background: #0b1a22; }
@@ -36,9 +36,9 @@
 })();
 </script>
 <div class="bar">
-  <button id="btnRain">🌧 Lluvia</button>
-  <button id="btnClouds">☁ Nubes</button>
-  <button id="btnPlay">⏸ Pausa</button>
+  <button id="btnRain">🌧</button>
+  <button id="btnClouds">☁</button>
+  <button id="btnPlay">⏸</button>
   <input id="opacity" type="range" min="0.2" max="1" step="0.05" value="0.75">
 </div>
 <div class="note"><span id="note"></span> <span id="baseNote"></span></div>
@@ -53,6 +53,11 @@ window.L_DISABLE_3D = true;
 <script>
 window.onerror = (message) => { const n = document.getElementById("note"); if (n) n.textContent = "Error: " + message; };
 const params = new URLSearchParams(location.search);
+const word = key => params.get(key) || "";
+document.getElementById("btnRain").textContent = "🌧 " + word("rain");
+document.getElementById("btnClouds").textContent = "☁ " + word("clouds");
+document.getElementById("btnPlay").textContent = "⏸ " + word("pause");
+document.getElementById("opacity").setAttribute("aria-label", word("opacity"));
 const lat = parseFloat(params.get("lat")), lon = parseFloat(params.get("lon")), name = params.get("name") || "";
 
 const BASE_MAP = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}";
@@ -66,7 +71,7 @@ map.createPane("labels").style.zIndex = 450;
 map.getPane("labels").style.pointerEvents = "none";
 // What the base map did, written at the bottom of the page: a map that stays dark says here whether its pictures arrived or not.
 let baseLoaded = 0, baseFailed = 0;
-function showBase() { const n = document.getElementById("baseNote"); if (n) n.textContent = "Mapa: " + baseLoaded + " ok" + (baseFailed ? ", " + baseFailed + " con error" : ""); }
+function showBase() { const n = document.getElementById("baseNote"); if (n) n.textContent = word("map") + ": " + baseLoaded + " ok" + (baseFailed ? ", " + baseFailed + " " + word("errors") : ""); }
 const baseLayer = L.tileLayer(BASE_MAP, { maxZoom: 16, attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors" });
 baseLayer.on("tileload", () => { baseLoaded++; showBase(); });
 baseLayer.on("tileerror", () => { baseFailed++; showBase(); });
@@ -87,7 +92,7 @@ async function loadFrames() {
     frames = (data.radar && data.radar.past) || [];
     index = Math.max(0, frames.length - 1);
     updateRain();
-  } catch (e) { document.getElementById("note").textContent = "No se pudo cargar el radar de lluvia: " + e.message; console.error("loadFrames failed", e); }
+  } catch (e) { document.getElementById("note").textContent = word("errRain") + ": " + e.message; console.error("loadFrames failed", e); }
 }
 
 function updateRain() {
@@ -102,7 +107,7 @@ function updateRain() {
   }
   for (const [time, layer] of rainLayers) layer.setOpacity(showRain && time === frame.time ? opacity : 0);
   const d = new Date(frame.time * 1000);
-  document.getElementById("note").textContent = showRain ? ("Lluvia: " + d.toLocaleTimeString()) : "";
+  document.getElementById("note").textContent = showRain ? (word("rain") + ": " + d.toLocaleTimeString()) : "";
 }
 
 function drawClouds() {
@@ -132,7 +137,7 @@ function restartAnimation() {
 
 document.getElementById("btnRain").onclick = e => { showRain = !showRain; e.target.classList.toggle("on", showRain); updateRain(); restartAnimation(); };
 document.getElementById("btnClouds").onclick = e => { showClouds = !showClouds; e.target.classList.toggle("on", showClouds); drawClouds(); };
-document.getElementById("btnPlay").onclick = e => { playing = !playing; e.target.textContent = playing ? "⏸ Pausa" : "▶ Seguir"; restartAnimation(); };
+document.getElementById("btnPlay").onclick = e => { playing = !playing; e.target.textContent = playing ? "⏸ " + word("pause") : "▶ " + word("play"); restartAnimation(); };
 document.getElementById("opacity").oninput = e => { opacity = parseFloat(e.target.value); updateRain(); cloudLayers.forEach(o => o.setOpacity(Math.min(1, opacity + 0.1))); };
 document.getElementById("btnRain").classList.add("on");
 
